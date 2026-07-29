@@ -169,6 +169,28 @@ function Analisar() {
           </div>
         </div>
 
+        <div className="rounded-xl border border-border bg-card p-5">
+          <div className="flex items-center gap-2 mb-4">
+            <GitCompare className="h-4 w-4 text-primary" />
+            <h3 className="font-semibold">Fluxo de evolução do código</h3>
+            <span className="ml-auto text-xs text-muted-foreground">upload → editar → exportar</span>
+          </div>
+          <ol className="grid gap-3 md:grid-cols-2 text-sm text-muted-foreground">
+            <li className="flex items-start gap-2"><Upload className="h-4 w-4 text-primary mt-0.5 shrink-0" /><span><strong className="text-foreground">1. Upload:</strong> cole um snippet ou envie o .zip do projeto. Nada é executado — apenas lido.</span></li>
+            <li className="flex items-start gap-2"><FolderTree className="h-4 w-4 text-primary mt-0.5 shrink-0" /><span><strong className="text-foreground">2. Árvore de arquivos:</strong> após o Raio-X, o workspace lista cada arquivo do .zip para você inspecionar individualmente.</span></li>
+            <li className="flex items-start gap-2"><GitCompare className="h-4 w-4 text-primary mt-0.5 shrink-0" /><span><strong className="text-foreground">3. Diff:</strong> cada refatoração mostra “Atual” x “Otimizado” lado a lado antes de qualquer mudança.</span></li>
+            <li className="flex items-start gap-2"><Pencil className="h-4 w-4 text-primary mt-0.5 shrink-0" /><span><strong className="text-foreground">4. Edição:</strong> o editor (Monaco, mesmo motor do VS Code) permite ajustar o código direto no navegador.</span></li>
+            <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 text-primary mt-0.5 shrink-0" /><span><strong className="text-foreground">5. Aplicação seletiva:</strong> aplique correção por correção, com botão de desfazer para cada uma.</span></li>
+            <li className="flex items-start gap-2"><Download className="h-4 w-4 text-primary mt-0.5 shrink-0" /><span><strong className="text-foreground">6. Download:</strong> exporte o arquivo aberto ou o projeto inteiro como .zip corrigido.</span></li>
+            <li className="flex items-start gap-2 md:col-span-2"><Github className="h-4 w-4 text-primary mt-0.5 shrink-0" /><span><strong className="text-foreground">7. Sincronização:</strong> publique em um repositório novo ou existente pela tela <Link to="/github" className="text-primary underline">GitHub</Link>, com preview de diff, push direto ou Pull Request para revisão.</span></li>
+          </ol>
+          <p className="mt-4 text-xs text-muted-foreground">
+            Importante: as edições ficam apenas nesta sessão do navegador. Seu computador e seus repositórios só mudam quando você baixa o .zip ou confirma a publicação no GitHub.
+          </p>
+        </div>
+
+
+
 
         <div className="rounded-xl border border-border bg-card p-5">
           <div className="flex items-center gap-2 mb-4">
