@@ -61,9 +61,16 @@ function Landing() {
           Uma plataforma de aceleração e transição de carreira: o código gerado por IA vira sua principal ferramenta de estudo, com Raio-X, análise de segurança, publicação direta no GitHub, desafios práticos e um dicionário global de erros e conceitos.
         </p>
         <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-          <Link to="/auth" className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground hover:opacity-90">
-            Começar grátis (7 dias de Pro) <ArrowRight className="h-4 w-4" />
-          </Link>
+          {isAuthenticated ? (
+            <Link to="/hub" className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground hover:opacity-90">
+              Continuar de onde parei <ArrowRight className="h-4 w-4" />
+            </Link>
+          ) : (
+            <Link to="/auth" className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground hover:opacity-90">
+              Começar grátis (7 dias de Pro) <ArrowRight className="h-4 w-4" />
+            </Link>
+          )}
+
           <Link to="/planos" className="inline-flex items-center gap-2 rounded-lg border border-border px-6 py-3 font-semibold hover:bg-secondary">
             Ver planos
           </Link>
