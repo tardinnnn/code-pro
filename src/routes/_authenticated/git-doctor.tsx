@@ -5,6 +5,8 @@ import { toast } from "sonner";
 import { Stethoscope } from "lucide-react";
 import { gitDoctor, type ErrorDoctorResult } from "@/lib/ai.functions";
 import { handleFeatureError } from "@/lib/upgrade-prompt";
+import { proseArticle } from "@/lib/prose";
+import CodeBlock from "@/components/CodeBlock";
 
 export const Route = createFileRoute("/_authenticated/git-doctor")({
   component: GitDoctorPage,
