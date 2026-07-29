@@ -390,7 +390,7 @@ function QuizRunner({ set, onExit }: { set: QuestionSetResult; onExit: () => voi
             <Trophy className="h-6 w-6 text-primary" />
             <h2 className="text-2xl font-bold">Diagnóstico de desempenho</h2>
           </div>
-          <p className="text-sm text-muted-foreground">Tema: {set.topic}{set.language ? ` · ${set.language}` : ""}</p>
+          <p className="text-sm text-muted-foreground">Tema: {capitalizeFirst(set.topic)}{set.language ? ` · ${set.language}` : ""}</p>
           {objective.length > 0 && (
             <p className="mt-3 text-sm">Objetivas: <strong>{correct}/{objective.length}</strong> acertos</p>
           )}
