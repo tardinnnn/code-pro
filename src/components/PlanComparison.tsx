@@ -68,8 +68,8 @@ function buildRows(): Row[] {
     },
     {
       group: "Recursos",
-      label: "Publicar no GitHub (criar repo + commit)",
-      hint: "Requer sua própria conta GitHub (gratuita). A conta e o token são seus — não fazem parte da assinatura.",
+      label: "Publicar no GitHub (repo novo ou existente, branch, diff e Pull Request)",
+      hint: "Commits ilimitados na branch que você escolher, com diff preview antes de escrever. Requer sua própria conta GitHub (gratuita) — a conta e o token são seus e não fazem parte da assinatura.",
       values: v((id) => PLANS[id].github),
     },
     ...featureRows,
