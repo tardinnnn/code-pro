@@ -886,7 +886,7 @@ function PublishForm({ username }: { username: string }) {
           <p className="text-sm leading-7 text-muted-foreground">
             {publishMode === "push_existing" ? (
               <>
-                <strong>Push direto:</strong> o commit será aplicado imediatamente na branch <code>{repoInfo.data?.default_branch ?? "main"}</code>. Use
+                <strong>Push direto:</strong> o commit será aplicado imediatamente na branch <code>{targetBranch}</code>. Use
                 apenas se você é o mantenedor e confia no diff.
               </>
             ) : (
