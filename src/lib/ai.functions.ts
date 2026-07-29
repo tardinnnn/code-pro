@@ -63,6 +63,7 @@ Analise o código abaixo com um "Raio-X" profissional. Retorne JSON com este for
   "new_concepts": [{"title":"...","description":"explicação simples","slug":"kebab-case"}]
 }
 Inclua pelo menos 3-6 itens em "raio_x" e todos os pré-requisitos relevantes para executar este código do zero.
+Quando o mapa do projeto estiver presente, comente explicitamente as relações entre arquivos, dependências obsoletas/não usadas, configurações relevantes e, em monorepos, o acoplamento entre pacotes.
 CÓDIGO:
 \`\`\`
 ${data.code.slice(0, 60_000)}
