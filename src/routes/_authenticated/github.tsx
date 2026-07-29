@@ -32,7 +32,10 @@ import {
   generateReadme,
   getRepoInfo,
   previewPublishDiff,
+  listRepoBranches,
+  listRepoCommits,
 } from "@/lib/github.functions";
+
 import { handleFeatureError } from "@/lib/upgrade-prompt";
 
 /** Versão da política de credenciais — se mudar, o usuário é avisado. */
@@ -272,6 +275,118 @@ function FlowDisclosure() {
   );
 }
 
+/** Matriz do que o fluxo cobre — cenário a cenário, com a permissão exigida. */
+function CapabilityMatrix() {
+  const rows: Array<{ cenario: string; suportado: "sim" | "parcial" | "nao"; como: string; permissao: string }> = [
+    {
+      cenario: "Criar repositório novo (público ou privado)",
+      suportado: "sim",
+      como: "Escolha “Novo repositório”, marque ou não “privado”, selecione licença e envie o primeiro commit.",
+      permissao: "Administration: Read & write (fine-grained) ou escopo repo",
+    },
+    {
+      cenario: "Publicar em repositório já existente",
+      suportado: "sim",
+      como: "Escolha “Repositório existente”, informe owner/repo — validamos existência, visibilidade e suas permissões antes de qualquer escrita.",
+      permissao: "Contents: Read & write",
+    },
+    {
+      cenario: "Escolher a branch alvo",
+      suportado: "sim",
+      como: "Listamos todas as branches do repo; a padrão vem pré-selecionada e branches protegidas são sinalizadas.",
+      permissao: "Contents: Read & write",
+    },
+    {
+      cenario: "Commits posteriores (2º, 3º, N-ésimo envio)",
+      suportado: "sim",
+      como: "Cada publicação cria um commit novo sobre o HEAD atual da branch, preservando todo o histórico anterior. Não há limite de envios.",
+      permissao: "Contents: Read & write",
+    },
+    {
+      cenario: "Histórico de commits visível aqui",
+      suportado: "sim",
+      como: "Após informar repo e branch, mostramos os 10 commits mais recentes com autor, data e link para o GitHub.",
+      permissao: "Contents: Read",
+    },
+    {
+      cenario: "Abrir Pull Request em vez de push direto",
+      suportado: "sim",
+      como: "Criamos uma branch temporária a partir da branch alvo e abrimos o PR com título igual à mensagem de commit.",
+      permissao: "Contents: Read & write + Pull requests: Read & write",
+    },
+    {
+      cenario: "Atualizar arquivos existentes",
+      suportado: "sim",
+      como: "O diff preview compara SHA de blob local x remoto e marca cada arquivo como novo, modificado ou inalterado antes de publicar.",
+      permissao: "Contents: Read & write",
+    },
+    {
+      cenario: "Merge automático de conflitos linha a linha",
+      suportado: "nao",
+      como: "Arquivo modificado é substituído inteiro. Se outra pessoa alterou o mesmo arquivo, use Pull Request e resolva o conflito no GitHub.",
+      permissao: "—",
+    },
+    {
+      cenario: "Sincronizar do GitHub para o Arsenal (pull/clone)",
+      suportado: "parcial",
+      como: "Lemos metadados, branches, histórico e árvore de arquivos para o diff, mas não importamos o repo inteiro para editar aqui.",
+      permissao: "Contents: Read",
+    },
+    {
+      cenario: "Push forçado, reescrita de histórico, deletar branch",
+      suportado: "nao",
+      como: "Bloqueado por decisão de segurança: nunca fazemos force-push nem apagamos referências.",
+      permissao: "—",
+    },
+  ];
+
+  const badge = {
+    sim: "bg-success/15 text-success",
+    parcial: "bg-warning/15 text-warning",
+    nao: "bg-destructive/15 text-destructive",
+  } as const;
+  const label = { sim: "Suportado", parcial: "Parcial", nao: "Não faz" } as const;
+
+  return (
+    <div className="rounded-xl border border-border bg-card p-6">
+      <h2 className="flex items-center gap-2 font-semibold text-lg">
+        <GitBranch className="h-5 w-5 text-primary" /> Matriz de capacidades do fluxo
+      </h2>
+      <p className="mt-1 text-sm leading-7 text-muted-foreground">
+        Cenário a cenário: o que a integração faz, o que não faz e qual permissão do token é exigida em cada caso.
+      </p>
+      <div className="mt-5 overflow-auto rounded-lg border border-border">
+        <table className="w-full text-sm">
+          <thead className="bg-secondary/60 text-left text-xs uppercase text-muted-foreground">
+            <tr>
+              <th className="px-3 py-2">Cenário</th>
+              <th className="px-3 py-2">Status</th>
+              <th className="px-3 py-2">Como funciona</th>
+              <th className="px-3 py-2">Permissão necessária</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border">
+            {rows.map((r) => (
+              <tr key={r.cenario} className="align-top">
+                <td className="px-3 py-3 font-semibold">{r.cenario}</td>
+                <td className="px-3 py-3">
+                  <span className={`inline-block rounded px-2 py-0.5 text-xs font-medium ${badge[r.suportado]}`}>
+                    {label[r.suportado]}
+                  </span>
+                </td>
+                <td className="px-3 py-3 leading-7 text-muted-foreground">{r.como}</td>
+                <td className="px-3 py-3 font-mono text-xs text-muted-foreground">{r.permissao}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+
+
 function GithubPage() {
   const qc = useQueryClient();
   const status = useQuery({ queryKey: ["gh-status"], queryFn: () => getGithubStatus() });
@@ -327,6 +442,8 @@ function GithubPage() {
       <CredentialSpecSheet />
       <SecurityDisclosure />
       <FlowDisclosure />
+      <CapabilityMatrix />
+
 
       <div className="rounded-xl border border-border bg-card p-6">
         {s?.connected ? (
@@ -425,6 +542,7 @@ function GithubPage() {
 }
 
 function PublishForm({ username }: { username: string }) {
+  const qc = useQueryClient();
   const [targetMode, setTargetMode] = useState<"new_repo" | "existing_repo">("new_repo");
   const [publishMode, setPublishMode] = useState<"push_existing" | "pull_request">("push_existing");
 
@@ -437,6 +555,7 @@ function PublishForm({ username }: { username: string }) {
   const [commitMsg, setCommitMsg] = useState("feat: primeiro commit via Arsenal Tech");
   const [readmeContent, setReadmeContent] = useState<string | null>(null);
   const [diff, setDiff] = useState<Awaited<ReturnType<typeof previewPublishDiff>> | null>(null);
+  const [branch, setBranch] = useState("");
 
   const repoInfo = useQuery({
     queryKey: ["gh-repo-info", owner, repoName],
@@ -444,6 +563,27 @@ function PublishForm({ username }: { username: string }) {
     enabled: targetMode === "existing_repo" && !!owner && !!repoName,
     retry: false,
   });
+
+  const branches = useQuery({
+    queryKey: ["gh-branches", owner, repoName],
+    queryFn: () => listRepoBranches({ data: { owner, repo: repoName } }),
+    enabled: targetMode === "existing_repo" && !!repoInfo.data?.exists,
+    retry: false,
+  });
+
+  useEffect(() => {
+    if (branches.data?.default_branch && !branch) setBranch(branches.data.default_branch);
+  }, [branches.data, branch]);
+
+  const targetBranch = branch || repoInfo.data?.default_branch || "main";
+
+  const commits = useQuery({
+    queryKey: ["gh-commits", owner, repoName, targetBranch],
+    queryFn: () => listRepoCommits({ data: { owner, repo: repoName, branch: targetBranch } }),
+    enabled: targetMode === "existing_repo" && !!repoInfo.data?.exists && !!targetBranch,
+    retry: false,
+  });
+
 
   const genDocs = useMutation({
     mutationFn: () => generateReadme({ data: { project_name: repoName || "meu-projeto", description: desc, code_samples: files.slice(0, 10) } }),
@@ -465,7 +605,7 @@ function PublishForm({ username }: { username: string }) {
   const preview = useMutation({
     mutationFn: () =>
       previewPublishDiff({
-        data: { owner, repo: repoName, branch: repoInfo.data?.default_branch ?? "main", files },
+        data: { owner, repo: repoName, branch: targetBranch, files },
       }),
     onSuccess: (d) => {
       setDiff(d);
@@ -486,13 +626,17 @@ function PublishForm({ username }: { username: string }) {
           license,
           files,
           commit_message: commitMsg,
-          target_branch: repoInfo.data?.default_branch ?? "main",
+          target_branch: targetBranch,
         },
       }),
     onSuccess: (d) => {
       toast.success(d.mode === "pull_request" ? `Pull request aberto em ${d.full_name}` : `Publicado em ${d.full_name}`);
+      qc.invalidateQueries({ queryKey: ["gh-commits"] });
+      qc.invalidateQueries({ queryKey: ["gh-branches"] });
+      setDiff(null);
       window.open(d.url, "_blank");
     },
+
     onError: (e) => handleFeatureError(e, "Falha ao publicar"),
   });
 
@@ -604,6 +748,85 @@ function PublishForm({ username }: { username: string }) {
         </div>
       )}
 
+      {/* Branch alvo + histórico de commits */}
+      {isExisting && repoExists && (
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="rounded-lg border border-border bg-secondary/40 p-4">
+            <p className="flex items-center gap-2 text-sm font-semibold">
+              <GitBranch className="h-4 w-4 text-primary" /> Branch alvo
+            </p>
+            {branches.isLoading ? (
+              <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
+                <Loader2 className="h-4 w-4 animate-spin" /> Carregando branches...
+              </p>
+            ) : (
+              <>
+                <select
+                  value={targetBranch}
+                  onChange={(e) => {
+                    setBranch(e.target.value);
+                    setDiff(null);
+                  }}
+                  className="mt-3 w-full rounded-lg border border-border bg-input px-3 py-2 text-sm font-mono"
+                >
+                  {(branches.data?.branches ?? [{ name: targetBranch, protected: false }]).map((b) => (
+                    <option key={b.name} value={b.name}>
+                      {b.name}
+                      {b.name === branches.data?.default_branch ? " (padrão)" : ""}
+                      {b.protected ? " · protegida" : ""}
+                    </option>
+                  ))}
+                </select>
+                {branches.data?.branches.find((b) => b.name === targetBranch)?.protected && (
+                  <p className="mt-2 flex items-start gap-2 text-xs leading-6 text-warning">
+                    <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                    Branch protegida: o push direto provavelmente será recusado pelo GitHub. Use o modo Pull Request.
+                  </p>
+                )}
+                <p className="mt-2 text-xs leading-6 text-muted-foreground">
+                  Publicamos sempre sobre o HEAD atual desta branch — o histórico anterior é preservado.
+                </p>
+              </>
+            )}
+          </div>
+
+          <div className="rounded-lg border border-border bg-secondary/40 p-4">
+            <p className="flex items-center gap-2 text-sm font-semibold">
+              <GitCommit className="h-4 w-4 text-primary" /> Histórico recente de <code className="font-mono">{targetBranch}</code>
+            </p>
+            {commits.isLoading ? (
+              <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
+                <Loader2 className="h-4 w-4 animate-spin" /> Carregando commits...
+              </p>
+            ) : commits.error ? (
+              <p className="mt-3 text-sm text-muted-foreground">Não foi possível ler o histórico desta branch.</p>
+            ) : (
+              <ul className="mt-3 max-h-48 space-y-2 overflow-auto">
+                {(commits.data ?? []).map((c) => (
+                  <li key={c.sha} className="flex items-start gap-2 text-xs leading-6">
+                    <code className="shrink-0 rounded bg-input px-1.5 py-0.5 font-mono">{c.short_sha}</code>
+                    <a href={c.url} target="_blank" rel="noreferrer" className="flex-1 hover:text-primary">
+                      <span className="font-medium">{c.message}</span>
+                      <span className="block text-muted-foreground">
+                        {c.author} · {new Date(c.date).toLocaleString("pt-BR")}
+                      </span>
+                    </a>
+                  </li>
+                ))}
+                {(commits.data ?? []).length === 0 && (
+                  <li className="text-sm text-muted-foreground">Nenhum commit encontrado nesta branch.</li>
+                )}
+              </ul>
+            )}
+            <p className="mt-2 text-xs leading-6 text-muted-foreground">
+              Depois de publicar, o novo commit aparece aqui — é assim que você acompanha a evolução do repositório.
+            </p>
+          </div>
+        </div>
+      )}
+
+
+
       {/* New repo options */}
       {!isExisting && (
         <>
@@ -663,7 +886,7 @@ function PublishForm({ username }: { username: string }) {
           <p className="text-sm leading-7 text-muted-foreground">
             {publishMode === "push_existing" ? (
               <>
-                <strong>Push direto:</strong> o commit será aplicado imediatamente na branch <code>{repoInfo.data?.default_branch ?? "main"}</code>. Use
+                <strong>Push direto:</strong> o commit será aplicado imediatamente na branch <code>{targetBranch}</code>. Use
                 apenas se você é o mantenedor e confia no diff.
               </>
             ) : (
