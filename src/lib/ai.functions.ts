@@ -5,6 +5,9 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 const AnalyzeInput = z.object({
   code: z.string().min(1).max(200_000),
   filename: z.string().optional(),
+  /** Resumo estático do projeto (grafo de imports, dependências, configs, monorepo). */
+  projectContext: z.string().max(20_000).optional(),
+  depth: z.enum(["superficial", "profunda"]).optional(),
 });
 
 export interface AnalysisResult {
