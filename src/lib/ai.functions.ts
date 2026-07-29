@@ -42,7 +42,13 @@ Nos pré-requisitos, verifique tudo que o usuário precisa ter instalado/configu
 Slugs devem ser kebab-case sem acentos.
 A análise de segurança é baseada em IA + heurísticas estáticas, não executa o código e não substitui auditoria profissional. Indique a gravidade com base em padrões conhecidos e, quando possível, sugira a correção concreta.`;
 
+    const contextBlock = data.projectContext
+      ? `\nMAPA ESTÁTICO DO PROJETO (gerado antes desta análise: grafo de imports, dependências declaradas, configurações, monorepo e exclusões). Use-o para raciocinar sobre relações entre arquivos, dependências e configuração — cite caminhos concretos quando apontar problemas:\n${data.projectContext}\n`
+      : "";
+
     const user = `Arquivo: ${data.filename ?? "snippet"}
+Profundidade solicitada: ${data.depth ?? "superficial"}
+${contextBlock}
 Analise o código abaixo com um "Raio-X" profissional. Retorne JSON com este formato exato:
 {
   "detected_language": "string (ex: TypeScript/React, Python, PHP, ...)",
