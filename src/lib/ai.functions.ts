@@ -187,6 +187,12 @@ JSON:
       },
     ]);
 
+    const cap = (s: string) => {
+      const t = String(s ?? "").trim();
+      return t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
+    };
+    result.title = cap(result.title);
+    result.summary = cap(result.summary);
 
     await context.supabase.from("dictionary_entries").upsert(
       {
@@ -202,6 +208,7 @@ JSON:
       { onConflict: "slug" },
     );
     return result;
+
   });
 
 const ErrorDoctorInput = z.object({ message: z.string().min(1).max(10_000) });
@@ -378,13 +385,19 @@ JSON:
       return { ...q, question: upperFirst(q.question), options, correct_index: idx, correct_answer: options[idx] };
     });
 
+    result.topic = upperFirst(result.topic);
+    if (result.subject) result.subject = upperFirst(result.subject);
+
+
+
 
     await context.supabase.from("question_sets").upsert(
       {
-        topic: result.topic,
+        topic: upperFirst(result.topic),
         slug: result.slug,
         language: result.language ?? data.language ?? null,
-        subject: result.subject ?? data.subject ?? null,
+        subject: upperFirst(result.subject ?? data.subject ?? "") || null,
+
         questions: result.questions as never,
         created_by: context.userId,
       },
