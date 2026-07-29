@@ -75,10 +75,11 @@ function buildRows(): Row[] {
     ...featureRows,
     {
       group: "Cotas mensais",
-      label: "Requisições de IA no total",
-      hint: "Soma de todas as cotas acima. Cada análise, questão, pesquisa ou diagnóstico consome uma requisição.",
+      label: "Total teórico de requisições de IA",
+      hint: "Valor informativo: é apenas a soma das cotas acima, não um limite separado. Só as cotas por categoria bloqueiam o uso.",
       values: v((id) => quota(PLANS[id].aiRequests)),
     },
+
     {
       group: "Cotas mensais",
       label: "Repositórios criados",
