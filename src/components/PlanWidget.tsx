@@ -4,7 +4,11 @@ import { Crown, Clock } from "lucide-react";
 
 export default function PlanWidget() {
   const { data, plan, planDef } = useSubscription();
-  const analysis = data?.usage.find((u) => u.feature === "analysis");
+  const usage = data?.usage ?? [];
+  const totalUsed = usage.reduce((acc, u) => acc + u.used, 0);
+  const unlimited = usage.some((u) => u.limit == null);
+  const totalLimit = unlimited ? null : usage.reduce((acc, u) => acc + (u.limit ?? 0), 0);
+  const analysis = usage.find((u) => u.feature === "analysis");
 
   return (
     <Link
@@ -40,6 +44,12 @@ export default function PlanWidget() {
             />
           </div>
         </div>
+      )}
+
+      {usage.length > 0 && (
+        <p className="mt-2 text-[11px] text-sidebar-foreground/60">
+          Total de IA: {totalUsed}/{totalLimit ?? "∞"} · limite aplicado por categoria
+        </p>
       )}
 
       {plan === "free" && <p className="mt-2 text-[11px] text-primary">Fazer upgrade →</p>}
