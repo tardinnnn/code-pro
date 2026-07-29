@@ -68,7 +68,7 @@ function Privacidade() {
         <p>
           Os códigos enviados não são usados para treinar ou afinar modelos de IA. Erros e conceitos detectados pela IA
           podem ser adicionados ao dicionário global como verbetes públicos, mas isso acontece sem expor o código original
-          ou dados de identificação. Arquivos de configuração sensíveis, como <code>.env</code>, além de pastas como
+          ou dados de identificação. Arquivos de configuração sensíveis, como <code>.env</code>, além de pastas como{" "}
           <code>node_modules</code>, <code>.git</code>, <code>dist</code> e <code>build</code>, são ignorados automaticamente
           no processamento de .zip.
         </p>
