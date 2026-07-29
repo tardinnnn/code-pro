@@ -148,7 +148,7 @@ function Analisar() {
         <label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-border bg-card p-10 text-center hover:border-primary/50">
           <Upload className="h-8 w-8 text-primary" />
           <span className="font-medium">Clique para enviar um .zip</span>
-          <span className="text-xs text-muted-foreground">{`A IA lê até ${planDef.upload.maxFiles} arquivos (limite de ${planDef.upload.maxMb} MB no plano ${planDef.name}), ignora node_modules e .git`}</span>
+          <span className="text-xs text-muted-foreground">{`Monorepos e subpastas são aceitos. A IA lê até ${planDef.upload.maxFiles} arquivos (limite de ${planDef.upload.maxMb} MB no plano ${planDef.name}) e ignora node_modules, .git, dist e build.`}</span>
           <input type="file" accept=".zip" className="hidden" onChange={(e) => e.target.files?.[0] && onZip(e.target.files[0])} />
           {filename && <span className="text-xs text-primary mt-2 font-mono">{filename} carregado ({(code.length / 1024).toFixed(1)} KB)</span>}
         </label>
