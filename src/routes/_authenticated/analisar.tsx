@@ -1,0 +1,251 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { toast } from "sonner";
+import JSZip from "jszip";
+import ReactMarkdown from "react-markdown";
+import { Upload, FileCode2, ShieldAlert, Bug, Sparkles, BookOpen, Loader2, PackageCheck, Terminal } from "lucide-react";
+import { analyzeCode, type AnalysisResult } from "@/lib/ai.functions";
+import CodeBlock from "@/components/CodeBlock";
+import UpgradeDialog from "@/components/UpgradeDialog";
+import { useSubscription, isQuotaError } from "@/hooks/use-subscription";
+
+export const Route = createFileRoute("/_authenticated/analisar")({
+  component: Analisar,
+  head: () => ({ meta: [{ title: "Analisar código · Arsenal Tech" }, { name: "description", content: "Cole snippet ou envie .zip. IA detecta linguagem e faz Raio-X profissional." }] }),
+});
+
+const CODE_EXT = /\.(ts|tsx|js|jsx|mjs|cjs|py|rb|php|go|rs|java|kt|swift|c|cc|cpp|h|hpp|cs|sql|sh|bash|html|css|scss|json|yaml|yml|toml|md|vue|svelte|astro)$/i;
+
+function Analisar() {
+  const [mode, setMode] = useState<"paste" | "zip">("paste");
+  const [code, setCode] = useState("");
+  const [filename, setFilename] = useState("");
+  const [result, setResult] = useState<AnalysisResult | null>(null);
+  const [quotaMsg, setQuotaMsg] = useState<string | null>(null);
+  const { planDef } = useSubscription();
+
+  const analyze = useMutation({
+    mutationFn: (payload: { code: string; filename?: string }) => analyzeCode({ data: payload }),
+    onSuccess: (r) => { setResult(r); toast.success(`Análise concluída · ${r.detected_language}`); },
+    onError: (e) => {
+      if (isQuotaError(e)) setQuotaMsg((e as Error).message);
+      else toast.error(e instanceof Error ? e.message : "Falha");
+    },
+  });
+
+  async function onZip(file: File) {
+    try {
+      if (file.size > planDef.upload.maxMb * 1024 * 1024) {
+        setQuotaMsg(`Arquivos de até ${planDef.upload.maxMb} MB no plano ${planDef.name}. Faça upgrade para enviar projetos maiores.`);
+        return;
+      }
+      toast.loading("Lendo arquivo...", { id: "zip" });
+      const zip = await JSZip.loadAsync(file);
+      const parts: string[] = [];
+      let count = 0;
+      const promises: Promise<void>[] = [];
+      zip.forEach((path, entry) => {
+        if (entry.dir) return;
+        if (!CODE_EXT.test(path)) return;
+        if (path.includes("node_modules") || path.includes(".git/")) return;
+        if (count++ >= planDef.upload.maxFiles) return;
+        promises.push(entry.async("string").then((c) => { parts.push(`\n\n===== ${path} =====\n${c.slice(0, 4000)}`); }));
+      });
+      await Promise.all(promises);
+      toast.dismiss("zip");
+      if (!parts.length) { toast.error("Nenhum arquivo de código encontrado no .zip"); return; }
+      setCode(parts.join(""));
+      setFilename(file.name);
+      toast.success(`${parts.length} arquivos carregados`);
+    } catch (e) {
+      toast.dismiss("zip");
+      toast.error(e instanceof Error ? e.message : "Erro ao ler zip");
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <UpgradeDialog open={!!quotaMsg} onClose={() => setQuotaMsg(null)} message={quotaMsg ?? undefined} />
+      <div>
+        <h1 className="text-3xl font-bold">Analisar código</h1>
+        <p className="mt-2 text-muted-foreground">A IA identifica a linguagem sozinha. Cole um trecho ou envie um projeto inteiro em .zip.</p>
+      </div>
+
+      <div className="flex gap-2">
+        <button onClick={() => setMode("paste")} className={`rounded-lg px-4 py-2 text-sm font-medium ${mode === "paste" ? "bg-primary text-primary-foreground" : "border border-border"}`}>Colar código</button>
+        <button onClick={() => setMode("zip")} className={`rounded-lg px-4 py-2 text-sm font-medium ${mode === "zip" ? "bg-primary text-primary-foreground" : "border border-border"}`}>Upload de pasta (.zip)</button>
+      </div>
+
+      {mode === "paste" ? (
+        <div className="space-y-3">
+          <input value={filename} onChange={(e) => setFilename(e.target.value)} placeholder="nome do arquivo (opcional)" className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm" />
+          <textarea value={code} onChange={(e) => setCode(e.target.value)} rows={14} placeholder="Cole aqui o código gerado pelo Lovable, v0, Bolt, ou qualquer outro..." className="w-full rounded-lg border border-border bg-input px-4 py-3 font-mono text-xs" />
+        </div>
+      ) : (
+        <label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-border bg-card p-10 text-center hover:border-primary/50">
+          <Upload className="h-8 w-8 text-primary" />
+          <span className="font-medium">Clique para enviar um .zip</span>
+          <span className="text-xs text-muted-foreground">{`A IA lê até ${planDef.upload.maxFiles} arquivos (limite de ${planDef.upload.maxMb} MB no plano ${planDef.name}), ignora node_modules e .git`}</span>
+          <input type="file" accept=".zip" className="hidden" onChange={(e) => e.target.files?.[0] && onZip(e.target.files[0])} />
+          {filename && <span className="text-xs text-primary mt-2 font-mono">{filename} carregado ({(code.length / 1024).toFixed(1)} KB)</span>}
+        </label>
+      )}
+
+      <button
+        onClick={() => analyze.mutate({ code, filename: filename || undefined })}
+        disabled={!code || analyze.isPending}
+        className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50"
+      >
+        {analyze.isPending ? <><Loader2 className="h-4 w-4 animate-spin" /> Analisando...</> : <><Sparkles className="h-4 w-4" /> Fazer Raio-X</>}
+      </button>
+
+      {result && <ResultView r={result} />}
+    </div>
+  );
+}
+
+function Section({ icon: Icon, title, count, children }: { icon: React.ComponentType<{ className?: string }>; title: string; count?: number; children: React.ReactNode }) {
+  return (
+    <div className="rounded-xl border border-border bg-card p-5">
+      <div className="flex items-center gap-2 mb-3">
+        <Icon className="h-4 w-4 text-primary" />
+        <h3 className="font-semibold">{title}</h3>
+        {typeof count === "number" && <span className="ml-auto rounded-full bg-secondary px-2 py-0.5 text-xs font-mono">{count}</span>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function sevColor(s: string) {
+  return s === "alta" ? "text-destructive border-destructive/30 bg-destructive/10" : s === "media" ? "text-warning border-warning/30 bg-warning/10" : "text-muted-foreground border-border";
+}
+
+function ResultView({ r }: { r: AnalysisResult }) {
+  return (
+    <div className="space-y-4">
+      <div className="rounded-xl surface-glow border border-border p-5">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="rounded-full bg-primary/15 text-primary px-3 py-1 text-xs font-mono">{r.detected_language}</span>
+          {r.ecosystem.framework && <span className="rounded-full border border-border px-3 py-1 text-xs">Framework: {r.ecosystem.framework}</span>}
+          {r.ecosystem.styling && <span className="rounded-full border border-border px-3 py-1 text-xs">Estilo: {r.ecosystem.styling}</span>}
+          {r.ecosystem.database && <span className="rounded-full border border-border px-3 py-1 text-xs">DB: {r.ecosystem.database}</span>}
+        </div>
+        <p className="mt-3 text-sm text-muted-foreground">{r.summary}</p>
+      </div>
+
+      {r.prerequisites?.length > 0 && (
+        <Section icon={PackageCheck} title="Pré-requisitos para rodar" count={r.prerequisites.length}>
+          <ul className="space-y-4">
+            {r.prerequisites.map((p, i) => (
+              <li key={i} className="rounded-lg border border-border bg-input/30 p-3">
+                <div className="flex items-center gap-2 mb-1">
+                  <Terminal className="h-4 w-4 text-primary" />
+                  <strong className="text-sm">{p.title}</strong>
+                </div>
+                <p className="text-xs text-muted-foreground mb-2">{p.why}</p>
+                {p.check_command && (
+                  <div className="mb-2">
+                    <p className="text-[10px] font-mono uppercase text-muted-foreground mb-1">Verificar instalação</p>
+                    <CodeBlock code={p.check_command} language="bash" filename="terminal" showLineNumbers={false} />
+                  </div>
+                )}
+                {p.steps?.length > 0 && (
+                  <div>
+                    <p className="text-[10px] font-mono uppercase text-muted-foreground mb-1">Passo a passo</p>
+                    <ol className="space-y-2 text-sm list-decimal pl-5">
+                      {p.steps.map((s, j) => (
+                        <li key={j}>
+                          {s.step}
+                          {s.command && <CodeBlock code={s.command} language="bash" filename="terminal" showLineNumbers={false} />}
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <Section icon={ShieldAlert} title="Segurança" count={r.security_issues.length}>
+          <ul className="space-y-2 text-sm">
+            {r.security_issues.length ? r.security_issues.map((s, i) => (
+              <li key={i} className={`rounded-md border px-3 py-2 ${sevColor(s.severity)}`}>
+                <div className="flex items-center gap-2"><span className="text-[10px] uppercase font-mono">{s.severity}</span><strong>{s.title}</strong>{s.line && <span className="text-xs opacity-60">L{s.line}</span>}</div>
+                <p className="mt-1 opacity-90">{s.description}</p>
+              </li>
+            )) : <li className="text-sm text-muted-foreground">Nenhum problema encontrado.</li>}
+          </ul>
+        </Section>
+
+        <Section icon={Bug} title="Bugs / gargalos" count={r.bugs.length}>
+          <ul className="space-y-2 text-sm">
+            {r.bugs.length ? r.bugs.map((b, i) => (
+              <li key={i} className={`rounded-md border px-3 py-2 ${sevColor(b.severity)}`}>
+                <div className="flex items-center gap-2"><span className="text-[10px] uppercase font-mono">{b.severity}</span><strong>{b.title}</strong>{b.line && <span className="text-xs opacity-60">L{b.line}</span>}</div>
+                <p className="mt-1 opacity-90">{b.description}</p>
+              </li>
+            )) : <li className="text-sm text-muted-foreground">Nada suspeito.</li>}
+          </ul>
+        </Section>
+      </div>
+
+      <Section icon={FileCode2} title="Raio-X (linha por linha)" count={r.raio_x.length}>
+        <ul className="space-y-4 text-sm">
+          {r.raio_x.map((x, i) => (
+            <li key={i}>
+              {x.line && <span className="mb-1 inline-block font-mono text-xs text-muted-foreground">Linha {x.line}</span>}
+              <CodeBlock code={x.snippet} language={r.detected_language.toLowerCase()} showLineNumbers={false} />
+              <p className="mt-1 text-muted-foreground">{x.explanation}</p>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section icon={Sparkles} title="Refactor sugerido" count={r.refactor_suggestions.length}>
+        <div className="space-y-6">
+          {r.refactor_suggestions.map((s, i) => (
+            <div key={i}>
+              <h4 className="font-medium text-sm mb-2">{s.title}</h4>
+              <div className="grid gap-3 md:grid-cols-2">
+                <div>
+                  <p className="text-destructive text-[10px] font-mono uppercase mb-1">Atual</p>
+                  <CodeBlock code={s.original} language={r.detected_language.toLowerCase()} showLineNumbers={false} />
+                </div>
+                <div>
+                  <p className="text-success text-[10px] font-mono uppercase mb-1">Otimizado</p>
+                  <CodeBlock code={s.improved} language={r.detected_language.toLowerCase()} showLineNumbers={false} />
+                </div>
+              </div>
+              <p className="mt-2 text-xs text-muted-foreground">{s.explanation}</p>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      {(r.errors_found.length > 0 || r.new_concepts.length > 0) && (
+        <Section icon={BookOpen} title="Salvos no dicionário global" count={r.errors_found.length + r.new_concepts.length}>
+          <div className="flex flex-wrap gap-2">
+            {r.errors_found.map((e) => (
+              <Link key={e.slug} to="/dicionario/$slug" params={{ slug: e.slug }} className="rounded-full border border-destructive/40 bg-destructive/10 text-destructive px-3 py-1 text-xs hover:opacity-80">🐛 {e.title}</Link>
+            ))}
+            {r.new_concepts.map((c) => (
+              <Link key={c.slug} to="/dicionario/$slug" params={{ slug: c.slug }} className="rounded-full border border-primary/40 bg-primary/10 text-primary px-3 py-1 text-xs hover:opacity-80">💡 {c.title}</Link>
+            ))}
+          </div>
+        </Section>
+      )}
+
+      <details className="rounded-xl border border-border bg-card p-5">
+        <summary className="cursor-pointer font-semibold">Ver como Markdown completo</summary>
+        <div className="prose prose-invert prose-sm max-w-none mt-4">
+          <ReactMarkdown>{`## Resumo\n${r.summary}`}</ReactMarkdown>
+        </div>
+      </details>
+    </div>
+  );
+}

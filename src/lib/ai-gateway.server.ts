@@ -1,0 +1,64 @@
+// Server-only helper for calling Lovable AI Gateway.
+const GATEWAY_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
+// Fast, low-latency default so the whole app responds in a couple of seconds.
+const DEFAULT_MODEL = "google/gemini-3.1-flash-lite";
+
+export interface AiMessage {
+  role: "system" | "user" | "assistant";
+  content: string;
+}
+
+export async function callAI(
+  messages: AiMessage[],
+  opts?: { model?: string; json?: boolean; maxTokens?: number },
+) {
+  const key = process.env.LOVABLE_API_KEY;
+  if (!key) throw new Error("LOVABLE_API_KEY não configurado");
+
+  const body: Record<string, unknown> = {
+    model: opts?.model ?? DEFAULT_MODEL,
+    messages,
+    temperature: 0.3,
+  };
+  if (opts?.maxTokens) body.max_tokens = opts.maxTokens;
+  if (opts?.json) body.response_format = { type: "json_object" };
+
+  const res = await fetch(GATEWAY_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${key}`,
+    },
+    body: JSON.stringify(body),
+  });
+
+
+  if (!res.ok) {
+    const text = await res.text();
+    if (res.status === 429) throw new Error("Limite de uso da IA atingido. Tente novamente em instantes.");
+    if (res.status === 402) throw new Error("Créditos de IA esgotados. Adicione créditos ao workspace.");
+    throw new Error(`Falha na IA (${res.status}): ${text.slice(0, 300)}`);
+  }
+
+  const data = await res.json();
+  const content = data?.choices?.[0]?.message?.content ?? "";
+  return String(content);
+}
+
+export async function callAIJson<T = unknown>(
+  messages: AiMessage[],
+  opts?: { model?: string; maxTokens?: number },
+): Promise<T> {
+  const raw = await callAI(messages, { ...opts, json: true });
+
+  // Strip code fences if any
+  const cleaned = raw.replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/i, "").trim();
+  try {
+    return JSON.parse(cleaned) as T;
+  } catch {
+    // Try extracting first {...}
+    const m = cleaned.match(/\{[\s\S]*\}/);
+    if (m) return JSON.parse(m[0]) as T;
+    throw new Error("Resposta da IA não pôde ser interpretada como JSON.");
+  }
+}

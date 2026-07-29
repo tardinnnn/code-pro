@@ -1,0 +1,92 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight, Github, ShieldCheck, BookOpen, Search, Zap, FileCode2 } from "lucide-react";
+
+export const Route = createFileRoute("/")({
+  component: Landing,
+  head: () => ({
+    meta: [
+      { title: "Arsenal Tech — Do vibe coding ao domínio real" },
+      { name: "description", content: "Analise, publique no GitHub e aprenda com o código que você gera com IA. Raio-X, dicionário global de erros e desafios práticos em português." },
+      { property: "og:title", content: "Arsenal Tech" },
+      { property: "og:description", content: "Plataforma de aceleração para quem cria com IA." },
+    ],
+  }),
+});
+
+function Landing() {
+  return (
+    <div className="min-h-screen relative overflow-hidden">
+      <div className="absolute inset-0 grid-bg opacity-40 [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
+      <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
+        <Link to="/" className="flex items-center gap-2">
+          <div className="grid h-9 w-9 place-items-center rounded-lg bg-primary/15 text-primary">
+            <Zap className="h-5 w-5" />
+          </div>
+          <span className="font-mono text-lg font-semibold">arsenal<span className="text-primary">.tech</span></span>
+        </Link>
+        <nav className="flex items-center gap-3 text-sm">
+          <Link to="/dicionario" className="text-muted-foreground hover:text-foreground">Dicionário</Link>
+          <Link to="/auth" className="rounded-md border border-border px-4 py-2 font-medium hover:bg-secondary">Entrar</Link>
+          <Link to="/auth" className="rounded-md bg-primary px-4 py-2 font-semibold text-primary-foreground hover:opacity-90">
+            Começar grátis
+          </Link>
+        </nav>
+      </header>
+
+      <section className="relative z-10 mx-auto max-w-6xl px-6 pt-16 pb-24 text-center">
+        <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card/50 px-4 py-1.5 text-xs text-muted-foreground backdrop-blur">
+          <span className="h-2 w-2 rounded-full bg-primary animate-pulse" />
+          Para quem cria com Lovable, Base44, v0, Bolt e quer sair do "copia e cola"
+        </div>
+        <h1 className="mt-6 text-5xl font-bold leading-tight sm:text-7xl">
+          Do código gerado por IA<br />
+          <span className="text-gradient">ao GitHub que você domina.</span>
+        </h1>
+        <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
+          Uma plataforma de aceleração e transição de carreira: o código gerado por IA vira sua principal ferramenta de estudo, com Raio-X, análise de segurança, publicação direta no GitHub, desafios práticos e um dicionário global de erros e conceitos.
+        </p>
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+          <Link to="/auth" className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground hover:opacity-90">
+            Começar grátis (7 dias de Pro) <ArrowRight className="h-4 w-4" />
+          </Link>
+          <Link to="/planos" className="inline-flex items-center gap-2 rounded-lg border border-border px-6 py-3 font-semibold hover:bg-secondary">
+            Ver planos
+          </Link>
+          <Link to="/dicionario" className="inline-flex items-center gap-2 rounded-lg border border-border px-6 py-3 font-semibold hover:bg-secondary">
+            Explorar Dicionário
+          </Link>
+        </div>
+        <p className="mt-4 text-xs text-muted-foreground">Sem cartão de crédito. Depois do teste, o plano Free continua gratuito.</p>
+      </section>
+
+      <section className="relative z-10 mx-auto max-w-6xl px-6 pb-24">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          {[
+            { icon: FileCode2, title: "Raio-X do código", desc: "Cole snippet ou envie um .zip. A IA detecta a linguagem, explica linha por linha e mapeia o ecossistema." },
+            { icon: ShieldCheck, title: "Segurança + bugs", desc: "Chaves vazadas, CORS, loops, imports mortos. Refactor lado a lado: atual vs otimizado." },
+            { icon: Github, title: "GitHub em 1 clique", desc: "Conecte seu Token, gere README, .gitignore e licença via IA, e publique tudo direto no seu repo." },
+            { icon: BookOpen, title: "Central de aprendizado", desc: "Quizzes de fixação, cenários reais e desafios com editor tipo VS Code embutido." },
+            { icon: Search, title: "Pesquisa dirigida", desc: "Digite um tema, receba um estudo concreto e ele vai automaticamente para a biblioteca compartilhada." },
+            { icon: Zap, title: "Dicionário global", desc: "Cada erro, conceito ou tema vira patrimônio do Arsenal Tech: um verdadeiro dicionário coletivo." },
+          ].map((f) => (
+            <div key={f.title} className="rounded-xl border border-border bg-card p-6 transition hover:border-primary/50">
+              <f.icon className="h-6 w-6 text-primary" />
+              <h3 className="mt-4 font-semibold">{f.title}</h3>
+              <p className="mt-2 text-sm text-muted-foreground">{f.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <footer className="relative z-10 border-t border-border py-8 text-center text-xs text-muted-foreground">
+        <div className="mb-3 flex justify-center gap-4">
+          <Link to="/planos" className="hover:text-foreground">Planos</Link>
+          <Link to="/termos" className="hover:text-foreground">Termos de Uso</Link>
+          <Link to="/privacidade" className="hover:text-foreground">Política de Privacidade</Link>
+        </div>
+        Arsenal Tech · construído para desenvolvedores AI-first
+      </footer>
+
+    </div>
+  );
+}

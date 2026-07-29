@@ -1,0 +1,69 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+
+export const Route = createFileRoute("/privacidade")({
+  component: Privacidade,
+  head: () => ({
+    meta: [
+      { title: "Política de Privacidade · Arsenal Tech" },
+      { name: "description", content: "Como o Arsenal Tech coleta, usa e protege seus dados pessoais conforme a LGPD." },
+      { property: "og:title", content: "Política de Privacidade · Arsenal Tech" },
+      { property: "og:description", content: "Tratamento de dados, direitos do titular e segurança no Arsenal Tech." },
+      { property: "og:type", content: "article" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+});
+
+function Privacidade() {
+  return (
+    <article className="mx-auto max-w-3xl space-y-6 px-6 py-14">
+      <h1 className="text-3xl font-bold">Política de Privacidade</h1>
+      <p className="text-sm text-muted-foreground">Última atualização: 28 de julho de 2026</p>
+
+      <section className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+        <h2 className="text-xl font-semibold text-foreground">1. Dados que coletamos</h2>
+        <p>
+          Dados de cadastro (nome de exibição e e-mail), conteúdo que você envia (códigos, textos e temas de pesquisa),
+          registros de uso das funcionalidades e, quando você conecta o GitHub, o token de acesso fornecido por você.
+        </p>
+
+        <h2 className="text-xl font-semibold text-foreground">2. Como usamos</h2>
+        <p>
+          Para autenticar seu acesso, gerar as análises e estudos solicitados, controlar limites do plano contratado, processar
+          pagamentos e melhorar a plataforma.
+        </p>
+
+        <h2 className="text-xl font-semibold text-foreground">3. Compartilhamento</h2>
+        <p>
+          Compartilhamos apenas o necessário com provedores de infraestrutura, de inteligência artificial e de pagamento. Não
+          vendemos dados pessoais.
+        </p>
+
+        <h2 className="text-xl font-semibold text-foreground">4. Conteúdo público</h2>
+        <p>
+          Verbetes do dicionário global (erros, conceitos e temas) ficam visíveis para todos os usuários. Seu código enviado
+          para análise não é publicado.
+        </p>
+
+        <h2 className="text-xl font-semibold text-foreground">5. Seus direitos (LGPD)</h2>
+        <p>
+          Você pode solicitar acesso, correção, portabilidade, anonimização ou exclusão dos seus dados, além da revogação de
+          consentimento, pelo canal de suporte.
+        </p>
+
+        <h2 className="text-xl font-semibold text-foreground">6. Segurança e retenção</h2>
+        <p>
+          Os dados são armazenados com controle de acesso por usuário e criptografia em trânsito. Mantemos as informações
+          enquanto sua conta estiver ativa ou pelo prazo exigido por lei.
+        </p>
+
+        <h2 className="text-xl font-semibold text-foreground">7. Contato</h2>
+        <p>Pedidos relacionados a dados pessoais podem ser feitos pelo canal de suporte informado na plataforma.</p>
+      </section>
+
+      <Link to="/" className="inline-block text-sm text-primary underline">
+        Voltar para a página inicial
+      </Link>
+    </article>
+  );
+}

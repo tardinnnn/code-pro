@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /hub
+Disallow: /analisar
+Disallow: /aprender
+Disallow: /github
+Disallow: /pesquisar
+Disallow: /auth
+
+Sitemap: /sitemap.xml

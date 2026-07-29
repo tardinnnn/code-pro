@@ -1,0 +1,445 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+const AnalyzeInput = z.object({
+  code: z.string().min(1).max(200_000),
+  filename: z.string().optional(),
+});
+
+export interface AnalysisResult {
+  detected_language: string;
+  ecosystem: {
+    framework?: string;
+    styling?: string;
+    database?: string;
+    other?: string[];
+  };
+  summary: string;
+  prerequisites: Array<{ title: string; why: string; steps: Array<{ step: string; command?: string }>; check_command?: string }>;
+  security_issues: Array<{ severity: "alta" | "media" | "baixa"; title: string; description: string; line?: number }>;
+  bugs: Array<{ severity: "alta" | "media" | "baixa"; title: string; description: string; line?: number }>;
+  refactor_suggestions: Array<{ title: string; original: string; improved: string; explanation: string }>;
+  raio_x: Array<{ line?: number; snippet: string; explanation: string }>;
+  errors_found: Array<{ title: string; description: string; how_to_fix: string; slug: string }>;
+  new_concepts: Array<{ title: string; description: string; slug: string }>;
+}
+
+export const analyzeCode = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => AnalyzeInput.parse(input))
+  .handler(async ({ data, context }): Promise<AnalysisResult> => {
+    const { consumeQuota } = await import("./billing.server");
+    await consumeQuota(context.userId, "analysis");
+    const { callAIJson } = await import("./ai-gateway.server");
+    const system = `Você é o "Arsenal Tech", um analisador de código sênior. Responda SEMPRE em português do Brasil e em JSON válido no schema pedido.
+Detecte automaticamente a linguagem/tecnologia do código enviado. Se não conseguir identificar, use "desconhecida".
+Seja profissional, técnico e completo. Nas descrições de bugs/segurança seja conciso (1-3 frases objetivas), sem enrolação.
+Nos pré-requisitos, verifique tudo que o usuário precisa ter instalado/configurado para o código rodar (runtime, gerenciador de pacotes, variáveis de ambiente, dependências, versões mínimas). Inclua o comando de verificação e o passo-a-passo de instalação por sistema quando aplicável.
+Slugs devem ser kebab-case sem acentos.`;
+
+    const user = `Arquivo: ${data.filename ?? "snippet"}
+Analise o código abaixo com um "Raio-X" profissional. Retorne JSON com este formato exato:
+{
+  "detected_language": "string (ex: TypeScript/React, Python, PHP, ...)",
+  "ecosystem": { "framework": "...", "styling": "...", "database": "...", "other": ["..."] },
+  "summary": "resumo em 2-4 frases do que o código faz",
+  "prerequisites": [{"title":"Ex: Python 3.10+ instalado","why":"por que é necessário","check_command":"python --version","steps":[{"step":"Baixe em python.org","command":"..."},{"step":"..."}]}],
+  "security_issues": [{"severity":"alta|media|baixa","title":"...","description":"conciso, 1-3 frases","line":123}],
+  "bugs": [{"severity":"alta|media|baixa","title":"...","description":"conciso, 1-3 frases","line":123}],
+  "refactor_suggestions": [{"title":"...","original":"trecho atual","improved":"trecho otimizado","explanation":"por quê"}],
+  "raio_x": [{"line":10,"snippet":"useEffect(...)","explanation":"o que faz e por que foi usado aqui"}],
+  "errors_found": [{"title":"...","description":"detalhado","how_to_fix":"passo a passo","slug":"kebab-case"}],
+  "new_concepts": [{"title":"...","description":"explicação simples","slug":"kebab-case"}]
+}
+Inclua pelo menos 3-6 itens em "raio_x" e todos os pré-requisitos relevantes para executar este código do zero.
+CÓDIGO:
+\`\`\`
+${data.code.slice(0, 60_000)}
+\`\`\``;
+
+    const result = await callAIJson<AnalysisResult>([
+      { role: "system", content: system },
+      { role: "user", content: user },
+    ]);
+
+    // Persist to history
+    await context.supabase.from("analysis_history").insert({
+      user_id: context.userId,
+      title: data.filename ?? "Snippet",
+      detected_language: result.detected_language,
+      kind: "snippet",
+      result: result as never,
+    });
+
+    // Auto-populate dictionary with new errors + concepts
+    const entries = [
+      ...result.errors_found.map((e) => ({
+        type: "erro" as const,
+        title: e.title,
+        slug: e.slug,
+        language: result.detected_language,
+        summary: e.description.slice(0, 200),
+        content: `${e.description}\n\n**Como corrigir:**\n${e.how_to_fix}`,
+        tags: [result.detected_language].filter(Boolean),
+        created_by: context.userId,
+      })),
+      ...result.new_concepts.map((c) => ({
+        type: "conceito" as const,
+        title: c.title,
+        slug: c.slug,
+        language: result.detected_language,
+        summary: c.description.slice(0, 200),
+        content: c.description,
+        tags: [result.detected_language].filter(Boolean),
+        created_by: context.userId,
+      })),
+    ];
+    if (entries.length) {
+      await context.supabase.from("dictionary_entries").upsert(entries, { onConflict: "slug", ignoreDuplicates: true });
+    }
+
+    return result;
+  });
+
+const QuizInput = z.object({ code: z.string().min(1).max(60_000), language: z.string().optional() });
+
+export interface QuizResult {
+  easy: Array<{ question: string; options: string[]; correct_index: number; explanation: string }>;
+  real_world: Array<{ question: string; options: string[]; correct_index: number; explanation: string }>;
+  challenges: Array<{ title: string; instructions: string; starter_code: string; expected_behavior: string }>;
+}
+
+export const generateQuiz = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => QuizInput.parse(input))
+  .handler(async ({ data, context }): Promise<QuizResult> => {
+    const { consumeQuota } = await import("./billing.server");
+    await consumeQuota(context.userId, "quiz");
+    const { callAIJson } = await import("./ai-gateway.server");
+    const result = await callAIJson<QuizResult>([
+      {
+        role: "system",
+        content: "Você cria estudos dirigidos em português BR sobre código. Retorne JSON válido.",
+      },
+      {
+        role: "user",
+        content: `Gere um estudo dirigido em 3 níveis para o código abaixo (linguagem: ${data.language ?? "detecte"}).
+Formato JSON:
+{
+  "easy": [3 questões de múltipla escolha (4 opções) sobre conceitos básicos, cada uma com {question, options[4], correct_index (0-3), explanation}],
+  "real_world": [2 questões de cenário real do dia a dia, mesmo formato],
+  "challenges": [2 desafios práticos com {title, instructions, starter_code, expected_behavior}]
+}
+CÓDIGO:
+\`\`\`
+${data.code.slice(0, 30_000)}
+\`\`\``,
+      },
+    ]);
+    return result;
+  });
+
+const ResearchInput = z.object({ topic: z.string().min(2).max(200) });
+
+export interface ResearchResult {
+  title: string;
+  slug: string;
+  summary: string;
+  content: string;
+  tags: string[];
+  language?: string;
+}
+
+export const researchTopic = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => ResearchInput.parse(input))
+  .handler(async ({ data, context }): Promise<ResearchResult> => {
+    const { consumeQuota } = await import("./billing.server");
+    await consumeQuota(context.userId, "research");
+    const { callAIJson } = await import("./ai-gateway.server");
+    const result = await callAIJson<ResearchResult>([
+      {
+        role: "system",
+        content:
+          "Você escreve estudos técnicos diretos, concretos e MUITO bem formatados em português BR. Retorne JSON. Seja objetivo: nada de encher linguiça.",
+      },
+      {
+        role: "user",
+        content: `Gere um estudo direto sobre: "${data.topic}".
+Regras de formatação do campo "content" (markdown):
+- Use exatamente estas seções em H2: "## O que é", "## Como funciona", "## Quando usar", "## Exemplo de código", "## Erros comuns", "## Referências".
+- Subtópicos em H3 ("### ...").
+- Parágrafos CURTOS (2-4 linhas), separados por linha em branco. Nunca um parágrafo gigante.
+- Use listas com marcadores para enumerações e **negrito** nos termos-chave.
+- TODO exemplo de código em bloco markdown com a linguagem declarada (\`\`\`javascript, \`\`\`python, \`\`\`bash...). Nunca código solto no meio do parágrafo.
+- Inclua pelo menos 2 blocos de código comentados na seção de exemplo.
+- Em "## Erros comuns", uma lista com o erro em negrito e a correção logo abaixo.
+JSON:
+{
+  "title": "Título limpo do tema",
+  "slug": "kebab-case sem acentos, curto e único",
+  "summary": "1-2 frases de resumo",
+  "content": "markdown seguindo as regras acima",
+  "tags": ["tag1","tag2"],
+  "language": "linguagem principal se aplicável"
+}`,
+      },
+    ]);
+
+
+    await context.supabase.from("dictionary_entries").upsert(
+      {
+        type: "tema",
+        title: result.title,
+        slug: result.slug,
+        language: result.language ?? null,
+        summary: result.summary,
+        content: result.content,
+        tags: result.tags,
+        created_by: context.userId,
+      },
+      { onConflict: "slug" },
+    );
+    return result;
+  });
+
+const ErrorDoctorInput = z.object({ message: z.string().min(1).max(10_000) });
+
+export interface ErrorDoctorResult {
+  what_happened: string;
+  step_by_step: Array<{ step: string; command?: string }>;
+  slug: string;
+  title: string;
+}
+
+export const gitDoctor = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => ErrorDoctorInput.parse(input))
+  .handler(async ({ data, context }): Promise<ErrorDoctorResult> => {
+    const { consumeQuota } = await import("./billing.server");
+    await consumeQuota(context.userId, "git_doctor");
+    const { callAIJson } = await import("./ai-gateway.server");
+    const result = await callAIJson<ErrorDoctorResult>([
+      { role: "system", content: "Você é o Git Doctor. Traduz erros de Git/terminal em português simples. Retorne JSON." },
+      {
+        role: "user",
+        content: `Explique este erro e dê a solução:
+"""
+${data.message}
+"""
+JSON:
+{
+  "title": "nome curto do erro",
+  "slug": "kebab-case",
+  "what_happened": "explicação em português simples (2-4 frases)",
+  "step_by_step": [{"step":"...","command":"comando exato se aplicável"}]
+}`,
+      },
+    ]);
+
+    await context.supabase.from("dictionary_entries").upsert(
+      {
+        type: "erro",
+        title: result.title,
+        slug: result.slug,
+        language: "git",
+        summary: result.what_happened.slice(0, 200),
+        content: `${result.what_happened}\n\n**Passo a passo:**\n${result.step_by_step.map((s, i) => `${i + 1}. ${s.step}${s.command ? `\n\n\`\`\`bash\n${s.command}\n\`\`\`` : ""}`).join("\n\n")}`,
+        tags: ["git", "erro"],
+        created_by: context.userId,
+      },
+      { onConflict: "slug", ignoreDuplicates: true },
+    );
+
+    return result;
+  });
+
+const QUESTION_MODES = ["multipla_escolha", "dia_a_dia", "escrita", "mista"] as const;
+export type QuestionMode = (typeof QUESTION_MODES)[number];
+
+const QuestionSetInput = z.object({
+  topic: z.string().min(2).max(120),
+  language: z.string().max(60).optional(),
+  subject: z.string().max(120).optional(),
+  source_text: z.string().optional(),
+  mode: z.enum(QUESTION_MODES),
+  count: z.union([z.literal(5), z.literal(10), z.literal(15)]),
+});
+
+export type QuestionItem =
+  | {
+      kind: "multipla_escolha" | "dia_a_dia";
+      question: string;
+      options: string[];
+      correct_index: number;
+      correct_answer?: string;
+      explanation: string;
+      difficulty: "facil" | "media" | "dificil";
+      concept: string;
+    }
+  | {
+      kind: "escrita";
+      question: string;
+      context?: string;
+      answer_format?: "codigo" | "texto";
+      code_language?: string;
+      expected_answer: string;
+      rubric: string[];
+      explanation: string;
+      difficulty: "facil" | "media" | "dificil";
+      concept: string;
+    };
+
+
+export interface QuestionSetResult {
+  slug: string;
+  topic: string;
+  language?: string;
+  subject?: string;
+  mode: QuestionMode;
+  questions: QuestionItem[];
+}
+
+const MODE_LABEL: Record<QuestionMode, string> = {
+  multipla_escolha: "múltipla escolha (fixação de conceitos)",
+  dia_a_dia: "cenários reais do dia a dia do desenvolvedor",
+  escrita: "questões abertas em que o usuário escreve a solução",
+  mista: "mistura equilibrada dos três tipos",
+};
+
+export const generateQuestionSet = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) => QuestionSetInput.parse(i))
+  .handler(async ({ data, context }): Promise<QuestionSetResult> => {
+    const { consumeQuota } = await import("./billing.server");
+    await consumeQuota(context.userId, "questions");
+    const { callAIJson } = await import("./ai-gateway.server");
+    const result = await callAIJson<QuestionSetResult>([
+      {
+        role: "system",
+        content:
+          "Você cria bancos de questões técnicas em português BR. Retorne JSON válido e realista. A correção precisa ser IMPECÁVEL: a explicação deve justificar exatamente a alternativa marcada como correta.",
+      },
+      {
+        role: "user",
+        content: `Gere EXATAMENTE ${data.count} questões sobre "${data.topic}"${data.language ? ` (linguagem: ${data.language})` : ""}${data.subject ? ` (assunto: ${data.subject})` : ""}.
+Modo: ${MODE_LABEL[data.mode]}.
+Regras por "kind":
+- "multipla_escolha": 4 opções, 1 correta, explicação curta.
+- "dia_a_dia": problema realista de dia a dia, 4 opções, 1 correta, explicação prática.
+- "escrita": pergunta aberta pedindo que o usuário escreva a solução.
+  * Se o tema envolve programação, a resposta DEVE ser código: "answer_format":"codigo", "code_language":"<linguagem em minúsculo, ex: javascript, python>" e "expected_answer" contendo um bloco markdown \`\`\`linguagem com o código completo e comentado.
+  * Se for conceitual (não programável), use "answer_format":"texto".
+  * Sempre forneça "rubric" (3-5 critérios objetivos de avaliação).
+OBRIGATÓRIO para múltipla escolha e dia a dia:
+- "options" é um array de 4 strings SEM letras/prefixos (não escreva "A)" nem "1.").
+- "correct_index" é o índice (0 a 3) da opção correta dentro de "options".
+- "correct_answer" é o TEXTO EXATO, caractere por caractere, da opção correta (deve ser igual a options[correct_index]).
+- Antes de responder, confira: options[correct_index] === correct_answer e a "explanation" defende essa mesma opção.
+${data.mode === "mista" ? "Distribua igualmente entre os três kinds." : `Todas as questões devem usar kind = "${data.mode === "multipla_escolha" ? "multipla_escolha" : data.mode === "dia_a_dia" ? "dia_a_dia" : "escrita"}".`}
+Distribua dificuldade entre facil/media/dificil. Para cada questão preencha "concept" com o conceito-chave testado.
+Todo enunciado ("question") DEVE começar com letra maiúscula.
+Se houver código nos enunciados ou respostas, use blocos markdown com \`\`\`linguagem.${
+          data.source_text
+            ? `\nTEXTO BASE OBRIGATÓRIO: todas as questões devem ser baseadas EXCLUSIVAMENTE no conteúdo do texto abaixo (use os fatos, exemplos e códigos dele).\n"""\n${data.source_text}\n"""`
+            : ""
+        }
+JSON:
+{
+  "slug": "kebab-case-sem-acentos-unico",
+  "topic": "${data.topic}",
+  "language": "linguagem principal ou vazio",
+  "subject": "assunto/subtema principal",
+  "mode": "${data.mode}",
+  "questions": [ ... ${data.count} itens ... ]
+}`,
+      },
+    ]);
+
+    const upperFirst = (s: string) => {
+      const t = String(s ?? "").trim();
+      return t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
+    };
+
+    // Normaliza a correção: o índice manda, mas se o texto da resposta correta
+    // apontar para outra opção, o texto vence (evita correção invertida).
+    result.questions = (result.questions ?? []).map((q) => {
+      if (q.kind === "escrita") return { ...q, question: upperFirst(q.question) };
+      const options = (q.options ?? []).map((o) => String(o).replace(/^\s*[A-Da-d][).:-]\s*/, "").trim());
+      let idx = Number(q.correct_index);
+      const target = (q.correct_answer ?? "").replace(/^\s*[A-Da-d][).:-]\s*/, "").trim();
+      if (target) {
+        const exact = options.findIndex((o) => o.toLowerCase() === target.toLowerCase());
+        const loose = exact >= 0 ? exact : options.findIndex((o) => o.toLowerCase().includes(target.toLowerCase()));
+        if (loose >= 0) idx = loose;
+      }
+      if (!Number.isInteger(idx) || idx < 0 || idx >= options.length) idx = 0;
+      return { ...q, question: upperFirst(q.question), options, correct_index: idx, correct_answer: options[idx] };
+    });
+
+
+    await context.supabase.from("question_sets").upsert(
+      {
+        topic: result.topic,
+        slug: result.slug,
+        language: result.language ?? data.language ?? null,
+        subject: result.subject ?? data.subject ?? null,
+        questions: result.questions as never,
+        created_by: context.userId,
+      },
+      { onConflict: "slug" },
+    );
+
+    return result;
+  });
+
+const DiagnosisInput = z.object({
+  topic: z.string().min(1),
+  mode: z.enum(QUESTION_MODES),
+  results: z.array(
+    z.object({
+      question: z.string(),
+      concept: z.string().optional(),
+      kind: z.string(),
+      correct: z.boolean().optional(),
+      user_answer: z.string().optional(),
+      expected: z.string().optional(),
+    }),
+  ),
+});
+
+export interface PerformanceDiagnosis {
+  score_percent: number;
+  strengths: string[];
+  weaknesses: string[];
+  concepts_to_review: Array<{ concept: string; why: string }>;
+  next_steps: Array<{ title: string; description: string }>;
+  summary: string;
+}
+
+export const diagnosePerformance = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) => DiagnosisInput.parse(i))
+  .handler(async ({ data }): Promise<PerformanceDiagnosis> => {
+    const { callAIJson } = await import("./ai-gateway.server");
+    return callAIJson<PerformanceDiagnosis>([
+      { role: "system", content: "Você é um coach técnico. Analise o desempenho e retorne JSON conciso e acionável em pt-BR." },
+      {
+        role: "user",
+        content: `Tema: ${data.topic}. Modo: ${data.mode}.
+Respostas do usuário (JSON):
+${JSON.stringify(data.results).slice(0, 12_000)}
+
+Gere:
+{
+  "score_percent": número 0-100 (para questões escritas, avalie qualitativamente),
+  "strengths": ["pontos fortes observados"],
+  "weaknesses": ["pontos fracos concretos"],
+  "concepts_to_review": [{"concept":"...","why":"..."}],
+  "next_steps": [{"title":"...","description":"o que estudar/praticar a seguir"}],
+  "summary": "2-3 frases de diagnóstico final"
+}`,
+      },
+    ]);
+  });
