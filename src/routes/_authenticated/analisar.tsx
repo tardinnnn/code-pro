@@ -137,6 +137,33 @@ function Analisar() {
 
         <div className="rounded-xl border border-border bg-card p-5">
           <div className="flex items-center gap-2 mb-4">
+            <ScanLine className="h-4 w-4 text-primary" />
+            <h3 className="font-semibold">Escopo e metodologia da análise</h3>
+            <AlertTriangle className="h-4 w-4 text-muted-foreground ml-auto" />
+          </div>
+          <div className="grid gap-4 md:grid-cols-2 text-sm text-muted-foreground">
+            <div className="space-y-3">
+              <p>
+                <strong className="text-foreground">Como analisamos:</strong> combinamos um modelo de linguagem (IA) com heurísticas de padrões estáticos. Não executamos o código nem simulamos ataques reais — lemos o texto e identificamos padrões conhecidos.
+              </p>
+              <p>
+                <strong className="text-foreground">O que é coberto:</strong> vazamento de chaves e segredos, configurações de CORS, injeção de SQL/XSS, validação de entrada, autenticação/autorização, bugs lógicos, imports mortos, gargalos de performance e legibilidade.
+              </p>
+            </div>
+            <div className="space-y-3">
+              <p>
+                <strong className="text-foreground">Falsos positivos:</strong> a IA pode sinalizar um padrão que, no contexto do seu projeto, é seguro. Sempre revise as sugestões antes de aplicá-las; a ferramenta aponta indícios, não sentenças.
+              </p>
+              <p>
+                <strong className="text-foreground">Limitação importante:</strong> este Raio-X é educativo e auxiliar. Não substitui uma auditoria de segurança profissional, testes de penetração (pentest) ou ferramentas especializadas de SAST/DAST.
+              </p>
+            </div>
+          </div>
+        </div>
+
+
+        <div className="rounded-xl border border-border bg-card p-5">
+          <div className="flex items-center gap-2 mb-4">
             <Shield className="h-4 w-4 text-primary" />
             <h3 className="font-semibold">Privacidade do código</h3>
             <Lock className="h-4 w-4 text-muted-foreground ml-auto" />
