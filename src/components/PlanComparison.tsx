@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import { Check, Minus, Infinity as InfinityIcon } from "lucide-react";
-import { PLANS, PLAN_ORDER, FEATURE_LABEL, type PlanId, type Feature } from "@/lib/plans";
+import { PLANS, PLAN_ORDER, FEATURE_LABEL, formatBRL, type PlanId, type Feature } from "@/lib/plans";
 
 type Cell = string | boolean;
 
@@ -211,6 +211,18 @@ export function PlanComparison({ compactHeading = false }: { compactHeading?: bo
             ))}
           </tbody>
         </table>
+      </div>
+
+      <div className="mt-8 rounded-2xl border border-border bg-card p-6">
+        <h3 className="font-semibold">Condições de cobrança</h3>
+        <ul className="mt-3 grid gap-2.5 text-sm leading-7 text-muted-foreground sm:grid-cols-2">
+          <li><strong className="text-foreground">Moeda:</strong> reais (BRL). Impostos já inclusos no valor exibido — sem taxa surpresa no checkout.</li>
+          <li><strong className="text-foreground">Periodicidade:</strong> mensal (renova a cada 30 dias) ou anual (renova a cada 12 meses, com 2 meses grátis).</li>
+          <li><strong className="text-foreground">Teste:</strong> 7 dias de Pro sem cartão. Nada é cobrado e não há renovação automática ao fim do teste.</li>
+          <li><strong className="text-foreground">Cancelamento:</strong> a qualquer momento em /conta, com 1 clique. Você continua com o plano pago até o fim do período já pago e depois volta ao Free.</li>
+          <li><strong className="text-foreground">Troca de plano:</strong> upgrade entra em vigor na hora, com valor proporcional; downgrade entra em vigor na próxima renovação.</li>
+          <li><strong className="text-foreground">Pagamento:</strong> cartão de crédito via checkout seguro do Paddle. Recibo enviado por e-mail a cada cobrança.</li>
+        </ul>
       </div>
 
       <p className="mt-4 text-center text-xs leading-6 text-muted-foreground">
