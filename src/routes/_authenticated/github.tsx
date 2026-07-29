@@ -32,7 +32,10 @@ import {
   generateReadme,
   getRepoInfo,
   previewPublishDiff,
+  listRepoBranches,
+  listRepoCommits,
 } from "@/lib/github.functions";
+
 import { handleFeatureError } from "@/lib/upgrade-prompt";
 
 /** Versão da política de credenciais — se mudar, o usuário é avisado. */
