@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, BookOpen, FileCode2, ListChecks, ShieldCheck, Zap } from "lucide-react";
+import { ArrowRight, BookOpen, FileCode2, ListChecks, ShieldCheck, Zap } from "lucide-react";
 import { OutputShowcase } from "@/components/OutputShowcase";
+import { PublicHeader } from "@/components/PublicHeader";
 
 export const Route = createFileRoute("/exemplos")({
   ssr: false,
@@ -54,22 +55,7 @@ const DOCS = [
 function Exemplos() {
   return (
     <div className="min-h-screen">
-      <header className="border-b border-border">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <Link to="/" className="flex items-center gap-2">
-            <div className="grid h-8 w-8 place-items-center rounded-lg bg-primary/15 text-primary">
-              <Zap className="h-4 w-4" />
-            </div>
-            <span className="font-mono text-base font-semibold">
-              arsenal<span className="text-primary">.tech</span>
-            </span>
-          </Link>
-          <Link to="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-            <ArrowLeft className="h-4 w-4" /> Início
-          </Link>
-        </div>
-      </header>
-
+      <PublicHeader />
       <main className="mx-auto max-w-6xl space-y-12 px-6 py-12">
         <section>
           <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card/60 px-3 py-1 text-xs text-muted-foreground">

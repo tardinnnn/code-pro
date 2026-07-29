@@ -106,7 +106,8 @@ function BackToHome() {
   return (
     <Link
       to="/"
-      className="fixed bottom-4 left-4 z-50 inline-flex items-center gap-2 rounded-full border border-border bg-card/90 px-4 py-2 text-sm font-medium text-foreground shadow-lg backdrop-blur transition hover:border-primary/50 hover:bg-card"
+      aria-label="Voltar ao menu principal"
+      className="fixed bottom-4 left-4 z-50 inline-flex items-center gap-2 rounded-full border border-primary/50 bg-card/95 px-5 py-3 text-sm font-semibold text-foreground shadow-2xl shadow-black/25 backdrop-blur transition hover:bg-primary hover:text-primary-foreground hover:shadow-primary/20"
     >
       <ArrowLeft className="h-4 w-4" />
       Menu principal

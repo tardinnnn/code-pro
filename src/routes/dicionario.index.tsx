@@ -2,7 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { BookMarked, Search, ArrowLeft, Zap } from "lucide-react";
+import { BookMarked, Search, Zap } from "lucide-react";
+import { PublicHeader } from "@/components/PublicHeader";
 
 export const Route = createFileRoute("/dicionario/")({
   component: Dicionario,
@@ -46,16 +47,13 @@ function Dicionario() {
 
   return (
     <div className="min-h-screen">
-      <header className="border-b border-border">
-        <div className="max-w-5xl mx-auto flex items-center justify-between px-6 py-4">
-          <Link to="/" className="flex items-center gap-2">
-            <div className="grid h-8 w-8 place-items-center rounded-lg bg-primary/15 text-primary"><Zap className="h-4 w-4" /></div>
-            <span className="font-mono text-base font-semibold">arsenal<span className="text-primary">.tech</span></span>
+      <PublicHeader
+        right={
+          <Link to="/auth" className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90">
+            Contribuir
           </Link>
-          <Link to="/auth" className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Contribuir</Link>
-        </div>
-      </header>
-
+        }
+      />
       <main className="max-w-5xl mx-auto px-6 py-10 space-y-6">
         <div>
           <h1 className="text-4xl font-bold flex items-center gap-3"><BookMarked className="h-8 w-8 text-primary" /> Dicionário Global</h1>
