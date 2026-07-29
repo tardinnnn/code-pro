@@ -18,6 +18,8 @@ import CodeBlock, { markdownCodeComponents } from "@/components/CodeBlock";
 import CodeEditor from "@/components/CodeEditor";
 import { handleFeatureError } from "@/lib/upgrade-prompt";
 import { proseCompact } from "@/lib/prose";
+import { capitalizeFirst } from "@/lib/utils";
+
 
 const MONACO_LANGS: Record<string, string> = {
   js: "javascript", javascript: "javascript", node: "javascript", "node.js": "javascript",
