@@ -57,7 +57,23 @@ function Privacidade() {
           enquanto sua conta estiver ativa ou pelo prazo exigido por lei.
         </p>
 
-        <h2 className="text-xl font-semibold text-foreground">7. Contato</h2>
+        <h2 className="text-xl font-semibold text-foreground">7. Privacidade do código</h2>
+        <p>
+          Quando você cola um trecho ou envia um projeto em .zip para análise, o código é transmitido de forma criptografada
+          até nossos servidores e processado pelo Lovable AI Gateway (modelos de linguagem, como Google Gemini) exclusivamente
+          para gerar o Raio-X solicitado. O código-fonte bruto não é armazenado permanentemente: salvamos apenas o resultado
+          da análise (diagnósticos, explicações e sugestões) no histórico pessoal do usuário, protegido por regras de acesso
+          que isolam cada conta.
+        </p>
+        <p>
+          Os códigos enviados não são usados para treinar ou afinar modelos de IA. Erros e conceitos detectados pela IA
+          podem ser adicionados ao dicionário global como verbetes públicos, mas isso acontece sem expor o código original
+          ou dados de identificação. Arquivos de configuração sensíveis, como <code>.env</code>, além de pastas como
+          <code>node_modules</code>, <code>.git</code>, <code>dist</code> e <code>build</code>, são ignorados automaticamente
+          no processamento de .zip.
+        </p>
+
+        <h2 className="text-xl font-semibold text-foreground">8. Contato</h2>
         <p>Pedidos relacionados a dados pessoais podem ser feitos pelo canal de suporte informado na plataforma.</p>
       </section>
 
