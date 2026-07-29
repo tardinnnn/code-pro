@@ -173,8 +173,10 @@ function QuestoesPage() {
       )}
 
 
+      {isAuthenticated && (
       <div className="rounded-xl border border-border bg-card p-5 space-y-4">
         <h2 className="font-semibold">Gerar novo conjunto</h2>
+
 
         <div className="grid gap-3 md:grid-cols-3">
           <input value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="Tema (ex: useEffect, Promises)" className="rounded-lg border border-border bg-input px-3 py-2 text-sm" />
