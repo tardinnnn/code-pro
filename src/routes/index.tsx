@@ -2,6 +2,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Github, ShieldCheck, BookOpen, Search, Zap, FileCode2 } from "lucide-react";
 import { useSession } from "@/hooks/use-session";
 import { PlanComparison } from "@/components/PlanComparison";
+import { OutputShowcase } from "@/components/OutputShowcase";
+import { PLANS } from "@/lib/plans";
+
 
 
 export const Route = createFileRoute("/")({
@@ -30,8 +33,10 @@ function Landing() {
           <span className="font-mono text-lg font-semibold">arsenal<span className="text-primary">.tech</span></span>
         </Link>
         <nav className="flex items-center gap-3 text-sm">
+          <Link to="/exemplos" className="text-muted-foreground hover:text-foreground">Exemplos</Link>
           <Link to="/dicionario" className="text-muted-foreground hover:text-foreground">Dicionário</Link>
           <Link to="/questoes" className="text-muted-foreground hover:text-foreground">Questões</Link>
+
 
           {loading ? (
             <span className="h-9 w-40 rounded-md bg-secondary/50 animate-pulse" aria-hidden />
@@ -80,12 +85,31 @@ function Landing() {
           <Link to="/dicionario" className="inline-flex items-center gap-2 rounded-lg border border-border px-6 py-3 font-semibold hover:bg-secondary">
             Explorar Dicionário
           </Link>
+          <Link to="/exemplos" className="inline-flex items-center gap-2 rounded-lg border border-border px-6 py-3 font-semibold hover:bg-secondary">
+            Ver exemplos reais
+          </Link>
         </div>
         <p className="mt-4 text-sm text-muted-foreground">
-          Free <strong className="text-foreground">R$ 0</strong> para sempre · Pro <strong className="text-foreground">R$ 29/mês</strong> (ou R$ 290/ano) · Premium <strong className="text-foreground">R$ 79/mês</strong> (ou R$ 790/ano)
+          Free <strong className="text-foreground">R$ {PLANS.free.monthly}</strong> para sempre · Pro <strong className="text-foreground">R$ {PLANS.pro.monthly}/mês</strong> (ou R$ {PLANS.pro.yearly}/ano) · Premium <strong className="text-foreground">R$ {PLANS.premium.monthly}/mês</strong> (ou R$ {PLANS.premium.yearly}/ano)
         </p>
         <p className="mt-1 text-xs text-muted-foreground">Valores em BRL com impostos inclusos. Sem cartão no teste, cancelamento a qualquer momento.</p>
       </section>
+
+      <section className="relative z-10 mx-auto max-w-6xl px-6 pb-24">
+        <div className="mb-6 text-center">
+          <h2 className="text-3xl font-bold">Veja a saída real antes de criar conta</h2>
+          <p className="mx-auto mt-3 max-w-2xl text-sm text-muted-foreground">
+            Entrada de verdade, resposta de verdade — o mesmo formato, a mesma tipografia e os mesmos blocos de código que você recebe dentro da plataforma.
+          </p>
+        </div>
+        <OutputShowcase compact />
+        <div className="mt-6 flex justify-center">
+          <Link to="/exemplos" className="inline-flex items-center gap-2 rounded-lg border border-border px-6 py-3 font-semibold hover:bg-secondary">
+            Ver todos os exemplos e a documentação <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </section>
+
 
       <section className="relative z-10 mx-auto max-w-6xl px-6 pb-24">
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -118,7 +142,10 @@ function Landing() {
 
       <footer className="relative z-10 border-t border-border py-8 text-center text-xs text-muted-foreground">
         <div className="mb-3 flex justify-center gap-4">
+          <Link to="/exemplos" className="hover:text-foreground">Exemplos reais</Link>
+          <Link to="/dicionario" className="hover:text-foreground">Dicionário</Link>
           <Link to="/planos" className="hover:text-foreground">Planos</Link>
+
           <Link to="/termos" className="hover:text-foreground">Termos de Uso</Link>
           <Link to="/privacidade" className="hover:text-foreground">Política de Privacidade</Link>
         </div>
