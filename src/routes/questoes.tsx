@@ -77,6 +77,8 @@ const COUNTS = [5, 10, 15] as const;
 
 function QuestoesPage() {
   const qc = useQueryClient();
+  const { isAuthenticated } = useSession();
+
   const [topic, setTopic] = useState("");
   const [language, setLanguage] = useState("");
   const [subject, setSubject] = useState("");
