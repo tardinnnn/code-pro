@@ -112,6 +112,14 @@ function Exemplos() {
                 <li>• A análise é assistida por IA: pode gerar falsos positivos.</li>
                 <li>• O código não é executado — não há teste dinâmico nem pentest.</li>
                 <li>• Não substitui auditoria profissional nem ferramentas SAST/DAST.</li>
+                <li>
+                  •{" "}
+                  <Link to="/metodologia" className="text-primary underline">
+                    Metodologia completa: critérios, escopo e falsos positivos
+                  </Link>
+                  .
+                </li>
+
               </ul>
             </div>
           </div>
