@@ -1,11 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import CompatibilityMatrix from "@/components/CompatibilityMatrix";
+import CodePrivacyPanel from "@/components/CodePrivacyPanel";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import JSZip from "jszip";
 import ReactMarkdown from "react-markdown";
-import { Upload, FileCode2, ShieldAlert, Bug, Sparkles, BookOpen, Loader2, PackageCheck, Terminal, Code2, CheckCircle2, Info, Shield, Lock, ScanLine, AlertTriangle, GitCompare, FolderTree, Download, Github, Pencil } from "lucide-react";
+import { Upload, FileCode2, ShieldAlert, Bug, Sparkles, BookOpen, Loader2, PackageCheck, Terminal, Code2, CheckCircle2, Info, ScanLine, AlertTriangle, GitCompare, FolderTree, Download, Github, Pencil } from "lucide-react";
 import { analyzeCode, type AnalysisResult } from "@/lib/ai.functions";
 import CodeBlock, { markdownCodeComponents } from "@/components/CodeBlock";
 import CodeWorkspace, { type WorkspaceFile } from "@/components/CodeWorkspace";
@@ -207,44 +208,8 @@ function Analisar() {
 
 
 
-        <div className="rounded-xl border border-border bg-card p-5">
-          <div className="flex items-center gap-2 mb-4">
-            <Shield className="h-4 w-4 text-primary" />
-            <h3 className="font-semibold">Privacidade do código</h3>
-            <Lock className="h-4 w-4 text-muted-foreground ml-auto" />
-          </div>
-          <div className="grid gap-4 md:grid-cols-2 text-sm text-muted-foreground">
-            <div className="space-y-3">
-              <p>
-                <strong className="text-foreground">Processamento:</strong> o código viaja criptografado (HTTPS) até nossos servidores e é enviado ao <strong>Lovable AI Gateway</strong> para gerar a análise. Não executamos o código — apenas o lemos e o descrevemos em linguagem natural.
-              </p>
-              <p>
-                <strong className="text-foreground">Provedor de IA:</strong> usamos modelos de linguagem (como Google Gemini) por meio do gateway da Lovable, que gerencia as chaves e o tráfego sem expor credenciais no cliente.
-              </p>
-              <p>
-                <strong className="text-foreground">Armazenamento:</strong> o <strong>código-fonte bruto não é guardado</strong>. Apenas o resultado da análise (JSON com diagnósticos, explicações e sugestões) é salvo no seu histórico pessoal.
-              </p>
-            </div>
-            <div className="space-y-3">
-              <p>
-                <strong className="text-foreground">Isolamento entre contas:</strong> cada histórico de análise fica vinculado ao seu usuário e protegido por regras de acesso no banco de dados. Você só enxerga as suas próprias análises.
-              </p>
-              <p>
-                <strong className="text-foreground">Uso para treinamento:</strong> os códigos enviados <strong>não são utilizados para treinar ou afinar modelos de IA</strong>. Eles servem apenas para gerar a resposta daquela solicitação específica.
-              </p>
-              <p>
-                <strong className="text-foreground">Retenção e exclusão:</strong> o resultado da análise fica disponível enquanto sua conta estiver ativa. Ao excluir sua conta, todo o histórico é removido. Dicionário global só recebe os erros/conceitos identificados, nunca o código original.
-              </p>
-            </div>
-          </div>
-          <p className="mt-4 text-xs text-muted-foreground">
-            Leia a{" "}
-            <Link to="/privacidade" className="text-primary underline">
-              Política de Privacidade completa
-            </Link>
-            {" "}para mais detalhes sobre LGPD, direitos do titular e segurança.
-          </p>
-        </div>
+        <CodePrivacyPanel />
+
       </div>
 
       <div className="flex gap-2">

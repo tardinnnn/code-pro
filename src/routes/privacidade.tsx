@@ -76,8 +76,29 @@ function Privacidade() {
             no processamento de .zip.
           </p>
 
-          <h2 className="text-xl font-semibold text-foreground">8. Contato</h2>
+          <h2 className="text-xl font-semibold text-foreground">8. Subprocessadores e região de processamento</h2>
+          <p>
+            Utilizamos os seguintes subprocessadores: <strong>Lovable Cloud</strong> (hospedagem da aplicação, banco de dados e
+            autenticação), <strong>Lovable AI Gateway</strong> (intermediação das chamadas de IA) e <strong>Google</strong>
+            {" "}(modelos Gemini que processam o texto enviado para gerar a análise). Nenhum outro terceiro recebe o conteúdo do
+            código enviado. O processamento ocorre em datacenters em nuvem desses provedores, fora do Brasil, o que pode
+            envolver transferência internacional de dados nos termos da LGPD. Se o seu projeto exige processamento restrito a
+            uma região específica, entre em contato antes de enviar o código.
+          </p>
+
+          <h2 className="text-xl font-semibold text-foreground">9. Retenção, exclusão e isolamento</h2>
+          <p>
+            O conteúdo dos arquivos enviados é mantido apenas em memória durante o processamento da requisição e não é gravado
+            em banco de dados nem em storage. O resultado da análise é armazenado no histórico da sua conta enquanto ela
+            existir. Você pode apagar itens do histórico ou excluir a conta a qualquer momento em <strong>Minha conta</strong>;
+            a exclusão remove o histórico de análises e as credenciais do GitHub associadas. Cada registro é vinculado ao seu
+            identificador de usuário e protegido por políticas de acesso a nível de linha, de forma que outras contas não
+            conseguem ler ou listar suas análises. Todo o tráfego é criptografado em trânsito (HTTPS).
+          </p>
+
+          <h2 className="text-xl font-semibold text-foreground">10. Contato</h2>
           <p>Pedidos relacionados a dados pessoais podem ser feitos pelo canal de suporte informado na plataforma.</p>
+
         </section>
       </article>
     </div>
