@@ -54,26 +54,25 @@ function GitDoctorPage() {
       </div>
 
       {out && (
-        <div className="rounded-xl border border-border bg-card p-6 space-y-4">
-          <h2 className="text-xl font-semibold">{out.title}</h2>
-          <p className="text-muted-foreground">{out.what_happened}</p>
-          <div>
-            <h3 className="font-semibold mb-3">Passo a passo</h3>
-            <ol className="space-y-3">
+        <article className="overflow-hidden rounded-xl border border-border bg-card">
+          <header className="border-b border-border bg-secondary/30 px-6 py-5">
+            <h2 className="text-2xl font-bold tracking-tight">{out.title}</h2>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{out.what_happened}</p>
+          </header>
+          <div className={`${proseArticle} px-6 py-6`}>
+            <h2>Passo a passo</h2>
+            <ol>
               {out.step_by_step.map((s, i) => (
-                <li key={i} className="border-l-2 border-primary/50 pl-3">
-                  <p className="text-sm">
-                    <span className="text-muted-foreground mr-2">{i + 1}.</span>{s.step}
-                  </p>
-                  {s.command && (
-                    <pre className="mt-2 rounded bg-input p-2 font-mono text-xs overflow-x-auto">{s.command}</pre>
-                  )}
+                <li key={i}>
+                  {s.step}
+                  {s.command && <CodeBlock code={s.command} language="bash" showLineNumbers={false} />}
                 </li>
               ))}
             </ol>
           </div>
-        </div>
+        </article>
       )}
+
     </div>
   );
 }
