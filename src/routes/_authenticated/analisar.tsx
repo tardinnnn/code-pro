@@ -238,6 +238,13 @@ function Analisar() {
         {analyze.isPending ? <><Loader2 className="h-4 w-4 animate-spin" /> Analisando...</> : <><Sparkles className="h-4 w-4" /> Fazer Raio-X</>}
       </button>
 
+      {result && (
+        <CodeWorkspace
+          initialFiles={files.length ? files : [{ path: filename || "snippet.txt", content: code }]}
+          suggestions={result.refactor_suggestions}
+        />
+      )}
+
       {result && <ResultView r={result} />}
     </div>
   );
