@@ -31,12 +31,20 @@ function Analisar() {
   const [code, setCode] = useState("");
   const [filename, setFilename] = useState("");
   const [files, setFiles] = useState<WorkspaceFile[]>([]);
+  const [exclusions, setExclusions] = useState<Exclusion[]>([]);
+  const [depth, setDepth] = useState<Depth>("profunda");
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [quotaMsg, setQuotaMsg] = useState<string | null>(null);
   const { planDef } = useSubscription();
 
+  const graph = useMemo(
+    () => (files.length ? buildProjectGraph(files, exclusions, depth) : null),
+    [files, exclusions, depth],
+  );
+
   const analyze = useMutation({
-    mutationFn: (payload: { code: string; filename?: string }) => analyzeCode({ data: payload }),
+    mutationFn: (payload: { code: string; filename?: string; projectContext?: string; depth?: Depth }) =>
+      analyzeCode({ data: payload }),
     onSuccess: (r) => { setResult(r); toast.success(`Análise concluída · ${r.detected_language}`); },
     onError: (e) => {
       if (isQuotaError(e)) setQuotaMsg((e as Error).message);
@@ -54,15 +62,21 @@ function Analisar() {
       const zip = await JSZip.loadAsync(file);
       const parts: string[] = [];
       const loaded: WorkspaceFile[] = [];
+      const skipped: Exclusion[] = [];
       let count = 0;
       const promises: Promise<void>[] = [];
       zip.forEach((path, entry) => {
         if (entry.dir) return;
-        if (!CODE_EXT.test(path)) return;
-        if (path.includes("node_modules") || path.includes(".git/")) return;
-        if (path.includes("/dist/") || path.includes("/build/")) return;
-        if (path.split("/").pop()?.startsWith(".env")) return;
-        if (count++ >= planDef.upload.maxFiles) return;
+        if (path.includes("node_modules")) { skipped.push({ path, reason: "dependência instalada (node_modules)" }); return; }
+        if (path.includes(".git/")) { skipped.push({ path, reason: "metadados do Git" }); return; }
+        if (path.includes("/dist/") || path.includes("/build/")) { skipped.push({ path, reason: "artefato de build gerado" }); return; }
+        if (path.split("/").pop()?.startsWith(".env")) { skipped.push({ path, reason: "arquivo de segredos (.env) — nunca é lido" }); return; }
+        if (!CODE_EXT.test(path)) { skipped.push({ path, reason: "extensão não textual/binária" }); return; }
+        if (depth === "superficial" && /(^|\/)(tests?|__tests__|spec|e2e|stories)\//i.test(path)) {
+          skipped.push({ path, reason: "teste/desenvolvimento (excluído na análise superficial)" });
+          return;
+        }
+        if (count++ >= planDef.upload.maxFiles) { skipped.push({ path, reason: `limite de ${planDef.upload.maxFiles} arquivos do plano ${planDef.name}` }); return; }
         promises.push(entry.async("string").then((c) => {
           loaded.push({ path, content: c });
           parts.push(`\n\n===== ${path} =====\n${c.slice(0, 4000)}`);
@@ -73,9 +87,10 @@ function Analisar() {
       if (!parts.length) { toast.error("Nenhum arquivo de código encontrado no .zip"); return; }
       loaded.sort((a, b) => a.path.localeCompare(b.path));
       setFiles(loaded);
+      setExclusions(skipped);
       setCode(parts.join(""));
       setFilename(file.name);
-      toast.success(`${parts.length} arquivos carregados`);
+      toast.success(`${parts.length} arquivos carregados · ${skipped.length} excluídos`);
     } catch (e) {
       toast.dismiss("zip");
       toast.error(e instanceof Error ? e.message : "Erro ao ler zip");
