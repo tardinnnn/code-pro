@@ -4,7 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import JSZip from "jszip";
 import ReactMarkdown from "react-markdown";
-import { Upload, FileCode2, ShieldAlert, Bug, Sparkles, BookOpen, Loader2, PackageCheck, Terminal, Code2, CheckCircle2, Info } from "lucide-react";
+import { Upload, FileCode2, ShieldAlert, Bug, Sparkles, BookOpen, Loader2, PackageCheck, Terminal, Code2, CheckCircle2, Info, Shield, Lock } from "lucide-react";
 import { analyzeCode, type AnalysisResult } from "@/lib/ai.functions";
 import CodeBlock, { markdownCodeComponents } from "@/components/CodeBlock";
 import UpgradeDialog from "@/components/UpgradeDialog";
