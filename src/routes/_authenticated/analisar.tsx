@@ -106,7 +106,11 @@ function Analisar() {
               <li className="flex items-start gap-2"><span className="text-primary">•</span><span><strong>Front + estilo:</strong> Tailwind CSS, shadcn/ui, Material UI, Styled Components, Sass.</span></li>
               <li className="flex items-start gap-2"><span className="text-primary">•</span><span><strong>Banco / backend:</strong> PostgreSQL, Supabase, Prisma, MongoDB, Firebase, Redis, GraphQL, REST.</span></li>
             </ul>
+            <Link to="/compatibilidade" className="mt-3 inline-block text-sm text-primary hover:underline">
+              Ver matriz completa (versões, gerenciadores e monorepos) →
+            </Link>
           </div>
+
 
           <div className="rounded-xl border border-border bg-card p-5">
             <div className="flex items-center gap-2 mb-3">

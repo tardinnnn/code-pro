@@ -15,6 +15,7 @@ import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as PlanosRouteImport } from './routes/planos'
 import { Route as MetodologiaRouteImport } from './routes/metodologia'
 import { Route as ExemplosRouteImport } from './routes/exemplos'
+import { Route as CompatibilidadeRouteImport } from './routes/compatibilidade'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
@@ -56,6 +57,11 @@ const MetodologiaRoute = MetodologiaRouteImport.update({
 const ExemplosRoute = ExemplosRouteImport.update({
   id: '/exemplos',
   path: '/exemplos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompatibilidadeRoute = CompatibilidadeRouteImport.update({
+  id: '/compatibilidade',
+  path: '/compatibilidade',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -121,6 +127,7 @@ const AuthenticatedAnalisarRoute = AuthenticatedAnalisarRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/compatibilidade': typeof CompatibilidadeRoute
   '/exemplos': typeof ExemplosRoute
   '/metodologia': typeof MetodologiaRoute
   '/planos': typeof PlanosRoute
@@ -140,6 +147,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/compatibilidade': typeof CompatibilidadeRoute
   '/exemplos': typeof ExemplosRoute
   '/metodologia': typeof MetodologiaRoute
   '/planos': typeof PlanosRoute
@@ -161,6 +169,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/compatibilidade': typeof CompatibilidadeRoute
   '/exemplos': typeof ExemplosRoute
   '/metodologia': typeof MetodologiaRoute
   '/planos': typeof PlanosRoute
@@ -182,6 +191,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/compatibilidade'
     | '/exemplos'
     | '/metodologia'
     | '/planos'
@@ -201,6 +211,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/compatibilidade'
     | '/exemplos'
     | '/metodologia'
     | '/planos'
@@ -221,6 +232,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/compatibilidade'
     | '/exemplos'
     | '/metodologia'
     | '/planos'
@@ -242,6 +254,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  CompatibilidadeRoute: typeof CompatibilidadeRoute
   ExemplosRoute: typeof ExemplosRoute
   MetodologiaRoute: typeof MetodologiaRoute
   PlanosRoute: typeof PlanosRoute
@@ -294,6 +307,13 @@ declare module '@tanstack/react-router' {
       path: '/exemplos'
       fullPath: '/exemplos'
       preLoaderRoute: typeof ExemplosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compatibilidade': {
+      id: '/compatibilidade'
+      path: '/compatibilidade'
+      fullPath: '/compatibilidade'
+      preLoaderRoute: typeof CompatibilidadeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -410,6 +430,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  CompatibilidadeRoute: CompatibilidadeRoute,
   ExemplosRoute: ExemplosRoute,
   MetodologiaRoute: MetodologiaRoute,
   PlanosRoute: PlanosRoute,
@@ -422,13 +443,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
