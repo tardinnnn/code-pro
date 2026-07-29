@@ -240,6 +240,8 @@ function QuestoesPage() {
           {gen.isPending ? <><Loader2 className="h-4 w-4 animate-spin" /> Gerando {count} questões...</> : <><Sparkles className="h-4 w-4" /> Iniciar sessão</>}
         </button>
       </div>
+      )}
+
 
       <div className="flex flex-wrap items-center gap-2">
         <button onClick={() => setFilterLang("")} className={`rounded-full px-3 py-1.5 text-xs font-medium ${filterLang === "" ? "bg-primary text-primary-foreground" : "border border-border hover:bg-secondary"}`}>Todas linguagens</button>
