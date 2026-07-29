@@ -83,6 +83,11 @@ const PushInput = z.object({
   commit_message: z.string().min(1).max(200).default("feat: primeiro commit via Arsenal Tech"),
 });
 
+async function gh(token: string, path: string, init?: RequestInit) {
+  const { data } = await ghFetch(token, path, init);
+  return data;
+}
+
 async function getToken(userId: string): Promise<string> {
   const { readCredential, touchCredential } = await import("./github-credentials.server");
   const cred = await readCredential(userId);
@@ -103,12 +108,12 @@ export const createRepoAndPush = createServerFn({ method: "POST" })
         "LIMITE_ATINGIDO: publicar no GitHub está disponível nos planos Pro e Premium. Faça upgrade em /planos.",
       );
     }
-    const token = await getToken(context as never);
-    const user = await ghFetch(token, "/user");
+    const token = await getToken(context.userId);
+    const user = await gh(token, "/user");
 
 
     // Create repo
-    const repo = await ghFetch(token, "/user/repos", {
+    const repo = await gh(token, "/user/repos", {
       method: "POST",
       body: JSON.stringify({
         name: data.repo_name,
@@ -124,32 +129,32 @@ export const createRepoAndPush = createServerFn({ method: "POST" })
 
     // Get default branch head
     const branch = repo.default_branch as string;
-    const refData = await ghFetch(token, `/repos/${owner}/${repoName}/git/ref/heads/${branch}`);
+    const refData = await gh(token, `/repos/${owner}/${repoName}/git/ref/heads/${branch}`);
     const baseCommitSha: string = refData.object.sha;
-    const baseCommit = await ghFetch(token, `/repos/${owner}/${repoName}/git/commits/${baseCommitSha}`);
+    const baseCommit = await gh(token, `/repos/${owner}/${repoName}/git/commits/${baseCommitSha}`);
     const baseTreeSha: string = baseCommit.tree.sha;
 
     // Create blobs
     const treeItems: Array<{ path: string; mode: "100644"; type: "blob"; sha: string }> = [];
     for (const f of data.files) {
-      const blob = await ghFetch(token, `/repos/${owner}/${repoName}/git/blobs`, {
+      const blob = await gh(token, `/repos/${owner}/${repoName}/git/blobs`, {
         method: "POST",
         body: JSON.stringify({ content: Buffer.from(f.content, "utf8").toString("base64"), encoding: "base64" }),
       });
       treeItems.push({ path: f.path, mode: "100644", type: "blob", sha: blob.sha });
     }
 
-    const newTree = await ghFetch(token, `/repos/${owner}/${repoName}/git/trees`, {
+    const newTree = await gh(token, `/repos/${owner}/${repoName}/git/trees`, {
       method: "POST",
       body: JSON.stringify({ base_tree: baseTreeSha, tree: treeItems }),
     });
 
-    const newCommit = await ghFetch(token, `/repos/${owner}/${repoName}/git/commits`, {
+    const newCommit = await gh(token, `/repos/${owner}/${repoName}/git/commits`, {
       method: "POST",
       body: JSON.stringify({ message: data.commit_message, tree: newTree.sha, parents: [baseCommitSha] }),
     });
 
-    await ghFetch(token, `/repos/${owner}/${repoName}/git/refs/heads/${branch}`, {
+    await gh(token, `/repos/${owner}/${repoName}/git/refs/heads/${branch}`, {
       method: "PATCH",
       body: JSON.stringify({ sha: newCommit.sha, force: false }),
     });
