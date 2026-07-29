@@ -4,7 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import JSZip from "jszip";
 import ReactMarkdown from "react-markdown";
-import { Upload, FileCode2, ShieldAlert, Bug, Sparkles, BookOpen, Loader2, PackageCheck, Terminal } from "lucide-react";
+import { Upload, FileCode2, ShieldAlert, Bug, Sparkles, BookOpen, Loader2, PackageCheck, Terminal, Code2, CheckCircle2, Info } from "lucide-react";
 import { analyzeCode, type AnalysisResult } from "@/lib/ai.functions";
 import CodeBlock, { markdownCodeComponents } from "@/components/CodeBlock";
 import UpgradeDialog from "@/components/UpgradeDialog";
@@ -13,7 +13,12 @@ import { proseCompact } from "@/lib/prose";
 
 export const Route = createFileRoute("/_authenticated/analisar")({
   component: Analisar,
-  head: () => ({ meta: [{ title: "Analisar código · Arsenal Tech" }, { name: "description", content: "Cole snippet ou envie .zip. IA detecta linguagem e faz Raio-X profissional." }] }),
+  head: () => ({
+    meta: [
+      { title: "Analisar código · Arsenal Tech" },
+      { name: "description", content: "Cole snippet ou envie .zip. Suporta TypeScript, Python, Go, Java, React, Next.js, Vue, monorepos e mais. IA detecta stack e entrega Raio-X profissional." },
+    ],
+  }),
 });
 
 const CODE_EXT = /\.(ts|tsx|js|jsx|mjs|cjs|py|rb|php|go|rs|java|kt|swift|c|cc|cpp|h|hpp|cs|sql|sh|bash|html|css|scss|json|yaml|yml|toml|md|vue|svelte|astro)$/i;
@@ -50,6 +55,8 @@ function Analisar() {
         if (entry.dir) return;
         if (!CODE_EXT.test(path)) return;
         if (path.includes("node_modules") || path.includes(".git/")) return;
+        if (path.includes("/dist/") || path.includes("/build/")) return;
+        if (path.split("/").pop()?.startsWith(".env")) return;
         if (count++ >= planDef.upload.maxFiles) return;
         promises.push(entry.async("string").then((c) => { parts.push(`\n\n===== ${path} =====\n${c.slice(0, 4000)}`); }));
       });
@@ -68,9 +75,65 @@ function Analisar() {
   return (
     <div className="space-y-6">
       <UpgradeDialog open={!!quotaMsg} onClose={() => setQuotaMsg(null)} message={quotaMsg ?? undefined} />
-      <div>
-        <h1 className="text-3xl font-bold">Analisar código</h1>
-        <p className="mt-2 text-muted-foreground">A IA identifica a linguagem sozinha. Cole um trecho ou envie um projeto inteiro em .zip.</p>
+
+      <div className="space-y-4">
+        <div>
+          <h1 className="text-3xl font-bold">Analisar código</h1>
+          <p className="mt-2 text-muted-foreground">
+            Cole um trecho ou envie um projeto inteiro em .zip. A IA detecta a linguagem, o framework e o banco de dados sozinha,
+            depois entrega um Raio-X com segurança, bugs, pré-requisitos e sugestões de refatoração.
+          </p>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="rounded-xl border border-border bg-card p-5">
+            <div className="flex items-center gap-2 mb-3">
+              <Code2 className="h-4 w-4 text-primary" />
+              <h3 className="font-semibold">Stacks suportadas</h3>
+            </div>
+            <ul className="space-y-2 text-sm text-muted-foreground">
+              <li className="flex items-start gap-2"><span className="text-primary">•</span><span><strong>Linguagens:</strong> TypeScript, JavaScript, Python, Ruby, PHP, Go, Rust, Java, Kotlin, Swift, C/C++, C#, SQL, Shell e mais.</span></li>
+              <li className="flex items-start gap-2"><span className="text-primary">•</span><span><strong>Frameworks:</strong> React, Next.js, Vue, Svelte, Astro, Angular, Node, Express, FastAPI, Django, Rails, Laravel, Spring Boot.</span></li>
+              <li className="flex items-start gap-2"><span className="text-primary">•</span><span><strong>Front + estilo:</strong> Tailwind CSS, shadcn/ui, Material UI, Styled Components, Sass.</span></li>
+              <li className="flex items-start gap-2"><span className="text-primary">•</span><span><strong>Banco / backend:</strong> PostgreSQL, Supabase, Prisma, MongoDB, Firebase, Redis, GraphQL, REST.</span></li>
+            </ul>
+          </div>
+
+          <div className="rounded-xl border border-border bg-card p-5">
+            <div className="flex items-center gap-2 mb-3">
+              <CheckCircle2 className="h-4 w-4 text-primary" />
+              <h3 className="font-semibold">O que a análise entrega</h3>
+            </div>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-muted-foreground">
+              <li className="flex items-center gap-2"><span className="text-primary">✓</span> Linguagem detectada</li>
+              <li className="flex items-center gap-2"><span className="text-primary">✓</span> Framework e estilo</li>
+              <li className="flex items-center gap-2"><span className="text-primary">✓</span> Problemas de segurança</li>
+              <li className="flex items-center gap-2"><span className="text-primary">✓</span> Bugs e gargalos</li>
+              <li className="flex items-center gap-2"><span className="text-primary">✓</span> Pré-requisitos para rodar</li>
+              <li className="flex items-center gap-2"><span className="text-primary">✓</span> Refactor sugerido</li>
+              <li className="flex items-center gap-2"><span className="text-primary">✓</span> Raio-X linha a linha</li>
+              <li className="flex items-center gap-2"><span className="text-primary">✓</span> Conceitos salvos no dicionário</li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-border bg-card p-4">
+          <div className="flex items-start gap-3">
+            <Info className="h-4 w-4 text-primary mt-0.5" />
+            <div className="text-sm text-muted-foreground">
+              <p className="font-medium text-foreground">Limites e estrutura de projeto</p>
+              <p className="mt-1">
+                No plano <strong>{planDef.name}</strong>: até <strong>{planDef.upload.maxMb} MB</strong> por .zip,
+                <strong> {planDef.upload.maxFiles} arquivos</strong> lidos por análise e snippets de até <strong>{planDef.maxSnippetChars.toLocaleString("pt-BR")} caracteres</strong>.
+                A IA ignora automaticamente <code className="text-xs bg-secondary px-1 rounded">node_modules</code>,
+                <code className="text-xs bg-secondary px-1 rounded">.git</code>,
+                <code className="text-xs bg-secondary px-1 rounded">dist</code>,
+                <code className="text-xs bg-secondary px-1 rounded">build</code> e arquivos binários.
+                Monorepos e subpastas são aceitos: a IA lê cada arquivo com o caminho completo relativo ao .zip.
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div className="flex gap-2">
@@ -87,7 +150,7 @@ function Analisar() {
         <label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-border bg-card p-10 text-center hover:border-primary/50">
           <Upload className="h-8 w-8 text-primary" />
           <span className="font-medium">Clique para enviar um .zip</span>
-          <span className="text-xs text-muted-foreground">{`A IA lê até ${planDef.upload.maxFiles} arquivos (limite de ${planDef.upload.maxMb} MB no plano ${planDef.name}), ignora node_modules e .git`}</span>
+          <span className="text-xs text-muted-foreground">{`Monorepos e subpastas são aceitos. A IA lê até ${planDef.upload.maxFiles} arquivos (limite de ${planDef.upload.maxMb} MB no plano ${planDef.name}) e ignora node_modules, .git, dist e build.`}</span>
           <input type="file" accept=".zip" className="hidden" onChange={(e) => e.target.files?.[0] && onZip(e.target.files[0])} />
           {filename && <span className="text-xs text-primary mt-2 font-mono">{filename} carregado ({(code.length / 1024).toFixed(1)} KB)</span>}
         </label>
