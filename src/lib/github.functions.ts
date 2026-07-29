@@ -136,7 +136,62 @@ export const getRepoInfo = createServerFn({ method: "GET" })
     }
   });
 
+const RepoRefInput = z.object({
+  owner: z.string().min(1).max(39),
+  repo: z.string().regex(/^[a-zA-Z0-9_.-]+$/).min(1).max(80),
+});
+
+/** Lista as branches do repositório para escolher o alvo da publicação. */
+export const listRepoBranches = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) => RepoRefInput.parse(i))
+  .handler(async ({ data, context }) => {
+    await assertPlanAllowsGithub(context.userId);
+    const token = await getToken(context.userId);
+    const repo = await gh(token, `/repos/${data.owner}/${data.repo}`);
+    const branches = await gh(token, `/repos/${data.owner}/${data.repo}/branches?per_page=100`);
+    return {
+      default_branch: repo.default_branch as string,
+      branches: (branches as Array<{ name: string; protected: boolean }>).map((b) => ({
+        name: b.name,
+        protected: b.protected,
+      })),
+    };
+  });
+
+const CommitsInput = RepoRefInput.extend({ branch: z.string().min(1).max(255) });
+
+/** Histórico recente da branch alvo — mostra que o fluxo continua após o 1º commit. */
+export const listRepoCommits = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) => CommitsInput.parse(i))
+  .handler(async ({ data, context }) => {
+    await assertPlanAllowsGithub(context.userId);
+    const token = await getToken(context.userId);
+    const commits = await gh(
+      token,
+      `/repos/${data.owner}/${data.repo}/commits?sha=${encodeURIComponent(data.branch)}&per_page=10`,
+    );
+    return (commits as Array<Record<string, never>>).map((c: never) => {
+      const commit = c as unknown as {
+        sha: string;
+        html_url: string;
+        commit: { message: string; author: { name: string; date: string } };
+        author?: { login?: string };
+      };
+      return {
+        sha: commit.sha,
+        short_sha: commit.sha.slice(0, 7),
+        message: commit.commit.message.split("\n")[0],
+        author: commit.author?.login ?? commit.commit.author.name,
+        date: commit.commit.author.date,
+        url: commit.html_url,
+      };
+    });
+  });
+
 /** Calcula o SHA de blob do Git para comparar com a árvore existente sem baixar conteúdo. */
+
 function gitBlobSha(content: string): string {
   const length = Buffer.byteLength(content, "utf8");
   const header = Buffer.from(`blob ${length}\0`, "utf8");
