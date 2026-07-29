@@ -50,14 +50,8 @@ const DOCS = [
     title: "Privacidade do código",
     desc: "Como o código enviado é processado, qual provedor de IA é usado, o que não é armazenado e o isolamento entre contas.",
   },
-
-  {
-    to: "/privacidade",
-    icon: ShieldCheck,
-    title: "Privacidade do código",
-    desc: "Como o código enviado é processado, qual provedor de IA é usado, o que não é armazenado e o isolamento entre contas.",
-  },
 ];
+
 
 function Exemplos() {
   return (
