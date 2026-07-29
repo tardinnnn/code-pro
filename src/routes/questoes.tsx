@@ -1,5 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useSession } from "@/hooks/use-session";
+
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
@@ -40,15 +42,21 @@ function extFor(lang: string): string {
 }
 
 
-export const Route = createFileRoute("/_authenticated/questoes")({
+export const Route = createFileRoute("/questoes")({
+  ssr: false,
   component: QuestoesPage,
   head: () => ({
     meta: [
       { title: "Biblioteca de Questões · Arsenal Tech" },
-      { name: "description", content: "Banco público de questões separadas por linguagem, tema e assunto." },
+      { name: "description", content: "Banco coletivo e público de questões de programação, separadas por linguagem, tema e assunto." },
+      { property: "og:title", content: "Biblioteca de Questões · Arsenal Tech" },
+      { property: "og:description", content: "Banco coletivo de questões de programação, aberto a todos." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
 });
+
 
 type Row = {
   id: string;
@@ -71,6 +79,8 @@ const COUNTS = [5, 10, 15] as const;
 
 function QuestoesPage() {
   const qc = useQueryClient();
+  const { isAuthenticated } = useSession();
+
   const [topic, setTopic] = useState("");
   const [language, setLanguage] = useState("");
   const [subject, setSubject] = useState("");
@@ -132,22 +142,41 @@ function QuestoesPage() {
   }, [list.data, filterLang, q]);
 
   if (active) {
-    return <QuizRunner set={active} onExit={() => setActive(null)} />;
+    return (
+      <Shell isAuthenticated={isAuthenticated}>
+        <QuizRunner set={active} onExit={() => setActive(null)} />
+      </Shell>
+    );
   }
 
   return (
-    <div className="space-y-6">
+    <Shell isAuthenticated={isAuthenticated}>
+      <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold flex items-center gap-2">
           <Library className="h-7 w-7 text-primary" /> Biblioteca de Questões
         </h1>
         <p className="mt-2 text-muted-foreground">
-          Banco coletivo separado por linguagem, tema e assunto. Escolha o tipo, a quantidade e responda uma por vez.
+          Espaço global: todos os conjuntos criados por qualquer usuário ficam disponíveis aqui para qualquer pessoa estudar.
         </p>
       </div>
 
+      {!isAuthenticated && (
+        <div className="rounded-xl border border-border bg-card p-5 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-muted-foreground">
+            Você pode responder tudo sem conta. Para <strong>gerar novos conjuntos</strong> com IA, entre na sua conta.
+          </p>
+          <Link to="/auth" className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90">
+            Entrar e contribuir
+          </Link>
+        </div>
+      )}
+
+
+      {isAuthenticated && (
       <div className="rounded-xl border border-border bg-card p-5 space-y-4">
         <h2 className="font-semibold">Gerar novo conjunto</h2>
+
 
         <div className="grid gap-3 md:grid-cols-3">
           <input value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="Tema (ex: useEffect, Promises)" className="rounded-lg border border-border bg-input px-3 py-2 text-sm" />
@@ -211,6 +240,8 @@ function QuestoesPage() {
           {gen.isPending ? <><Loader2 className="h-4 w-4 animate-spin" /> Gerando {count} questões...</> : <><Sparkles className="h-4 w-4" /> Iniciar sessão</>}
         </button>
       </div>
+      )}
+
 
       <div className="flex flex-wrap items-center gap-2">
         <button onClick={() => setFilterLang("")} className={`rounded-full px-3 py-1.5 text-xs font-medium ${filterLang === "" ? "bg-primary text-primary-foreground" : "border border-border hover:bg-secondary"}`}>Todas linguagens</button>
@@ -252,9 +283,35 @@ function QuestoesPage() {
           ))}
         </div>
       )}
+      </div>
+    </Shell>
+  );
+}
+
+function Shell({ isAuthenticated, children }: { isAuthenticated: boolean; children: React.ReactNode }) {
+  return (
+    <div className="min-h-screen">
+      <header className="border-b border-border">
+        <div className="max-w-6xl mx-auto flex items-center justify-between px-6 py-4">
+          <Link to="/" className="flex items-center gap-2">
+            <div className="grid h-8 w-8 place-items-center rounded-lg bg-primary/15 text-primary"><Library className="h-4 w-4" /></div>
+            <span className="font-mono text-base font-semibold">arsenal<span className="text-primary">.tech</span></span>
+          </Link>
+          <div className="flex items-center gap-3 text-sm">
+            <Link to="/dicionario" className="text-muted-foreground hover:text-foreground">Dicionário</Link>
+            {isAuthenticated ? (
+              <Link to="/hub" className="rounded-lg border border-border px-4 py-2 font-medium hover:bg-secondary">Painel</Link>
+            ) : (
+              <Link to="/auth" className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground hover:opacity-90">Entrar</Link>
+            )}
+          </div>
+        </div>
+      </header>
+      <main className="max-w-6xl mx-auto px-6 py-8">{children}</main>
     </div>
   );
 }
+
 
 // ============= Runner =============
 

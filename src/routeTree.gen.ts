@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TermosRouteImport } from './routes/termos'
+import { Route as QuestoesRouteImport } from './routes/questoes'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as PlanosRouteImport } from './routes/planos'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -17,7 +18,6 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DicionarioIndexRouteImport } from './routes/dicionario.index'
 import { Route as DicionarioSlugRouteImport } from './routes/dicionario.$slug'
-import { Route as AuthenticatedQuestoesRouteImport } from './routes/_authenticated/questoes'
 import { Route as AuthenticatedPesquisarRouteImport } from './routes/_authenticated/pesquisar'
 import { Route as AuthenticatedHubRouteImport } from './routes/_authenticated/hub'
 import { Route as AuthenticatedGithubRouteImport } from './routes/_authenticated/github'
@@ -29,6 +29,11 @@ import { Route as AuthenticatedAnalisarRouteImport } from './routes/_authenticat
 const TermosRoute = TermosRouteImport.update({
   id: '/termos',
   path: '/termos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QuestoesRoute = QuestoesRouteImport.update({
+  id: '/questoes',
+  path: '/questoes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacidadeRoute = PrivacidadeRouteImport.update({
@@ -64,11 +69,6 @@ const DicionarioSlugRoute = DicionarioSlugRouteImport.update({
   id: '/dicionario/$slug',
   path: '/dicionario/$slug',
   getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedQuestoesRoute = AuthenticatedQuestoesRouteImport.update({
-  id: '/questoes',
-  path: '/questoes',
-  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedPesquisarRoute = AuthenticatedPesquisarRouteImport.update({
   id: '/pesquisar',
@@ -111,6 +111,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/planos': typeof PlanosRoute
   '/privacidade': typeof PrivacidadeRoute
+  '/questoes': typeof QuestoesRoute
   '/termos': typeof TermosRoute
   '/analisar': typeof AuthenticatedAnalisarRoute
   '/aprender': typeof AuthenticatedAprenderRoute
@@ -119,7 +120,6 @@ export interface FileRoutesByFullPath {
   '/github': typeof AuthenticatedGithubRoute
   '/hub': typeof AuthenticatedHubRoute
   '/pesquisar': typeof AuthenticatedPesquisarRoute
-  '/questoes': typeof AuthenticatedQuestoesRoute
   '/dicionario/$slug': typeof DicionarioSlugRoute
   '/dicionario/': typeof DicionarioIndexRoute
 }
@@ -128,6 +128,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/planos': typeof PlanosRoute
   '/privacidade': typeof PrivacidadeRoute
+  '/questoes': typeof QuestoesRoute
   '/termos': typeof TermosRoute
   '/analisar': typeof AuthenticatedAnalisarRoute
   '/aprender': typeof AuthenticatedAprenderRoute
@@ -136,7 +137,6 @@ export interface FileRoutesByTo {
   '/github': typeof AuthenticatedGithubRoute
   '/hub': typeof AuthenticatedHubRoute
   '/pesquisar': typeof AuthenticatedPesquisarRoute
-  '/questoes': typeof AuthenticatedQuestoesRoute
   '/dicionario/$slug': typeof DicionarioSlugRoute
   '/dicionario': typeof DicionarioIndexRoute
 }
@@ -147,6 +147,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/planos': typeof PlanosRoute
   '/privacidade': typeof PrivacidadeRoute
+  '/questoes': typeof QuestoesRoute
   '/termos': typeof TermosRoute
   '/_authenticated/analisar': typeof AuthenticatedAnalisarRoute
   '/_authenticated/aprender': typeof AuthenticatedAprenderRoute
@@ -155,7 +156,6 @@ export interface FileRoutesById {
   '/_authenticated/github': typeof AuthenticatedGithubRoute
   '/_authenticated/hub': typeof AuthenticatedHubRoute
   '/_authenticated/pesquisar': typeof AuthenticatedPesquisarRoute
-  '/_authenticated/questoes': typeof AuthenticatedQuestoesRoute
   '/dicionario/$slug': typeof DicionarioSlugRoute
   '/dicionario/': typeof DicionarioIndexRoute
 }
@@ -166,6 +166,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/planos'
     | '/privacidade'
+    | '/questoes'
     | '/termos'
     | '/analisar'
     | '/aprender'
@@ -174,7 +175,6 @@ export interface FileRouteTypes {
     | '/github'
     | '/hub'
     | '/pesquisar'
-    | '/questoes'
     | '/dicionario/$slug'
     | '/dicionario/'
   fileRoutesByTo: FileRoutesByTo
@@ -183,6 +183,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/planos'
     | '/privacidade'
+    | '/questoes'
     | '/termos'
     | '/analisar'
     | '/aprender'
@@ -191,7 +192,6 @@ export interface FileRouteTypes {
     | '/github'
     | '/hub'
     | '/pesquisar'
-    | '/questoes'
     | '/dicionario/$slug'
     | '/dicionario'
   id:
@@ -201,6 +201,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/planos'
     | '/privacidade'
+    | '/questoes'
     | '/termos'
     | '/_authenticated/analisar'
     | '/_authenticated/aprender'
@@ -209,7 +210,6 @@ export interface FileRouteTypes {
     | '/_authenticated/github'
     | '/_authenticated/hub'
     | '/_authenticated/pesquisar'
-    | '/_authenticated/questoes'
     | '/dicionario/$slug'
     | '/dicionario/'
   fileRoutesById: FileRoutesById
@@ -220,6 +220,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   PlanosRoute: typeof PlanosRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
+  QuestoesRoute: typeof QuestoesRoute
   TermosRoute: typeof TermosRoute
   DicionarioSlugRoute: typeof DicionarioSlugRoute
   DicionarioIndexRoute: typeof DicionarioIndexRoute
@@ -232,6 +233,13 @@ declare module '@tanstack/react-router' {
       path: '/termos'
       fullPath: '/termos'
       preLoaderRoute: typeof TermosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/questoes': {
+      id: '/questoes'
+      path: '/questoes'
+      fullPath: '/questoes'
+      preLoaderRoute: typeof QuestoesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacidade': {
@@ -282,13 +290,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/dicionario/$slug'
       preLoaderRoute: typeof DicionarioSlugRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/questoes': {
-      id: '/_authenticated/questoes'
-      path: '/questoes'
-      fullPath: '/questoes'
-      preLoaderRoute: typeof AuthenticatedQuestoesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/pesquisar': {
       id: '/_authenticated/pesquisar'
@@ -350,7 +351,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedGithubRoute: typeof AuthenticatedGithubRoute
   AuthenticatedHubRoute: typeof AuthenticatedHubRoute
   AuthenticatedPesquisarRoute: typeof AuthenticatedPesquisarRoute
-  AuthenticatedQuestoesRoute: typeof AuthenticatedQuestoesRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -361,7 +361,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedGithubRoute: AuthenticatedGithubRoute,
   AuthenticatedHubRoute: AuthenticatedHubRoute,
   AuthenticatedPesquisarRoute: AuthenticatedPesquisarRoute,
-  AuthenticatedQuestoesRoute: AuthenticatedQuestoesRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -373,6 +372,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   PlanosRoute: PlanosRoute,
   PrivacidadeRoute: PrivacidadeRoute,
+  QuestoesRoute: QuestoesRoute,
   TermosRoute: TermosRoute,
   DicionarioSlugRoute: DicionarioSlugRoute,
   DicionarioIndexRoute: DicionarioIndexRoute,
