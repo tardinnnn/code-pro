@@ -28,6 +28,7 @@ function Analisar() {
   const [mode, setMode] = useState<"paste" | "zip">("paste");
   const [code, setCode] = useState("");
   const [filename, setFilename] = useState("");
+  const [files, setFiles] = useState<WorkspaceFile[]>([]);
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [quotaMsg, setQuotaMsg] = useState<string | null>(null);
   const { planDef } = useSubscription();
