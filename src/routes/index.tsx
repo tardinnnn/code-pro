@@ -82,12 +82,31 @@ function Landing() {
           <Link to="/dicionario" className="inline-flex items-center gap-2 rounded-lg border border-border px-6 py-3 font-semibold hover:bg-secondary">
             Explorar Dicionário
           </Link>
+          <Link to="/exemplos" className="inline-flex items-center gap-2 rounded-lg border border-border px-6 py-3 font-semibold hover:bg-secondary">
+            Ver exemplos reais
+          </Link>
         </div>
         <p className="mt-4 text-sm text-muted-foreground">
-          Free <strong className="text-foreground">R$ 0</strong> para sempre · Pro <strong className="text-foreground">R$ 29/mês</strong> (ou R$ 290/ano) · Premium <strong className="text-foreground">R$ 79/mês</strong> (ou R$ 790/ano)
+          Free <strong className="text-foreground">R$ {PLANS.free.monthly}</strong> para sempre · Pro <strong className="text-foreground">R$ {PLANS.pro.monthly}/mês</strong> (ou R$ {PLANS.pro.yearly}/ano) · Premium <strong className="text-foreground">R$ {PLANS.premium.monthly}/mês</strong> (ou R$ {PLANS.premium.yearly}/ano)
         </p>
         <p className="mt-1 text-xs text-muted-foreground">Valores em BRL com impostos inclusos. Sem cartão no teste, cancelamento a qualquer momento.</p>
       </section>
+
+      <section className="relative z-10 mx-auto max-w-6xl px-6 pb-24">
+        <div className="mb-6 text-center">
+          <h2 className="text-3xl font-bold">Veja a saída real antes de criar conta</h2>
+          <p className="mx-auto mt-3 max-w-2xl text-sm text-muted-foreground">
+            Entrada de verdade, resposta de verdade — o mesmo formato, a mesma tipografia e os mesmos blocos de código que você recebe dentro da plataforma.
+          </p>
+        </div>
+        <OutputShowcase compact />
+        <div className="mt-6 flex justify-center">
+          <Link to="/exemplos" className="inline-flex items-center gap-2 rounded-lg border border-border px-6 py-3 font-semibold hover:bg-secondary">
+            Ver todos os exemplos e a documentação <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </section>
+
 
       <section className="relative z-10 mx-auto max-w-6xl px-6 pb-24">
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
