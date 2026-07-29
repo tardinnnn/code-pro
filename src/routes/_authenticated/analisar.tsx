@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import CompatibilityMatrix from "@/components/CompatibilityMatrix";
+import CodePrivacyPanel from "@/components/CodePrivacyPanel";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
