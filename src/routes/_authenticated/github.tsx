@@ -542,6 +542,7 @@ function GithubPage() {
 }
 
 function PublishForm({ username }: { username: string }) {
+  const qc = useQueryClient();
   const [targetMode, setTargetMode] = useState<"new_repo" | "existing_repo">("new_repo");
   const [publishMode, setPublishMode] = useState<"push_existing" | "pull_request">("push_existing");
 
