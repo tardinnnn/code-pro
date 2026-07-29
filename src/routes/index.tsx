@@ -142,7 +142,10 @@ function Landing() {
 
       <footer className="relative z-10 border-t border-border py-8 text-center text-xs text-muted-foreground">
         <div className="mb-3 flex justify-center gap-4">
+          <Link to="/exemplos" className="hover:text-foreground">Exemplos reais</Link>
+          <Link to="/dicionario" className="hover:text-foreground">Dicionário</Link>
           <Link to="/planos" className="hover:text-foreground">Planos</Link>
+
           <Link to="/termos" className="hover:text-foreground">Termos de Uso</Link>
           <Link to="/privacidade" className="hover:text-foreground">Política de Privacidade</Link>
         </div>
