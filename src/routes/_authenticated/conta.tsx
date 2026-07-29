@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Crown, Clock, CalendarDays } from "lucide-react";
 import { useSubscription } from "@/hooks/use-subscription";
-import { FEATURE_LABEL, formatBRL, PLANS, type Feature } from "@/lib/plans";
+import { formatBRL, PLANS } from "@/lib/plans";
+import UsageMeter from "@/components/UsageMeter";
 
 export const Route = createFileRoute("/_authenticated/conta")({
   component: Conta,
@@ -78,29 +79,11 @@ function Conta() {
           Renova em {data ? new Date(data.period_resets_at).toLocaleDateString("pt-BR") : "—"}
         </p>
 
-        <div className="mt-5 space-y-4">
-          {isLoading && <p className="text-sm text-muted-foreground">Carregando...</p>}
-          {data?.usage.map((u) => {
-            const pct = u.limit ? Math.min(100, (u.used / u.limit) * 100) : 0;
-            return (
-              <div key={u.feature}>
-                <div className="flex justify-between text-sm">
-                  <span>{FEATURE_LABEL[u.feature as Feature]}</span>
-                  <span className="text-muted-foreground">
-                    {u.used} / {u.limit ?? "ilimitado"}
-                  </span>
-                </div>
-                <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-secondary">
-                  <div
-                    className={`h-full rounded-full ${pct >= 100 ? "bg-destructive" : "bg-primary"}`}
-                    style={{ width: u.limit ? `${pct}%` : "100%" }}
-                  />
-                </div>
-              </div>
-            );
-          })}
+        <div className="mt-5">
+          {isLoading ? <p className="text-sm text-muted-foreground">Carregando...</p> : <UsageMeter />}
         </div>
       </div>
+
 
       <div className="rounded-2xl border border-border bg-card p-6 text-sm text-muted-foreground">
         <h2 className="text-lg font-semibold text-foreground">Upload de projetos</h2>
