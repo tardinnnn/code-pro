@@ -2,6 +2,9 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
+/** Escopos mínimos necessários para criar repositório e enviar arquivos. */
+export const REQUIRED_SCOPES = ["repo"] as const;
+
 async function ghFetch(token: string, path: string, init?: RequestInit) {
   const res = await fetch(`https://api.github.com${path}`, {
     ...init,
@@ -19,7 +22,7 @@ async function ghFetch(token: string, path: string, init?: RequestInit) {
     const msg = data?.message ?? res.statusText;
     throw new Error(`GitHub ${res.status}: ${msg}`);
   }
-  return data;
+  return { data, scopes: (res.headers.get("x-oauth-scopes") ?? "").split(",").map((s) => s.trim()).filter(Boolean) };
 }
 
 const SaveTokenInput = z.object({ token: z.string().min(20).max(300) });
@@ -28,34 +31,46 @@ export const saveGithubToken = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => SaveTokenInput.parse(i))
   .handler(async ({ data, context }) => {
-    // Validate token by hitting /user
-    const user = await ghFetch(data.token, "/user");
-    await context.supabase.from("profiles").upsert({
-      id: context.userId,
-      github_token: data.token,
-      github_username: user.login,
-    });
-    return { username: user.login as string, avatar_url: user.avatar_url as string };
+    const { saveCredential } = await import("./github-credentials.server");
+    // Valida o token e descobre exatamente quais permissões ele carrega.
+    const { data: user, scopes } = await ghFetch(data.token, "/user");
+
+    const missing = REQUIRED_SCOPES.filter((s) => !scopes.includes(s));
+    if (scopes.length > 0 && missing.length > 0) {
+      throw new Error(
+        `Este token não possui o escopo obrigatório "${missing.join(", ")}". Gere um novo token com apenas esse escopo.`,
+      );
+    }
+
+    await saveCredential(context.userId, data.token, user.login, scopes);
+    await context.supabase.from("profiles").upsert({ id: context.userId, github_username: user.login });
+
+    return { username: user.login as string, scopes };
   });
 
 export const getGithubStatus = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { data } = await context.supabase
-      .from("profiles")
-      .select("github_username, github_token")
-      .eq("id", context.userId)
-      .maybeSingle();
-    return { connected: !!data?.github_token, username: data?.github_username ?? null };
+    const { readCredentialMeta } = await import("./github-credentials.server");
+    const meta = await readCredentialMeta(context.userId);
+    if (!meta) return { connected: false as const };
+    return {
+      connected: true as const,
+      username: meta.username,
+      scopes: meta.scopes,
+      last4: meta.last4,
+      connected_at: meta.connected_at,
+      last_used_at: meta.last_used_at,
+      extra_scopes: meta.scopes.filter((s) => !REQUIRED_SCOPES.includes(s as never)),
+    };
   });
 
 export const disconnectGithub = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await context.supabase
-      .from("profiles")
-      .update({ github_token: null, github_username: null })
-      .eq("id", context.userId);
+    const { deleteCredential } = await import("./github-credentials.server");
+    await deleteCredential(context.userId);
+    await context.supabase.from("profiles").update({ github_username: null }).eq("id", context.userId);
     return { ok: true };
   });
 
@@ -68,12 +83,14 @@ const PushInput = z.object({
   commit_message: z.string().min(1).max(200).default("feat: primeiro commit via Arsenal Tech"),
 });
 
-async function getToken(context: { supabase: { from: (t: string) => { select: (c: string) => { eq: (c: string, v: string) => { maybeSingle: () => Promise<{ data: { github_token: string | null } | null }> } } } }; userId: string }): Promise<string> {
-  const { data } = await context.supabase.from("profiles").select("github_token").eq("id", context.userId).maybeSingle();
-  const token = data?.github_token;
-  if (!token) throw new Error("Conecte seu GitHub primeiro (aba GitHub → colar Token PAT).");
-  return token;
+async function getToken(userId: string): Promise<string> {
+  const { readCredential, touchCredential } = await import("./github-credentials.server");
+  const cred = await readCredential(userId);
+  if (!cred) throw new Error("Conecte seu GitHub primeiro (aba GitHub → colar Token PAT).");
+  await touchCredential(userId);
+  return cred.token;
 }
+
 
 export const createRepoAndPush = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
