@@ -108,9 +108,19 @@ function Planos() {
                   ) : (
                     <Minus className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
                   )}
-                  <span className={p.github ? "" : "text-muted-foreground"}>Publicar direto no GitHub</span>
+                  <span className={p.github ? "" : "text-muted-foreground"}>
+                    Publicar direto no GitHub
+                    <span className="block text-xs text-muted-foreground">
+                      requer sua própria conta GitHub (gratuita) — não faz parte da assinatura
+                    </span>
+                  </span>
                 </li>
               </ul>
+
+              <p className="mt-4 rounded-lg border border-border bg-secondary/30 p-3 text-xs leading-6 text-muted-foreground">
+                Tudo o que está listado acima já está incluso no valor do plano. Não há cobrança extra por uso de IA,
+                nem recursos adicionais vendidos à parte.
+              </p>
 
               <div className="mt-auto pt-6">
                 {id === "free" ? (
