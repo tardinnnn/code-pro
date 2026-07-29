@@ -10,6 +10,7 @@ import {
   ListChecks, Briefcase, PenLine, Shuffle, RotateCcw, Trophy,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { PublicHeader } from "@/components/PublicHeader";
 import {
   generateQuestionSet, diagnosePerformance,
   type QuestionSetResult, type QuestionItem, type QuestionMode, type PerformanceDiagnosis,
@@ -296,12 +297,8 @@ function QuestoesPage() {
 function Shell({ isAuthenticated, children }: { isAuthenticated: boolean; children: React.ReactNode }) {
   return (
     <div className="min-h-screen">
-      <header className="border-b border-border">
-        <div className="max-w-6xl mx-auto flex items-center justify-between px-6 py-4">
-          <Link to="/" className="flex items-center gap-2">
-            <div className="grid h-8 w-8 place-items-center rounded-lg bg-primary/15 text-primary"><Library className="h-4 w-4" /></div>
-            <span className="font-mono text-base font-semibold">arsenal<span className="text-primary">.tech</span></span>
-          </Link>
+      <PublicHeader
+        right={
           <div className="flex items-center gap-3 text-sm">
             <Link to="/dicionario" className="text-muted-foreground hover:text-foreground">Dicionário</Link>
             {isAuthenticated ? (
@@ -310,8 +307,8 @@ function Shell({ isAuthenticated, children }: { isAuthenticated: boolean; childr
               <Link to="/auth" className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground hover:opacity-90">Entrar</Link>
             )}
           </div>
-        </div>
-      </header>
+        }
+      />
       <main className="max-w-6xl mx-auto px-6 py-8">{children}</main>
     </div>
   );

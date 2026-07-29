@@ -1,7 +1,8 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import ReactMarkdown from "react-markdown";
-import { ArrowLeft, Zap } from "lucide-react";
+import { Zap } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { PublicHeader } from "@/components/PublicHeader";
 import { markdownCodeComponents } from "@/components/CodeBlock";
 import { proseArticle } from "@/lib/prose";
 
@@ -41,15 +42,13 @@ function Detail() {
   const { entry } = Route.useLoaderData();
   return (
     <div className="min-h-screen">
-      <header className="border-b border-border">
-        <div className="max-w-4xl mx-auto flex items-center justify-between px-6 py-4">
-          <Link to="/" className="flex items-center gap-2">
-            <div className="grid h-8 w-8 place-items-center rounded-lg bg-primary/15 text-primary"><Zap className="h-4 w-4" /></div>
-            <span className="font-mono text-base font-semibold">arsenal<span className="text-primary">.tech</span></span>
+      <PublicHeader
+        right={
+          <Link to="/dicionario" className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1">
+            <Zap className="h-4 w-4" /> Dicionário
           </Link>
-          <Link to="/dicionario" className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1"><ArrowLeft className="h-4 w-4" /> Dicionário</Link>
-        </div>
-      </header>
+        }
+      />
       <main className="max-w-3xl mx-auto px-6 py-10 space-y-6">
         <div>
           <div className="flex items-center gap-2 mb-3 text-xs">
