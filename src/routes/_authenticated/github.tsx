@@ -748,6 +748,85 @@ function PublishForm({ username }: { username: string }) {
         </div>
       )}
 
+      {/* Branch alvo + histórico de commits */}
+      {isExisting && repoExists && (
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="rounded-lg border border-border bg-secondary/40 p-4">
+            <p className="flex items-center gap-2 text-sm font-semibold">
+              <GitBranch className="h-4 w-4 text-primary" /> Branch alvo
+            </p>
+            {branches.isLoading ? (
+              <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
+                <Loader2 className="h-4 w-4 animate-spin" /> Carregando branches...
+              </p>
+            ) : (
+              <>
+                <select
+                  value={targetBranch}
+                  onChange={(e) => {
+                    setBranch(e.target.value);
+                    setDiff(null);
+                  }}
+                  className="mt-3 w-full rounded-lg border border-border bg-input px-3 py-2 text-sm font-mono"
+                >
+                  {(branches.data?.branches ?? [{ name: targetBranch, protected: false }]).map((b) => (
+                    <option key={b.name} value={b.name}>
+                      {b.name}
+                      {b.name === branches.data?.default_branch ? " (padrão)" : ""}
+                      {b.protected ? " · protegida" : ""}
+                    </option>
+                  ))}
+                </select>
+                {branches.data?.branches.find((b) => b.name === targetBranch)?.protected && (
+                  <p className="mt-2 flex items-start gap-2 text-xs leading-6 text-warning">
+                    <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                    Branch protegida: o push direto provavelmente será recusado pelo GitHub. Use o modo Pull Request.
+                  </p>
+                )}
+                <p className="mt-2 text-xs leading-6 text-muted-foreground">
+                  Publicamos sempre sobre o HEAD atual desta branch — o histórico anterior é preservado.
+                </p>
+              </>
+            )}
+          </div>
+
+          <div className="rounded-lg border border-border bg-secondary/40 p-4">
+            <p className="flex items-center gap-2 text-sm font-semibold">
+              <GitCommit className="h-4 w-4 text-primary" /> Histórico recente de <code className="font-mono">{targetBranch}</code>
+            </p>
+            {commits.isLoading ? (
+              <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
+                <Loader2 className="h-4 w-4 animate-spin" /> Carregando commits...
+              </p>
+            ) : commits.error ? (
+              <p className="mt-3 text-sm text-muted-foreground">Não foi possível ler o histórico desta branch.</p>
+            ) : (
+              <ul className="mt-3 max-h-48 space-y-2 overflow-auto">
+                {(commits.data ?? []).map((c) => (
+                  <li key={c.sha} className="flex items-start gap-2 text-xs leading-6">
+                    <code className="shrink-0 rounded bg-input px-1.5 py-0.5 font-mono">{c.short_sha}</code>
+                    <a href={c.url} target="_blank" rel="noreferrer" className="flex-1 hover:text-primary">
+                      <span className="font-medium">{c.message}</span>
+                      <span className="block text-muted-foreground">
+                        {c.author} · {new Date(c.date).toLocaleString("pt-BR")}
+                      </span>
+                    </a>
+                  </li>
+                ))}
+                {(commits.data ?? []).length === 0 && (
+                  <li className="text-sm text-muted-foreground">Nenhum commit encontrado nesta branch.</li>
+                )}
+              </ul>
+            )}
+            <p className="mt-2 text-xs leading-6 text-muted-foreground">
+              Depois de publicar, o novo commit aparece aqui — é assim que você acompanha a evolução do repositório.
+            </p>
+          </div>
+        </div>
+      )}
+
+
+
       {/* New repo options */}
       {!isExisting && (
         <>
