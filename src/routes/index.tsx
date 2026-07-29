@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Github, ShieldCheck, BookOpen, Search, Zap, FileCode2 } from "lucide-react";
+import { useSession } from "@/hooks/use-session";
+
 
 export const Route = createFileRoute("/")({
   component: Landing,
