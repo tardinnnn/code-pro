@@ -86,21 +86,22 @@ function Landing() {
       <section className="relative z-10 mx-auto max-w-6xl px-6 pb-24">
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {[
-            { icon: FileCode2, title: "Raio-X do código", desc: "Cole snippet ou envie um .zip. A IA detecta a linguagem, explica linha por linha e mapeia o ecossistema." },
-            { icon: ShieldCheck, title: "Segurança + bugs", desc: "Chaves vazadas, CORS, loops, imports mortos. Refactor lado a lado: atual vs otimizado." },
-            { icon: Github, title: "GitHub em 1 clique", desc: "Conecte seu Token, gere README, .gitignore e licença via IA, e publique tudo direto no seu repo." },
-            { icon: BookOpen, title: "Central de aprendizado", desc: "Quizzes de fixação, cenários reais e desafios com editor tipo VS Code embutido." },
-            { icon: Search, title: "Pesquisa dirigida", desc: "Digite um tema, receba um estudo concreto e ele vai automaticamente para a biblioteca compartilhada." },
-            { icon: Zap, title: "Dicionário global", desc: "Cada erro, conceito ou tema vira patrimônio do Arsenal Tech: um verdadeiro dicionário coletivo." },
+            { to: "/analisar", icon: FileCode2, title: "Raio-X do código", desc: "Cole snippet ou envie um .zip. A IA detecta a linguagem, explica linha por linha e mapeia o ecossistema." },
+            { to: "/analisar", icon: ShieldCheck, title: "Segurança + bugs", desc: "Chaves vazadas, CORS, loops, imports mortos. Refactor lado a lado: atual vs otimizado." },
+            { to: "/github", icon: Github, title: "GitHub em 1 clique", desc: "Conecte seu Token, gere README, .gitignore e licença via IA, e publique tudo direto no seu repo." },
+            { to: "/aprender", icon: BookOpen, title: "Central de aprendizado", desc: "Quizzes de fixação, cenários reais e desafios com editor tipo VS Code embutido." },
+            { to: "/pesquisar", icon: Search, title: "Pesquisa dirigida", desc: "Digite um tema, receba um estudo concreto e ele vai automaticamente para a biblioteca compartilhada." },
+            { to: "/dicionario", icon: Zap, title: "Dicionário global", desc: "Cada erro, conceito ou tema vira patrimônio do Arsenal Tech: um verdadeiro dicionário coletivo." },
           ].map((f) => (
-            <div key={f.title} className="rounded-xl border border-border bg-card p-6 transition hover:border-primary/50">
+            <Link key={f.title} to={f.to} className="group block rounded-xl border border-border bg-card p-6 text-left transition hover:border-primary/50">
               <f.icon className="h-6 w-6 text-primary" />
-              <h3 className="mt-4 font-semibold">{f.title}</h3>
+              <h3 className="mt-4 font-semibold group-hover:text-primary">{f.title}</h3>
               <p className="mt-2 text-sm text-muted-foreground">{f.desc}</p>
-            </div>
+            </Link>
           ))}
         </div>
       </section>
+
 
       <footer className="relative z-10 border-t border-border py-8 text-center text-xs text-muted-foreground">
         <div className="mb-3 flex justify-center gap-4">
