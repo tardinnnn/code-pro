@@ -50,7 +50,88 @@ export const Route = createFileRoute("/_authenticated/github")({
 });
 
 const TOKEN_URL = "https://github.com/settings/tokens/new?scopes=repo&description=Arsenal%20Tech";
+const FINE_GRAINED_URL = "https://github.com/settings/personal-access-tokens/new";
 const MANAGE_URL = "https://github.com/settings/tokens";
+
+/** Ficha objetiva mostrada antes de qualquer campo de token. */
+function CredentialSpecSheet() {
+  const rows: [string, React.ReactNode][] = [
+    [
+      "Escopos exigidos",
+      <>
+        Clássico: apenas <code className="font-mono">repo</code>. Fine-grained: <strong>Contents: Read and write</strong>,{" "}
+        <strong>Metadata: Read</strong> e, para abrir Pull Requests, <strong>Pull requests: Read and write</strong> — somente nos
+        repositórios que você selecionar. Não pedimos <code className="font-mono">admin</code>,{" "}
+        <code className="font-mono">delete_repo</code>, <code className="font-mono">workflow</code> nem acesso a organizações.
+      </>,
+    ],
+    [
+      "Armazenamento",
+      "Guardado apenas no servidor, na tabela github_credentials, vinculado ao seu usuário. Nunca fica em cookie, localStorage ou em qualquer resposta enviada ao navegador — a interface só recebe os 4 últimos caracteres.",
+    ],
+    [
+      "Criptografia",
+      "AES-256-GCM (cifra autenticada) aplicada antes da gravação. A chave existe só como variável de ambiente do servidor; quem lê o banco vê apenas texto cifrado. O token é decifrado em memória, no instante da publicação, e descartado em seguida.",
+    ],
+    [
+      "Quem consegue usar",
+      "Somente funções de servidor executadas na sua sessão autenticada. Não há endpoint que devolva o token, e outras contas não têm caminho de leitura para a sua credencial.",
+    ],
+    [
+      "Revogação",
+      <>
+        Dois caminhos independentes: <strong>“Desconectar e apagar token”</strong> nesta página (apaga o registro cifrado na hora) ou{" "}
+        <a className="text-primary hover:underline" href={MANAGE_URL} target="_blank" rel="noreferrer">
+          revogar no próprio GitHub
+        </a>
+        , o que invalida o acesso mesmo que algo tenha ficado salvo.
+      </>,
+    ],
+    [
+      "Retenção",
+      "Enquanto a conexão existir. Ao desconectar, o registro é deletado imediatamente (não há cópia em backup lógico do app). Excluir a conta remove a credencial junto.",
+    ],
+    [
+      "Por que continua salvo após o trial",
+      "Terminado o trial, a publicação fica bloqueada por plano, mas não apagamos sua credencial automaticamente para não obrigar você a gerar um token novo ao voltar. Se preferir não deixar nada guardado, clique em “Desconectar e apagar token” — reconectar depois leva menos de um minuto.",
+    ],
+  ];
+
+  return (
+    <div className="rounded-xl border border-border bg-card p-6">
+      <h2 className="flex items-center gap-2 font-semibold text-lg">
+        <ShieldCheck className="h-5 w-5 text-success" /> Segurança do token — leia antes de conectar
+      </h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Escopos exigidos, armazenamento, criptografia, revogação e retenção, sem letra miúda.
+      </p>
+
+      <dl className="mt-5 divide-y divide-border overflow-hidden rounded-lg border border-border">
+        {rows.map(([term, def]) => (
+          <div key={term} className="grid gap-1 bg-secondary/30 p-4 md:grid-cols-[220px_1fr] md:gap-6">
+            <dt className="font-semibold leading-7">{term}</dt>
+            <dd className="text-sm leading-7 text-muted-foreground">{def}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <div className="mt-5 flex items-start gap-3 rounded-lg border border-primary/40 bg-primary/10 p-4 text-sm leading-7">
+        <KeyRound className="mt-1 h-4 w-4 shrink-0 text-primary" />
+        <span>
+          <strong className="text-foreground">Recomendação: use um token fine-grained.</strong> Ele permite escolher{" "}
+          <em>repositórios específicos</em> e permissões granulares (Contents + Metadata + Pull requests), além de ter validade
+          obrigatória — bem menos exposição que o escopo clássico <code className="font-mono">repo</code>, que alcança todos os seus
+          repositórios.{" "}
+          <a className="text-primary hover:underline" href={FINE_GRAINED_URL} target="_blank" rel="noreferrer">
+            Gerar token fine-grained <ExternalLink className="inline h-3.5 w-3.5" />
+          </a>
+          . Estamos avaliando um GitHub App oficial (instalação por repositório, sem token colado e com revogação pelo próprio
+          GitHub) como próximo passo — até lá, o token fine-grained é a opção mais segura suportada.
+        </span>
+      </div>
+    </div>
+  );
+}
 
 function SecurityDisclosure() {
   const items: { icon: typeof Lock; title: string; body: React.ReactNode }[] = [
@@ -243,8 +324,9 @@ function GithubPage() {
         </div>
       )}
 
-      <FlowDisclosure />
+      <CredentialSpecSheet />
       <SecurityDisclosure />
+      <FlowDisclosure />
 
       <div className="rounded-xl border border-border bg-card p-6">
         {s?.connected ? (
@@ -302,11 +384,18 @@ function GithubPage() {
               <div className="flex-1">
                 <p className="font-semibold">Sem conexão</p>
                 <p className="text-sm leading-7 text-muted-foreground mt-1">
-                  Gere um{" "}
-                  <a className="text-primary hover:underline" href={TOKEN_URL} target="_blank" rel="noreferrer">
-                    token com o escopo mínimo <code className="font-mono">repo</code>
+                  Recomendado:{" "}
+                  <a className="text-primary hover:underline" href={FINE_GRAINED_URL} target="_blank" rel="noreferrer">
+                    token fine-grained
                   </a>{" "}
-                  (recomendamos validade de 30 dias) e cole abaixo. Recusamos tokens sem esse escopo e avisamos se houver permissões extras.
+                  com <strong>Contents: Read and write</strong> + <strong>Metadata: Read</strong> (e{" "}
+                  <strong>Pull requests: Read and write</strong> se for usar PR), limitado aos repositórios que você escolher.
+                  Alternativa:{" "}
+                  <a className="text-primary hover:underline" href={TOKEN_URL} target="_blank" rel="noreferrer">
+                    token clássico com o escopo mínimo <code className="font-mono">repo</code>
+                  </a>
+                  . Em ambos, recomendamos validade de 30 dias. Recusamos tokens sem permissão suficiente e avisamos se houver
+                  permissões extras. O token é criptografado com AES-256-GCM no servidor e você pode apagá-lo a qualquer momento.
                 </p>
               </div>
             </div>
