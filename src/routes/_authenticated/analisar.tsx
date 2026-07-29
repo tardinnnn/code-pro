@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import CompatibilityMatrix from "@/components/CompatibilityMatrix";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -142,6 +143,9 @@ function Analisar() {
             </div>
           </div>
         </div>
+
+        <CompatibilityMatrix />
+
 
         <div className="rounded-xl border border-border bg-card p-5">
           <div className="flex items-center gap-2 mb-4">
