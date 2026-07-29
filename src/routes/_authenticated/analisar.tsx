@@ -167,7 +167,14 @@ function Analisar() {
               </p>
             </div>
           </div>
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4 text-xs text-muted-foreground">
+            <span>Quer conferir os critérios item a item, o modelo usado e casos auditáveis em Node, Python, React e PHP?</span>
+            <Link to="/metodologia" className="font-medium text-primary underline">
+              Ver metodologia completa
+            </Link>
+          </div>
         </div>
+
 
         <div className="rounded-xl border border-border bg-card p-5">
           <div className="flex items-center gap-2 mb-4">
