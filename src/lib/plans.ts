@@ -20,6 +20,12 @@ export interface PlanDef {
   limits: Record<Feature, number | null>;
   upload: { maxMb: number; maxFiles: number };
   github: boolean;
+  /** Repositórios que podem ser criados/publicados por mês. false = indisponível, null = ilimitado. */
+  repos: number | null | false;
+  /** Teto total de requisições de IA por mês (soma das cotas). null = ilimitado. */
+  aiRequests: number | null;
+  /** Tamanho máximo de código colado (caracteres) por análise. */
+  maxSnippetChars: number;
   highlights: string[];
 }
 
@@ -33,6 +39,9 @@ export const PLANS: Record<PlanId, PlanDef> = {
     limits: { analysis: 15, questions: 10, research: 10, git_doctor: 10, quiz: 10 },
     upload: { maxMb: 5, maxFiles: 40 },
     github: false,
+    repos: false,
+    aiRequests: 55,
+    maxSnippetChars: 30000,
     highlights: ["Dicionário global completo", "Raio-X de código", "Biblioteca de questões"],
   },
   pro: {
@@ -44,6 +53,9 @@ export const PLANS: Record<PlanId, PlanDef> = {
     limits: { analysis: 150, questions: 100, research: 100, git_doctor: null, quiz: 100 },
     upload: { maxMb: 25, maxFiles: 200 },
     github: true,
+    repos: null,
+    aiRequests: 450,
+    maxSnippetChars: 120000,
     highlights: ["Publicar direto no GitHub", "Git Doctor ilimitado", "Uploads maiores"],
   },
   premium: {
@@ -55,6 +67,9 @@ export const PLANS: Record<PlanId, PlanDef> = {
     limits: { analysis: null, questions: null, research: null, git_doctor: null, quiz: null },
     upload: { maxMb: 100, maxFiles: 500 },
     github: true,
+    repos: null,
+    aiRequests: null,
+    maxSnippetChars: 400000,
     highlights: ["Tudo ilimitado", "Uploads de até 100 MB", "Prioridade em novos recursos"],
   },
 };
