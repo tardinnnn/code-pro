@@ -4,9 +4,10 @@ import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import JSZip from "jszip";
 import ReactMarkdown from "react-markdown";
-import { Upload, FileCode2, ShieldAlert, Bug, Sparkles, BookOpen, Loader2, PackageCheck, Terminal, Code2, CheckCircle2, Info, Shield, Lock, ScanLine, AlertTriangle } from "lucide-react";
+import { Upload, FileCode2, ShieldAlert, Bug, Sparkles, BookOpen, Loader2, PackageCheck, Terminal, Code2, CheckCircle2, Info, Shield, Lock, ScanLine, AlertTriangle, GitCompare, FolderTree, Download, Github, Pencil } from "lucide-react";
 import { analyzeCode, type AnalysisResult } from "@/lib/ai.functions";
 import CodeBlock, { markdownCodeComponents } from "@/components/CodeBlock";
+import CodeWorkspace, { type WorkspaceFile } from "@/components/CodeWorkspace";
 import UpgradeDialog from "@/components/UpgradeDialog";
 import { useSubscription, isQuotaError } from "@/hooks/use-subscription";
 import { proseCompact } from "@/lib/prose";
@@ -27,6 +28,7 @@ function Analisar() {
   const [mode, setMode] = useState<"paste" | "zip">("paste");
   const [code, setCode] = useState("");
   const [filename, setFilename] = useState("");
+  const [files, setFiles] = useState<WorkspaceFile[]>([]);
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [quotaMsg, setQuotaMsg] = useState<string | null>(null);
   const { planDef } = useSubscription();
@@ -49,6 +51,7 @@ function Analisar() {
       toast.loading("Lendo arquivo...", { id: "zip" });
       const zip = await JSZip.loadAsync(file);
       const parts: string[] = [];
+      const loaded: WorkspaceFile[] = [];
       let count = 0;
       const promises: Promise<void>[] = [];
       zip.forEach((path, entry) => {
@@ -58,11 +61,16 @@ function Analisar() {
         if (path.includes("/dist/") || path.includes("/build/")) return;
         if (path.split("/").pop()?.startsWith(".env")) return;
         if (count++ >= planDef.upload.maxFiles) return;
-        promises.push(entry.async("string").then((c) => { parts.push(`\n\n===== ${path} =====\n${c.slice(0, 4000)}`); }));
+        promises.push(entry.async("string").then((c) => {
+          loaded.push({ path, content: c });
+          parts.push(`\n\n===== ${path} =====\n${c.slice(0, 4000)}`);
+        }));
       });
       await Promise.all(promises);
       toast.dismiss("zip");
       if (!parts.length) { toast.error("Nenhum arquivo de código encontrado no .zip"); return; }
+      loaded.sort((a, b) => a.path.localeCompare(b.path));
+      setFiles(loaded);
       setCode(parts.join(""));
       setFilename(file.name);
       toast.success(`${parts.length} arquivos carregados`);
@@ -161,6 +169,28 @@ function Analisar() {
           </div>
         </div>
 
+        <div className="rounded-xl border border-border bg-card p-5">
+          <div className="flex items-center gap-2 mb-4">
+            <GitCompare className="h-4 w-4 text-primary" />
+            <h3 className="font-semibold">Fluxo de evolução do código</h3>
+            <span className="ml-auto text-xs text-muted-foreground">upload → editar → exportar</span>
+          </div>
+          <ol className="grid gap-3 md:grid-cols-2 text-sm text-muted-foreground">
+            <li className="flex items-start gap-2"><Upload className="h-4 w-4 text-primary mt-0.5 shrink-0" /><span><strong className="text-foreground">1. Upload:</strong> cole um snippet ou envie o .zip do projeto. Nada é executado — apenas lido.</span></li>
+            <li className="flex items-start gap-2"><FolderTree className="h-4 w-4 text-primary mt-0.5 shrink-0" /><span><strong className="text-foreground">2. Árvore de arquivos:</strong> após o Raio-X, o workspace lista cada arquivo do .zip para você inspecionar individualmente.</span></li>
+            <li className="flex items-start gap-2"><GitCompare className="h-4 w-4 text-primary mt-0.5 shrink-0" /><span><strong className="text-foreground">3. Diff:</strong> cada refatoração mostra “Atual” x “Otimizado” lado a lado antes de qualquer mudança.</span></li>
+            <li className="flex items-start gap-2"><Pencil className="h-4 w-4 text-primary mt-0.5 shrink-0" /><span><strong className="text-foreground">4. Edição:</strong> o editor (Monaco, mesmo motor do VS Code) permite ajustar o código direto no navegador.</span></li>
+            <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 text-primary mt-0.5 shrink-0" /><span><strong className="text-foreground">5. Aplicação seletiva:</strong> aplique correção por correção, com botão de desfazer para cada uma.</span></li>
+            <li className="flex items-start gap-2"><Download className="h-4 w-4 text-primary mt-0.5 shrink-0" /><span><strong className="text-foreground">6. Download:</strong> exporte o arquivo aberto ou o projeto inteiro como .zip corrigido.</span></li>
+            <li className="flex items-start gap-2 md:col-span-2"><Github className="h-4 w-4 text-primary mt-0.5 shrink-0" /><span><strong className="text-foreground">7. Sincronização:</strong> publique em um repositório novo ou existente pela tela <Link to="/github" className="text-primary underline">GitHub</Link>, com preview de diff, push direto ou Pull Request para revisão.</span></li>
+          </ol>
+          <p className="mt-4 text-xs text-muted-foreground">
+            Importante: as edições ficam apenas nesta sessão do navegador. Seu computador e seus repositórios só mudam quando você baixa o .zip ou confirma a publicação no GitHub.
+          </p>
+        </div>
+
+
+
 
         <div className="rounded-xl border border-border bg-card p-5">
           <div className="flex items-center gap-2 mb-4">
@@ -229,6 +259,13 @@ function Analisar() {
       >
         {analyze.isPending ? <><Loader2 className="h-4 w-4 animate-spin" /> Analisando...</> : <><Sparkles className="h-4 w-4" /> Fazer Raio-X</>}
       </button>
+
+      {result && (
+        <CodeWorkspace
+          initialFiles={files.length ? files : [{ path: filename || "snippet.txt", content: code }]}
+          suggestions={result.refactor_suggestions}
+        />
+      )}
 
       {result && <ResultView r={result} />}
     </div>
