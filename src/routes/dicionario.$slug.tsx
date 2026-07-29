@@ -3,6 +3,7 @@ import ReactMarkdown from "react-markdown";
 import { ArrowLeft, Zap } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { markdownCodeComponents } from "@/components/CodeBlock";
+import { proseArticle } from "@/lib/prose";
 
 export const Route = createFileRoute("/dicionario/$slug")({
   loader: async ({ params }) => {
@@ -62,7 +63,7 @@ function Detail() {
             </div>
           ) : null}
         </div>
-        <article className="prose prose-invert prose-sm max-w-none">
+        <article className={proseArticle}>
           <ReactMarkdown components={markdownCodeComponents as never}>{entry.content}</ReactMarkdown>
         </article>
       </main>

@@ -7,6 +7,7 @@ import { Search, Loader2, BookMarked } from "lucide-react";
 import { researchTopic, type ResearchResult } from "@/lib/ai.functions";
 import { markdownCodeComponents } from "@/components/CodeBlock";
 import { handleFeatureError } from "@/lib/upgrade-prompt";
+import { proseArticle } from "@/lib/prose";
 
 
 export const Route = createFileRoute("/_authenticated/pesquisar")({
@@ -60,18 +61,7 @@ function Pesquisar() {
             ) : null}
           </header>
 
-          <div
-            className="prose prose-invert max-w-none px-6 py-6
-              prose-headings:scroll-mt-20 prose-headings:font-semibold prose-headings:tracking-tight
-              prose-h2:mt-10 prose-h2:mb-3 prose-h2:text-xl prose-h2:border-b prose-h2:border-border prose-h2:pb-2
-              prose-h3:mt-6 prose-h3:mb-2 prose-h3:text-base prose-h3:text-primary
-              prose-p:my-4 prose-p:leading-7 prose-p:text-[0.95rem]
-              prose-li:my-1.5 prose-li:leading-7 prose-ul:my-4 prose-ol:my-4
-              prose-strong:text-foreground
-              prose-a:text-primary prose-a:no-underline hover:prose-a:underline
-              prose-blockquote:border-l-primary/60 prose-blockquote:not-italic prose-blockquote:text-muted-foreground
-              prose-hr:border-border first:prose-h2:mt-0"
-          >
+          <div className={`${proseArticle} px-6 py-6`}>
             <ReactMarkdown components={markdownCodeComponents as never}>{result.content}</ReactMarkdown>
           </div>
         </article>
