@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet, Link, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { LayoutDashboard, FileCode2, Github, GraduationCap, Search, BookMarked, LogOut, Zap, Stethoscope, Library, User } from "lucide-react";
+import { LayoutDashboard, FileCode2, Github, GraduationCap, Search, BookMarked, LogOut, Zap, Stethoscope, Library, User, ArrowLeft } from "lucide-react";
 import PlanWidget from "@/components/PlanWidget";
 import UpgradeDialog from "@/components/UpgradeDialog";
 import { useUpgradePrompt, closeUpgrade } from "@/lib/upgrade-prompt";
@@ -71,6 +71,16 @@ function AppLayout() {
         </button>
       </aside>
       <div className="flex-1 min-w-0">
+        <div className="sticky top-0 z-40 flex items-center justify-end border-b border-border bg-background/95 px-4 py-3 backdrop-blur">
+          <Link
+            to="/"
+            aria-label="Voltar ao menu principal"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm font-medium transition hover:border-primary/50 hover:bg-secondary"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Menu principal
+          </Link>
+        </div>
         <div className="md:hidden flex items-center gap-2 border-b border-border p-3">
           {NAV.map((n) => (
             <Link key={n.to} to={n.to} className="rounded-md px-2 py-1 text-xs bg-secondary">
