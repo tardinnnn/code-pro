@@ -324,8 +324,9 @@ function GithubPage() {
         </div>
       )}
 
-      <FlowDisclosure />
+      <CredentialSpecSheet />
       <SecurityDisclosure />
+      <FlowDisclosure />
 
       <div className="rounded-xl border border-border bg-card p-6">
         {s?.connected ? (
