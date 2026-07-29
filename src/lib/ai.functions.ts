@@ -169,7 +169,7 @@ export const researchTopic = createServerFn({ method: "POST" })
         content: `Gere um estudo direto sobre: "${data.topic}".
 Regras de formatação do campo "content" (markdown):
 - Use exatamente estas seções em H2: "## O que é", "## Como funciona", "## Quando usar", "## Exemplo de código", "## Erros comuns", "## Referências".
-- Subtópicos em H3 ("### ...").
+- Subtópicos em H3 ("### ..."). NUNCA use um parágrafo solto terminando em ":" como título — todo título de tópico deve ser um cabeçalho markdown (## ou ###).
 - Parágrafos CURTOS (2-4 linhas), separados por linha em branco. Nunca um parágrafo gigante.
 - Use listas com marcadores para enumerações e **negrito** nos termos-chave.
 - TODO exemplo de código em bloco markdown com a linguagem declarada (\`\`\`javascript, \`\`\`python, \`\`\`bash...). Nunca código solto no meio do parágrafo.
