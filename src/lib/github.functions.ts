@@ -172,22 +172,21 @@ export const listRepoCommits = createServerFn({ method: "GET" })
       token,
       `/repos/${data.owner}/${data.repo}/commits?sha=${encodeURIComponent(data.branch)}&per_page=10`,
     );
-    return (commits as Array<Record<string, never>>).map((c: never) => {
-      const commit = c as unknown as {
-        sha: string;
-        html_url: string;
-        commit: { message: string; author: { name: string; date: string } };
-        author?: { login?: string };
-      };
-      return {
-        sha: commit.sha,
-        short_sha: commit.sha.slice(0, 7),
-        message: commit.commit.message.split("\n")[0],
-        author: commit.author?.login ?? commit.commit.author.name,
-        date: commit.commit.author.date,
-        url: commit.html_url,
-      };
-    });
+    type GhCommit = {
+      sha: string;
+      html_url: string;
+      commit: { message: string; author: { name: string; date: string } };
+      author?: { login?: string } | null;
+    };
+    return (commits as GhCommit[]).map((commit) => ({
+      sha: commit.sha,
+      short_sha: commit.sha.slice(0, 7),
+      message: commit.commit.message.split("\n")[0],
+      author: commit.author?.login ?? commit.commit.author.name,
+      date: commit.commit.author.date,
+      url: commit.html_url,
+    }));
+
   });
 
 /** Calcula o SHA de blob do Git para comparar com a árvore existente sem baixar conteúdo. */
