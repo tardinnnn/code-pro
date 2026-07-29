@@ -30,8 +30,10 @@ function Landing() {
           <span className="font-mono text-lg font-semibold">arsenal<span className="text-primary">.tech</span></span>
         </Link>
         <nav className="flex items-center gap-3 text-sm">
+          <Link to="/exemplos" className="text-muted-foreground hover:text-foreground">Exemplos</Link>
           <Link to="/dicionario" className="text-muted-foreground hover:text-foreground">Dicionário</Link>
           <Link to="/questoes" className="text-muted-foreground hover:text-foreground">Questões</Link>
+
 
           {loading ? (
             <span className="h-9 w-40 rounded-md bg-secondary/50 animate-pulse" aria-hidden />
