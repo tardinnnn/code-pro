@@ -2,6 +2,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Github, ShieldCheck, BookOpen, Search, Zap, FileCode2 } from "lucide-react";
 import { useSession } from "@/hooks/use-session";
 import { PlanComparison } from "@/components/PlanComparison";
+import { OutputShowcase } from "@/components/OutputShowcase";
+import { PLANS } from "@/lib/plans";
+
 
 
 export const Route = createFileRoute("/")({
