@@ -90,7 +90,7 @@ function Landing() {
       <section className="relative z-10 mx-auto max-w-6xl px-6 pb-24">
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {[
-            { to: "/analisar", icon: FileCode2, title: "Raio-X do código", desc: "Cole snippet ou envie um .zip. A IA detecta a linguagem, explica linha por linha e mapeia o ecossistema." },
+            { to: "/analisar", icon: FileCode2, title: "Raio-X do código", desc: "TypeScript, Python, Go, Java, React, Next.js, Vue, monorepos e mais. Cole snippet ou envie .zip. A IA detecta a stack, explica linha por linha e mapeia segurança e bugs." },
             { to: "/analisar", icon: ShieldCheck, title: "Segurança + bugs", desc: "Chaves vazadas, CORS, loops, imports mortos. Refactor lado a lado: atual vs otimizado." },
             { to: "/github", icon: Github, title: "GitHub em 1 clique", desc: "Conecte seu Token, gere README, .gitignore e licença via IA, e publique tudo direto no seu repo." },
             { to: "/aprender", icon: BookOpen, title: "Central de aprendizado", desc: "Quizzes de fixação, cenários reais e desafios com editor tipo VS Code embutido." },
