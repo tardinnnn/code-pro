@@ -275,10 +275,11 @@ function QuestoesPage() {
                     className="text-left rounded-xl border border-border bg-card p-4 hover:border-primary/50 transition"
                   >
                     <div className="flex items-center justify-between">
-                      <h4 className="font-semibold">{r.topic}</h4>
+                      <h4 className="font-semibold">{capitalizeFirst(r.topic)}</h4>
                       <span className="text-xs text-muted-foreground">{r.questions.length} questões</span>
                     </div>
-                    {r.subject && <p className="mt-1 text-xs text-muted-foreground">{r.subject}</p>}
+                    {r.subject && <p className="mt-1 text-xs text-muted-foreground">{capitalizeFirst(r.subject)}</p>}
+
                     <p className="mt-2 text-xs text-primary">Iniciar →</p>
                   </button>
                 ))}
