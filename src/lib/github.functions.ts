@@ -1,3 +1,4 @@
+import { createHash } from "crypto";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -22,7 +23,37 @@ async function ghFetch(token: string, path: string, init?: RequestInit) {
     const msg = data?.message ?? res.statusText;
     throw new Error(`GitHub ${res.status}: ${msg}`);
   }
-  return { data, scopes: (res.headers.get("x-oauth-scopes") ?? "").split(",").map((s) => s.trim()).filter(Boolean) };
+  return {
+    data,
+    scopes: (res.headers.get("x-oauth-scopes") ?? "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean),
+  };
+}
+
+async function gh(token: string, path: string, init?: RequestInit) {
+  const { data } = await ghFetch(token, path, init);
+  return data;
+}
+
+async function getToken(userId: string): Promise<string> {
+  const { readCredential, touchCredential } = await import("./github-credentials.server");
+  const cred = await readCredential(userId);
+  if (!cred) throw new Error("Conecte seu GitHub primeiro (aba GitHub → colar Token PAT).");
+  await touchCredential(userId);
+  return cred.token;
+}
+
+async function assertPlanAllowsGithub(userId: string) {
+  const { getPlan } = await import("./billing.server");
+  const plan = await getPlan(userId);
+  if (plan === "free") {
+    throw new Error(
+      "LIMITE_ATINGIDO: publicar no GitHub está disponível nos planos Pro e Premium. Faça upgrade em /planos.",
+    );
+  }
+  return plan;
 }
 
 const SaveTokenInput = z.object({ token: z.string().min(20).max(300) });
@@ -74,74 +105,179 @@ export const disconnectGithub = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-const PushInput = z.object({
-  repo_name: z.string().regex(/^[a-zA-Z0-9_.-]+$/).min(1).max(80),
+const RepoInfoInput = z.object({
+  owner: z.string().min(1).max(39),
+  repo: z.string().regex(/^[a-zA-Z0-9_.-]+$/).min(1).max(80),
+});
+
+export const getRepoInfo = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) => RepoInfoInput.parse(i))
+  .handler(async ({ data, context }) => {
+    await assertPlanAllowsGithub(context.userId);
+    const token = await getToken(context.userId);
+    try {
+      const repo = await gh(token, `/repos/${data.owner}/${data.repo}`);
+      return {
+        exists: true,
+        owner: repo.owner.login as string,
+        repo: repo.name as string,
+        default_branch: repo.default_branch as string,
+        private: repo.private as boolean,
+        html_url: repo.html_url as string,
+        permissions: repo.permissions as Record<string, boolean>,
+      };
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "";
+      if (msg.includes("404") || msg.includes("Not Found")) {
+        return { exists: false as const, owner: data.owner, repo: data.repo };
+      }
+      throw e;
+    }
+  });
+
+/** Calcula o SHA de blob do Git para comparar com a árvore existente sem baixar conteúdo. */
+function gitBlobSha(content: string): string {
+  const length = Buffer.byteLength(content, "utf8");
+  const header = Buffer.from(`blob ${length}\0`, "utf8");
+  const body = Buffer.from(content, "utf8");
+  return createHash("sha1").update(Buffer.concat([header, body])).digest("hex");
+}
+
+const PreviewDiffInput = z.object({
+  owner: z.string().min(1).max(39),
+  repo: z.string().regex(/^[a-zA-Z0-9_.-]+$/).min(1).max(80),
+  branch: z.string().min(1).max(255),
+  files: z.array(z.object({ path: z.string().min(1).max(300), content: z.string() })).min(1).max(300),
+});
+
+export const previewPublishDiff = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) => PreviewDiffInput.parse(i))
+  .handler(async ({ data, context }) => {
+    await assertPlanAllowsGithub(context.userId);
+    const token = await getToken(context.userId);
+
+    const repo = await gh(token, `/repos/${data.owner}/${data.repo}`);
+    const branch = data.branch || (repo.default_branch as string);
+    const refData = await gh(token, `/repos/${data.owner}/${data.repo}/git/ref/heads/${branch}`);
+    const baseCommit = await gh(token, `/repos/${data.owner}/${data.repo}/git/commits/${refData.object.sha}`);
+    const tree = await gh(token, `/repos/${data.owner}/${data.repo}/git/trees/${baseCommit.tree.sha}?recursive=1`);
+
+    const existingFiles = new Map<string, { sha: string; size: number }>();
+    for (const item of tree.tree) {
+      if (item.type === "blob") {
+        existingFiles.set(item.path, { sha: item.sha, size: item.size });
+      }
+    }
+
+    const changes: Array<{
+      path: string;
+      status: "added" | "modified" | "unchanged";
+      size: number;
+      old_sha?: string;
+      new_sha?: string;
+    }> = [];
+
+    for (const f of data.files) {
+      const existing = existingFiles.get(f.path);
+      const newSha = gitBlobSha(f.content);
+      const size = Buffer.byteLength(f.content, "utf8");
+      if (!existing) {
+        changes.push({ path: f.path, status: "added", size, new_sha: newSha });
+      } else if (existing.sha !== newSha) {
+        changes.push({
+          path: f.path,
+          status: "modified",
+          size,
+          old_sha: existing.sha,
+          new_sha: newSha,
+        });
+      } else {
+        changes.push({ path: f.path, status: "unchanged", size, old_sha: existing.sha, new_sha: newSha });
+      }
+    }
+
+    return {
+      owner: data.owner,
+      repo: data.repo,
+      branch,
+      base_commit: refData.object.sha as string,
+      base_commit_message: (baseCommit.message as string) ?? "",
+      changes,
+      will_overwrite: changes.filter((c) => c.status === "modified").length,
+    };
+  });
+
+const PublishInput = z.object({
+  mode: z.enum(["new_repo", "push_existing", "pull_request"]),
+  owner: z.string().min(1).max(39),
+  repo: z.string().regex(/^[a-zA-Z0-9_.-]+$/).min(1).max(80),
   description: z.string().max(300).optional(),
   private: z.boolean().default(false),
   license: z.enum(["mit", "apache-2.0", "gpl-3.0", "unlicense", "none"]).default("mit"),
   files: z.array(z.object({ path: z.string().min(1).max(300), content: z.string() })).min(1).max(300),
   commit_message: z.string().min(1).max(200).default("feat: primeiro commit via Arsenal Tech"),
+  target_branch: z.string().max(255).default("main"),
+  new_branch: z.string().max(255).optional(),
 });
 
-async function gh(token: string, path: string, init?: RequestInit) {
-  const { data } = await ghFetch(token, path, init);
-  return data;
-}
-
-async function getToken(userId: string): Promise<string> {
-  const { readCredential, touchCredential } = await import("./github-credentials.server");
-  const cred = await readCredential(userId);
-  if (!cred) throw new Error("Conecte seu GitHub primeiro (aba GitHub → colar Token PAT).");
-  await touchCredential(userId);
-  return cred.token;
-}
-
-
-export const createRepoAndPush = createServerFn({ method: "POST" })
+export const publishToRepo = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) => PushInput.parse(i))
+  .inputValidator((i: unknown) => PublishInput.parse(i))
   .handler(async ({ data, context }) => {
-    const { getPlan } = await import("./billing.server");
-    const plan = await getPlan(context.userId);
-    if (plan === "free") {
-      throw new Error(
-        "LIMITE_ATINGIDO: publicar no GitHub está disponível nos planos Pro e Premium. Faça upgrade em /planos.",
-      );
-    }
+    await assertPlanAllowsGithub(context.userId);
     const token = await getToken(context.userId);
-    const user = await gh(token, "/user");
 
+    let owner: string;
+    let repoName: string;
+    let branch: string;
+    let baseCommitSha: string;
+    let baseTreeSha: string;
 
-    // Create repo
-    const repo = await gh(token, "/user/repos", {
-      method: "POST",
-      body: JSON.stringify({
-        name: data.repo_name,
-        description: data.description,
-        private: data.private,
-        auto_init: true,
-        license_template: data.license === "none" ? undefined : data.license,
-      }),
-    });
+    if (data.mode === "new_repo") {
+      const user = await gh(token, "/user");
+      owner = user.login as string;
 
-    const owner: string = user.login;
-    const repoName: string = repo.name;
+      const repo = await gh(token, "/user/repos", {
+        method: "POST",
+        body: JSON.stringify({
+          name: data.repo,
+          description: data.description,
+          private: data.private,
+          auto_init: true,
+          license_template: data.license === "none" ? undefined : data.license,
+        }),
+      });
 
-    // Get default branch head
-    const branch = repo.default_branch as string;
-    const refData = await gh(token, `/repos/${owner}/${repoName}/git/ref/heads/${branch}`);
-    const baseCommitSha: string = refData.object.sha;
-    const baseCommit = await gh(token, `/repos/${owner}/${repoName}/git/commits/${baseCommitSha}`);
-    const baseTreeSha: string = baseCommit.tree.sha;
+      repoName = repo.name as string;
+      branch = repo.default_branch as string;
+      const refData = await gh(token, `/repos/${owner}/${repoName}/git/ref/heads/${branch}`);
+      baseCommitSha = refData.object.sha as string;
+      const baseCommit = await gh(token, `/repos/${owner}/${repoName}/git/commits/${baseCommitSha}`);
+      baseTreeSha = baseCommit.tree.sha as string;
+    } else {
+      owner = data.owner;
+      repoName = data.repo;
+      const repo = await gh(token, `/repos/${owner}/${repoName}`);
+      branch = data.target_branch || (repo.default_branch as string);
+      const refData = await gh(token, `/repos/${owner}/${repoName}/git/ref/heads/${branch}`);
+      baseCommitSha = refData.object.sha as string;
+      const baseCommit = await gh(token, `/repos/${owner}/${repoName}/git/commits/${baseCommitSha}`);
+      baseTreeSha = baseCommit.tree.sha as string;
+    }
 
     // Create blobs
     const treeItems: Array<{ path: string; mode: "100644"; type: "blob"; sha: string }> = [];
     for (const f of data.files) {
       const blob = await gh(token, `/repos/${owner}/${repoName}/git/blobs`, {
         method: "POST",
-        body: JSON.stringify({ content: Buffer.from(f.content, "utf8").toString("base64"), encoding: "base64" }),
+        body: JSON.stringify({
+          content: Buffer.from(f.content, "utf8").toString("base64"),
+          encoding: "base64",
+        }),
       });
-      treeItems.push({ path: f.path, mode: "100644", type: "blob", sha: blob.sha });
+      treeItems.push({ path: f.path, mode: "100644", type: "blob", sha: blob.sha as string });
     }
 
     const newTree = await gh(token, `/repos/${owner}/${repoName}/git/trees`, {
@@ -151,16 +287,91 @@ export const createRepoAndPush = createServerFn({ method: "POST" })
 
     const newCommit = await gh(token, `/repos/${owner}/${repoName}/git/commits`, {
       method: "POST",
-      body: JSON.stringify({ message: data.commit_message, tree: newTree.sha, parents: [baseCommitSha] }),
+      body: JSON.stringify({
+        message: data.commit_message,
+        tree: newTree.sha as string,
+        parents: [baseCommitSha],
+      }),
     });
 
+    const commitSha = newCommit.sha as string;
+
+    if (data.mode === "pull_request") {
+      const newBranch = data.new_branch || `arsenal-tech-update-${Date.now()}`;
+      // Create branch pointing to the new commit
+      await gh(token, `/repos/${owner}/${repoName}/git/refs`, {
+        method: "POST",
+        body: JSON.stringify({ ref: `refs/heads/${newBranch}`, sha: commitSha }),
+      });
+      // Open pull request
+      const pr = await gh(token, `/repos/${owner}/${repoName}/pulls`, {
+        method: "POST",
+        body: JSON.stringify({
+          title: data.commit_message,
+          head: newBranch,
+          base: branch,
+          body: "Atualização enviada via Arsenal Tech.\n\nVocê pode revisar o diff, rodar CI e fazer merge quando quiser.",
+        }),
+      });
+      return {
+        url: pr.html_url as string,
+        full_name: `${owner}/${repoName}`,
+        branch: newBranch,
+        target_branch: branch,
+        pull_request_number: pr.number as number,
+        commit_sha: commitSha,
+        mode: data.mode,
+      };
+    }
+
+    // Direct push (new_repo or push_existing)
     await gh(token, `/repos/${owner}/${repoName}/git/refs/heads/${branch}`, {
       method: "PATCH",
-      body: JSON.stringify({ sha: newCommit.sha, force: false }),
+      body: JSON.stringify({ sha: commitSha, force: false }),
     });
 
-    return { url: repo.html_url as string, full_name: repo.full_name as string, branch };
+    return {
+      url:
+        data.mode === "new_repo"
+          ? (`https://github.com/${owner}/${repoName}` as string)
+          : (`https://github.com/${owner}/${repoName}/commit/${commitSha}` as string),
+      full_name: `${owner}/${repoName}`,
+      branch,
+      commit_sha: commitSha,
+      mode: data.mode,
+    };
   });
+
+/** @deprecated Mantido para compatibilidade — a UI usa publishToRepo. */
+export const createRepoAndPush = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) =>
+    z
+      .object({
+        repo_name: z.string().regex(/^[a-zA-Z0-9_.-]+$/).min(1).max(80),
+        description: z.string().max(300).optional(),
+        private: z.boolean().default(false),
+        license: z.enum(["mit", "apache-2.0", "gpl-3.0", "unlicense", "none"]).default("mit"),
+        files: z.array(z.object({ path: z.string().min(1).max(300), content: z.string() })).min(1).max(300),
+        commit_message: z.string().min(1).max(200).default("feat: primeiro commit via Arsenal Tech"),
+      })
+      .parse(i),
+  )
+  .handler(async ({ data, context }) =>
+    publishToRepo({
+      data: {
+        mode: "new_repo",
+        owner: "",
+        repo: data.repo_name,
+        description: data.description,
+        private: data.private,
+        license: data.license,
+        files: data.files,
+        commit_message: data.commit_message,
+      },
+      context,
+    }),
+  );
 
 const DocsInput = z.object({
   project_name: z.string().min(1).max(100),
@@ -171,14 +382,28 @@ const DocsInput = z.object({
 export const generateReadme = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => DocsInput.parse(i))
-  .handler(async ({ data }): Promise<{ readme: string; gitignore: string; license_recommendation: { license: string; why: string } }> => {
-    const { callAIJson } = await import("./ai-gateway.server");
-    const sample = data.code_samples.slice(0, 10).map((f) => `--- ${f.path} ---\n${f.content.slice(0, 3000)}`).join("\n\n");
-    const out = await callAIJson<{ readme: string; gitignore: string; license_recommendation: { license: string; why: string } }>([
-      { role: "system", content: "Você gera documentação profissional em português BR. Retorne JSON." },
-      {
-        role: "user",
-        content: `Projeto: ${data.project_name}
+  .handler(
+    async ({
+      data,
+    }): Promise<{
+      readme: string;
+      gitignore: string;
+      license_recommendation: { license: string; why: string };
+    }> => {
+      const { callAIJson } = await import("./ai-gateway.server");
+      const sample = data.code_samples
+        .slice(0, 10)
+        .map((f) => `--- ${f.path} ---\n${f.content.slice(0, 3000)}`)
+        .join("\n\n");
+      const out = await callAIJson<{
+        readme: string;
+        gitignore: string;
+        license_recommendation: { license: string; why: string };
+      }>([
+        { role: "system", content: "Você gera documentação profissional em português BR. Retorne JSON." },
+        {
+          role: "user",
+          content: `Projeto: ${data.project_name}
 Descrição: ${data.description ?? "(sem descrição)"}
 Amostras de arquivos:
 ${sample}
@@ -189,7 +414,8 @@ Gere JSON:
   "gitignore": "conteúdo apropriado para as tecnologias detectadas",
   "license_recommendation": {"license":"MIT|Apache-2.0|GPL-3.0|Unlicense","why":"por quê em 1-2 frases"}
 }`,
-      },
-    ]);
-    return out;
-  });
+        },
+      ]);
+      return out;
+    },
+  );
