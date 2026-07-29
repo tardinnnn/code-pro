@@ -36,7 +36,7 @@ function Pesquisar() {
       </div>
 
       <form onSubmit={(e) => { e.preventDefault(); if (topic) research.mutate(); }} className="flex gap-2">
-        <input value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="Ex: React Server Components, Row Level Security, useEffect cleanup..." className="flex-1 rounded-lg border border-border bg-input px-4 py-3 text-sm" />
+        <input value={topic} onChange={(e) => setTopic(capitalizeFirst(e.target.value))} placeholder="Ex: React Server Components, Row Level Security, useEffect cleanup..." className="flex-1 rounded-lg border border-border bg-input px-4 py-3 text-sm" />
         <button type="submit" disabled={!topic || research.isPending} className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50">
           {research.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Estudar"}
         </button>
