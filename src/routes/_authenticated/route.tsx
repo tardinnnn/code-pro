@@ -9,10 +9,16 @@ import { useQueryClient } from "@tanstack/react-query";
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
   beforeLoad: async () => {
+    // Sessão persistida (localStorage) + refresh automático: só redireciona
+    // quando realmente não há sessão. Falhas de rede não deslogam o usuário.
+    const { data: sessionData } = await supabase.auth.getSession();
+    if (sessionData.session?.user) return { user: sessionData.session.user };
+
     const { data, error } = await supabase.auth.getUser();
     if (error || !data.user) throw redirect({ to: "/auth" });
     return { user: data.user };
   },
+
   component: AppLayout,
 });
 
