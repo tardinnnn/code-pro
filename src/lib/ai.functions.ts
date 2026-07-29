@@ -36,7 +36,8 @@ export const analyzeCode = createServerFn({ method: "POST" })
 Detecte automaticamente a linguagem/tecnologia do código enviado. Se não conseguir identificar, use "desconhecida".
 Seja profissional, técnico e completo. Nas descrições de bugs/segurança seja conciso (1-3 frases objetivas), sem enrolação.
 Nos pré-requisitos, verifique tudo que o usuário precisa ter instalado/configurado para o código rodar (runtime, gerenciador de pacotes, variáveis de ambiente, dependências, versões mínimas). Inclua o comando de verificação e o passo-a-passo de instalação por sistema quando aplicável.
-Slugs devem ser kebab-case sem acentos.`;
+Slugs devem ser kebab-case sem acentos.
+A análise de segurança é baseada em IA + heurísticas estáticas, não executa o código e não substitui auditoria profissional. Indique a gravidade com base em padrões conhecidos e, quando possível, sugira a correção concreta.`;
 
     const user = `Arquivo: ${data.filename ?? "snippet"}
 Analise o código abaixo com um "Raio-X" profissional. Retorne JSON com este formato exato:
