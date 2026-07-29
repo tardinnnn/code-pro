@@ -275,6 +275,118 @@ function FlowDisclosure() {
   );
 }
 
+/** Matriz do que o fluxo cobre — cenário a cenário, com a permissão exigida. */
+function CapabilityMatrix() {
+  const rows: Array<{ cenario: string; suportado: "sim" | "parcial" | "nao"; como: string; permissao: string }> = [
+    {
+      cenario: "Criar repositório novo (público ou privado)",
+      suportado: "sim",
+      como: "Escolha “Novo repositório”, marque ou não “privado”, selecione licença e envie o primeiro commit.",
+      permissao: "Administration: Read & write (fine-grained) ou escopo repo",
+    },
+    {
+      cenario: "Publicar em repositório já existente",
+      suportado: "sim",
+      como: "Escolha “Repositório existente”, informe owner/repo — validamos existência, visibilidade e suas permissões antes de qualquer escrita.",
+      permissao: "Contents: Read & write",
+    },
+    {
+      cenario: "Escolher a branch alvo",
+      suportado: "sim",
+      como: "Listamos todas as branches do repo; a padrão vem pré-selecionada e branches protegidas são sinalizadas.",
+      permissao: "Contents: Read & write",
+    },
+    {
+      cenario: "Commits posteriores (2º, 3º, N-ésimo envio)",
+      suportado: "sim",
+      como: "Cada publicação cria um commit novo sobre o HEAD atual da branch, preservando todo o histórico anterior. Não há limite de envios.",
+      permissao: "Contents: Read & write",
+    },
+    {
+      cenario: "Histórico de commits visível aqui",
+      suportado: "sim",
+      como: "Após informar repo e branch, mostramos os 10 commits mais recentes com autor, data e link para o GitHub.",
+      permissao: "Contents: Read",
+    },
+    {
+      cenario: "Abrir Pull Request em vez de push direto",
+      suportado: "sim",
+      como: "Criamos uma branch temporária a partir da branch alvo e abrimos o PR com título igual à mensagem de commit.",
+      permissao: "Contents: Read & write + Pull requests: Read & write",
+    },
+    {
+      cenario: "Atualizar arquivos existentes",
+      suportado: "sim",
+      como: "O diff preview compara SHA de blob local x remoto e marca cada arquivo como novo, modificado ou inalterado antes de publicar.",
+      permissao: "Contents: Read & write",
+    },
+    {
+      cenario: "Merge automático de conflitos linha a linha",
+      suportado: "nao",
+      como: "Arquivo modificado é substituído inteiro. Se outra pessoa alterou o mesmo arquivo, use Pull Request e resolva o conflito no GitHub.",
+      permissao: "—",
+    },
+    {
+      cenario: "Sincronizar do GitHub para o Arsenal (pull/clone)",
+      suportado: "parcial",
+      como: "Lemos metadados, branches, histórico e árvore de arquivos para o diff, mas não importamos o repo inteiro para editar aqui.",
+      permissao: "Contents: Read",
+    },
+    {
+      cenario: "Push forçado, reescrita de histórico, deletar branch",
+      suportado: "nao",
+      como: "Bloqueado por decisão de segurança: nunca fazemos force-push nem apagamos referências.",
+      permissao: "—",
+    },
+  ];
+
+  const badge = {
+    sim: "bg-success/15 text-success",
+    parcial: "bg-warning/15 text-warning",
+    nao: "bg-destructive/15 text-destructive",
+  } as const;
+  const label = { sim: "Suportado", parcial: "Parcial", nao: "Não faz" } as const;
+
+  return (
+    <div className="rounded-xl border border-border bg-card p-6">
+      <h2 className="flex items-center gap-2 font-semibold text-lg">
+        <GitBranch className="h-5 w-5 text-primary" /> Matriz de capacidades do fluxo
+      </h2>
+      <p className="mt-1 text-sm leading-7 text-muted-foreground">
+        Cenário a cenário: o que a integração faz, o que não faz e qual permissão do token é exigida em cada caso.
+      </p>
+      <div className="mt-5 overflow-auto rounded-lg border border-border">
+        <table className="w-full text-sm">
+          <thead className="bg-secondary/60 text-left text-xs uppercase text-muted-foreground">
+            <tr>
+              <th className="px-3 py-2">Cenário</th>
+              <th className="px-3 py-2">Status</th>
+              <th className="px-3 py-2">Como funciona</th>
+              <th className="px-3 py-2">Permissão necessária</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border">
+            {rows.map((r) => (
+              <tr key={r.cenario} className="align-top">
+                <td className="px-3 py-3 font-semibold">{r.cenario}</td>
+                <td className="px-3 py-3">
+                  <span className={`inline-block rounded px-2 py-0.5 text-xs font-medium ${badge[r.suportado]}`}>
+                    {label[r.suportado]}
+                  </span>
+                </td>
+                <td className="px-3 py-3 leading-7 text-muted-foreground">{r.como}</td>
+                <td className="px-3 py-3 font-mono text-xs text-muted-foreground">{r.permissao}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+
+
 function GithubPage() {
   const qc = useQueryClient();
   const status = useQuery({ queryKey: ["gh-status"], queryFn: () => getGithubStatus() });
