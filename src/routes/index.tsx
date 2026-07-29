@@ -81,7 +81,10 @@ function Landing() {
             Explorar Dicionário
           </Link>
         </div>
-        <p className="mt-4 text-xs text-muted-foreground">Sem cartão de crédito. Depois do teste, o plano Free continua gratuito.</p>
+        <p className="mt-4 text-sm text-muted-foreground">
+          Free <strong className="text-foreground">R$ 0</strong> para sempre · Pro <strong className="text-foreground">R$ 29/mês</strong> (ou R$ 290/ano) · Premium <strong className="text-foreground">R$ 79/mês</strong> (ou R$ 790/ano)
+        </p>
+        <p className="mt-1 text-xs text-muted-foreground">Valores em BRL com impostos inclusos. Sem cartão no teste, cancelamento a qualquer momento.</p>
       </section>
 
       <section className="relative z-10 mx-auto max-w-6xl px-6 pb-24">

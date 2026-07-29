@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import { Check, Minus, Infinity as InfinityIcon } from "lucide-react";
-import { PLANS, PLAN_ORDER, FEATURE_LABEL, type PlanId, type Feature } from "@/lib/plans";
+import { PLANS, PLAN_ORDER, FEATURE_LABEL, formatBRL, type PlanId, type Feature } from "@/lib/plans";
 
 type Cell = string | boolean;
 
@@ -144,6 +144,27 @@ export function PlanComparison({ compactHeading = false }: { compactHeading?: bo
         </p>
       </div>
 
+      <div className="mt-8 grid gap-4 sm:grid-cols-3">
+        {PLAN_ORDER.map((id) => {
+          const p = PLANS[id];
+          return (
+            <div key={id} className={`rounded-xl border p-5 ${id === "pro" ? "border-primary bg-primary/5" : "border-border bg-card"}`}>
+              <p className="text-sm font-semibold">{p.name}</p>
+              <p className="mt-2 text-3xl font-bold">
+                {p.monthly === 0 ? "R$ 0" : formatBRL(p.monthly)}
+                {p.monthly > 0 && <span className="text-sm font-normal text-muted-foreground">/mês</span>}
+              </p>
+              <p className="mt-1 text-xs leading-6 text-muted-foreground">
+                {p.yearly === 0
+                  ? "Gratuito para sempre, sem cartão"
+                  : `ou ${formatBRL(p.yearly)}/ano (equivale a ${formatBRL(Math.round(p.yearly / 12))}/mês — 2 meses grátis)`}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">Valores em reais (BRL), impostos incluídos.</p>
+            </div>
+          );
+        })}
+      </div>
+
       <div className="mt-8 overflow-x-auto rounded-2xl border border-border bg-card">
         <table className="w-full min-w-[720px] text-sm">
           <thead>
@@ -153,12 +174,16 @@ export function PlanComparison({ compactHeading = false }: { compactHeading?: bo
                 <th key={id} className={`px-5 py-4 text-center font-semibold ${id === "pro" ? "text-primary" : ""}`}>
                   {PLANS[id].name}
                   <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
-                    {PLANS[id].monthly === 0 ? "R$ 0" : `R$ ${PLANS[id].monthly}/mês`}
+                    {PLANS[id].monthly === 0 ? "R$ 0" : `${formatBRL(PLANS[id].monthly)}/mês`}
+                  </span>
+                  <span className="block text-[11px] font-normal text-muted-foreground">
+                    {PLANS[id].yearly === 0 ? "sem cartão" : `${formatBRL(PLANS[id].yearly)}/ano`}
                   </span>
                 </th>
               ))}
             </tr>
           </thead>
+
           <tbody>
             {groups.map((g) => (
               <Fragment key={g}>
@@ -186,6 +211,18 @@ export function PlanComparison({ compactHeading = false }: { compactHeading?: bo
             ))}
           </tbody>
         </table>
+      </div>
+
+      <div className="mt-8 rounded-2xl border border-border bg-card p-6">
+        <h3 className="font-semibold">Condições de cobrança</h3>
+        <ul className="mt-3 grid gap-2.5 text-sm leading-7 text-muted-foreground sm:grid-cols-2">
+          <li><strong className="text-foreground">Moeda:</strong> reais (BRL). Impostos já inclusos no valor exibido — sem taxa surpresa no checkout.</li>
+          <li><strong className="text-foreground">Periodicidade:</strong> mensal (renova a cada 30 dias) ou anual (renova a cada 12 meses, com 2 meses grátis).</li>
+          <li><strong className="text-foreground">Teste:</strong> 7 dias de Pro sem cartão. Nada é cobrado e não há renovação automática ao fim do teste.</li>
+          <li><strong className="text-foreground">Cancelamento:</strong> a qualquer momento em /conta, com 1 clique. Você continua com o plano pago até o fim do período já pago e depois volta ao Free.</li>
+          <li><strong className="text-foreground">Troca de plano:</strong> upgrade entra em vigor na hora, com valor proporcional; downgrade entra em vigor na próxima renovação.</li>
+          <li><strong className="text-foreground">Pagamento:</strong> cartão de crédito via checkout seguro do Paddle. Recibo enviado por e-mail a cada cobrança.</li>
+        </ul>
       </div>
 
       <p className="mt-4 text-center text-xs leading-6 text-muted-foreground">
