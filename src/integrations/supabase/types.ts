@@ -86,11 +86,40 @@ export type Database = {
         }
         Relationships: []
       }
+      github_credentials: {
+        Row: {
+          connected_at: string
+          github_username: string | null
+          last_used_at: string | null
+          scopes: string[]
+          token_ciphertext: string
+          token_last4: string | null
+          user_id: string
+        }
+        Insert: {
+          connected_at?: string
+          github_username?: string | null
+          last_used_at?: string | null
+          scopes?: string[]
+          token_ciphertext: string
+          token_last4?: string | null
+          user_id: string
+        }
+        Update: {
+          connected_at?: string
+          github_username?: string | null
+          last_used_at?: string | null
+          scopes?: string[]
+          token_ciphertext?: string
+          token_last4?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
           display_name: string | null
-          github_token: string | null
           github_username: string | null
           id: string
           updated_at: string
@@ -98,7 +127,6 @@ export type Database = {
         Insert: {
           created_at?: string
           display_name?: string | null
-          github_token?: string | null
           github_username?: string | null
           id: string
           updated_at?: string
@@ -106,7 +134,6 @@ export type Database = {
         Update: {
           created_at?: string
           display_name?: string | null
-          github_token?: string | null
           github_username?: string | null
           id?: string
           updated_at?: string
