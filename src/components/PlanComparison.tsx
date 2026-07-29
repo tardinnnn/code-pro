@@ -223,6 +223,8 @@ export function PlanComparison({ compactHeading = false }: { compactHeading?: bo
           <li><strong className="text-foreground">Cancelamento:</strong> a qualquer momento em /conta, com 1 clique. Você continua com o plano pago até o fim do período já pago e depois volta ao Free.</li>
           <li><strong className="text-foreground">Troca de plano:</strong> upgrade entra em vigor na hora, com valor proporcional; downgrade entra em vigor na próxima renovação.</li>
           <li><strong className="text-foreground">Pagamento:</strong> cartão de crédito via checkout seguro do Paddle. Recibo enviado por e-mail a cada cobrança.</li>
+          <li><strong className="text-foreground">Sem custos extras:</strong> o uso de IA dentro das cotas já está incluso no preço. Não vendemos créditos avulsos nem cobramos por análise.</li>
+          <li><strong className="text-foreground">Não incluso:</strong> apenas a conta do GitHub, que é sua e gratuita — usada só quando você escolhe publicar um repositório.</li>
         </ul>
       </div>
 
