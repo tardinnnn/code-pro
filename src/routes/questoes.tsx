@@ -40,7 +40,7 @@ function extFor(lang: string): string {
 }
 
 
-export const Route = createFileRoute("/_authenticated/questoes")({
+export const Route = createFileRoute("/questoes")({
   component: QuestoesPage,
   head: () => ({
     meta: [
