@@ -554,6 +554,7 @@ function PublishForm({ username }: { username: string }) {
   const [commitMsg, setCommitMsg] = useState("feat: primeiro commit via Arsenal Tech");
   const [readmeContent, setReadmeContent] = useState<string | null>(null);
   const [diff, setDiff] = useState<Awaited<ReturnType<typeof previewPublishDiff>> | null>(null);
+  const [branch, setBranch] = useState("");
 
   const repoInfo = useQuery({
     queryKey: ["gh-repo-info", owner, repoName],
@@ -561,6 +562,27 @@ function PublishForm({ username }: { username: string }) {
     enabled: targetMode === "existing_repo" && !!owner && !!repoName,
     retry: false,
   });
+
+  const branches = useQuery({
+    queryKey: ["gh-branches", owner, repoName],
+    queryFn: () => listRepoBranches({ data: { owner, repo: repoName } }),
+    enabled: targetMode === "existing_repo" && !!repoInfo.data?.exists,
+    retry: false,
+  });
+
+  useEffect(() => {
+    if (branches.data?.default_branch && !branch) setBranch(branches.data.default_branch);
+  }, [branches.data, branch]);
+
+  const targetBranch = branch || repoInfo.data?.default_branch || "main";
+
+  const commits = useQuery({
+    queryKey: ["gh-commits", owner, repoName, targetBranch],
+    queryFn: () => listRepoCommits({ data: { owner, repo: repoName, branch: targetBranch } }),
+    enabled: targetMode === "existing_repo" && !!repoInfo.data?.exists && !!targetBranch,
+    retry: false,
+  });
+
 
   const genDocs = useMutation({
     mutationFn: () => generateReadme({ data: { project_name: repoName || "meu-projeto", description: desc, code_samples: files.slice(0, 10) } }),
