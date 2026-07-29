@@ -116,7 +116,7 @@ function Landing() {
           {[
             { to: "/analisar", icon: FileCode2, title: "Raio-X do código", desc: "TypeScript, Python, Go, Java, React, Next.js, Vue, monorepos e mais. Cole snippet ou envie .zip. A IA detecta a stack, explica linha por linha e mapeia segurança e bugs." },
             { to: "/analisar", icon: ShieldCheck, title: "Segurança + bugs", desc: "Chaves vazadas, CORS, loops, imports mortos. Refactor lado a lado: atual vs otimizado." },
-            { to: "/github", icon: Github, title: "GitHub em 1 clique", desc: "Conecte seu Token, gere README, .gitignore e licença via IA, e publique tudo direto no seu repo." },
+            { to: "/github", icon: Github, title: "GitHub em 1 clique", desc: "Repo novo ou existente, público ou privado, branch alvo, commits seguidos, diff preview e Pull Request — com README, .gitignore e licença via IA." },
             { to: "/aprender", icon: BookOpen, title: "Central de aprendizado", desc: "Quizzes de fixação, cenários reais e desafios com editor tipo VS Code embutido." },
             { to: "/pesquisar", icon: Search, title: "Pesquisa dirigida", desc: "Digite um tema, receba um estudo concreto e ele vai automaticamente para a biblioteca compartilhada." },
             { to: "/dicionario", icon: Zap, title: "Dicionário global", desc: "Cada erro, conceito ou tema vira patrimônio do Arsenal Tech: um verdadeiro dicionário coletivo." },
