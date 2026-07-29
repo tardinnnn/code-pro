@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import CompatibilityMatrix from "@/components/CompatibilityMatrix";
 import CodePrivacyPanel from "@/components/CodePrivacyPanel";
-import { useState } from "react";
+import ProjectMap from "@/components/ProjectMap";
+import { buildProjectGraph, graphDigest, type Depth, type Exclusion } from "@/lib/project-graph";
+import { useMemo, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import JSZip from "jszip";
