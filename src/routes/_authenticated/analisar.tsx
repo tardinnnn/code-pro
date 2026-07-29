@@ -13,7 +13,12 @@ import { proseCompact } from "@/lib/prose";
 
 export const Route = createFileRoute("/_authenticated/analisar")({
   component: Analisar,
-  head: () => ({ meta: [{ title: "Analisar código · Arsenal Tech" }, { name: "description", content: "Cole snippet ou envie .zip. IA detecta linguagem e faz Raio-X profissional." }] }),
+  head: () => ({
+    meta: [
+      { title: "Analisar código · Arsenal Tech" },
+      { name: "description", content: "Cole snippet ou envie .zip. Suporta TypeScript, Python, Go, Java, React, Next.js, Vue, monorepos e mais. IA detecta stack e entrega Raio-X profissional." },
+    ],
+  }),
 });
 
 const CODE_EXT = /\.(ts|tsx|js|jsx|mjs|cjs|py|rb|php|go|rs|java|kt|swift|c|cc|cpp|h|hpp|cs|sql|sh|bash|html|css|scss|json|yaml|yml|toml|md|vue|svelte|astro)$/i;
