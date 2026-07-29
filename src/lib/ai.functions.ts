@@ -378,6 +378,11 @@ JSON:
       return { ...q, question: upperFirst(q.question), options, correct_index: idx, correct_answer: options[idx] };
     });
 
+    result.topic = upperFirst(result.topic);
+    if (result.subject) result.subject = upperFirst(result.subject);
+
+
+
 
     await context.supabase.from("question_sets").upsert(
       {
