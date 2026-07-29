@@ -330,7 +330,7 @@ function GithubPage() {
         )}
       </div>
 
-      {s?.connected && <PublishForm username={s.username} />}
+      {s?.connected && <PublishForm username={s.username ?? ""} />}
     </div>
   );
 }
