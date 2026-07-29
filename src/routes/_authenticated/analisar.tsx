@@ -6,7 +6,7 @@ import JSZip from "jszip";
 import ReactMarkdown from "react-markdown";
 import { Upload, FileCode2, ShieldAlert, Bug, Sparkles, BookOpen, Loader2, PackageCheck, Terminal } from "lucide-react";
 import { analyzeCode, type AnalysisResult } from "@/lib/ai.functions";
-import CodeBlock from "@/components/CodeBlock";
+import CodeBlock, { markdownCodeComponents } from "@/components/CodeBlock";
 import UpgradeDialog from "@/components/UpgradeDialog";
 import { useSubscription, isQuotaError } from "@/hooks/use-subscription";
 import { proseCompact } from "@/lib/prose";
