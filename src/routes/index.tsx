@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Github, ShieldCheck, BookOpen, Search, Zap, FileCode2 } from "lucide-react";
+import { useSession } from "@/hooks/use-session";
+
 
 export const Route = createFileRoute("/")({
   component: Landing,
@@ -14,8 +16,10 @@ export const Route = createFileRoute("/")({
 });
 
 function Landing() {
+  const { isAuthenticated, loading } = useSession();
   return (
     <div className="min-h-screen relative overflow-hidden">
+
       <div className="absolute inset-0 grid-bg opacity-40 [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
       <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
         <Link to="/" className="flex items-center gap-2">
@@ -26,11 +30,22 @@ function Landing() {
         </Link>
         <nav className="flex items-center gap-3 text-sm">
           <Link to="/dicionario" className="text-muted-foreground hover:text-foreground">Dicionário</Link>
-          <Link to="/auth" className="rounded-md border border-border px-4 py-2 font-medium hover:bg-secondary">Entrar</Link>
-          <Link to="/auth" className="rounded-md bg-primary px-4 py-2 font-semibold text-primary-foreground hover:opacity-90">
-            Começar grátis
-          </Link>
+          {loading ? (
+            <span className="h-9 w-40 rounded-md bg-secondary/50 animate-pulse" aria-hidden />
+          ) : isAuthenticated ? (
+            <Link to="/hub" className="rounded-md bg-primary px-4 py-2 font-semibold text-primary-foreground hover:opacity-90">
+              Ir para o painel
+            </Link>
+          ) : (
+            <>
+              <Link to="/auth" className="rounded-md border border-border px-4 py-2 font-medium hover:bg-secondary">Entrar</Link>
+              <Link to="/auth" className="rounded-md bg-primary px-4 py-2 font-semibold text-primary-foreground hover:opacity-90">
+                Começar grátis
+              </Link>
+            </>
+          )}
         </nav>
+
       </header>
 
       <section className="relative z-10 mx-auto max-w-6xl px-6 pt-16 pb-24 text-center">
@@ -46,9 +61,16 @@ function Landing() {
           Uma plataforma de aceleração e transição de carreira: o código gerado por IA vira sua principal ferramenta de estudo, com Raio-X, análise de segurança, publicação direta no GitHub, desafios práticos e um dicionário global de erros e conceitos.
         </p>
         <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-          <Link to="/auth" className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground hover:opacity-90">
-            Começar grátis (7 dias de Pro) <ArrowRight className="h-4 w-4" />
-          </Link>
+          {isAuthenticated ? (
+            <Link to="/hub" className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground hover:opacity-90">
+              Continuar de onde parei <ArrowRight className="h-4 w-4" />
+            </Link>
+          ) : (
+            <Link to="/auth" className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground hover:opacity-90">
+              Começar grátis (7 dias de Pro) <ArrowRight className="h-4 w-4" />
+            </Link>
+          )}
+
           <Link to="/planos" className="inline-flex items-center gap-2 rounded-lg border border-border px-6 py-3 font-semibold hover:bg-secondary">
             Ver planos
           </Link>
