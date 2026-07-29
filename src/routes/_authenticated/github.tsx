@@ -442,6 +442,8 @@ function GithubPage() {
       <CredentialSpecSheet />
       <SecurityDisclosure />
       <FlowDisclosure />
+      <CapabilityMatrix />
+
 
       <div className="rounded-xl border border-border bg-card p-6">
         {s?.connected ? (
