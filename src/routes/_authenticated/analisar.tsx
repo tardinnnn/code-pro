@@ -249,13 +249,47 @@ function Analisar() {
         </label>
       )}
 
+      <div className="rounded-xl border border-border bg-card p-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <ScanLine className="h-4 w-4 text-primary" />
+          <span className="text-sm font-semibold">Profundidade da análise</span>
+          <div className="flex gap-2">
+            {(["superficial", "profunda"] as const).map((d) => (
+              <button
+                key={d}
+                onClick={() => setDepth(d)}
+                className={`rounded-lg px-3 py-1.5 text-xs font-medium ${depth === d ? "bg-primary text-primary-foreground" : "border border-border hover:bg-secondary"}`}
+              >
+                {d === "superficial" ? "Superficial" : "Profunda"}
+              </button>
+            ))}
+          </div>
+        </div>
+        <p className="mt-2 text-xs text-muted-foreground">
+          {depth === "superficial"
+            ? "Superficial: só arquivos e dependências principais. Pastas de teste/stories e devDependencies ficam fora do mapa."
+            : "Profunda: inclui arquivos secundários, testes, devDependencies/peerDependencies e a cadeia de imports transitiva entre os arquivos enviados."}{" "}
+          Reenvie o .zip depois de trocar a profundidade para aplicar as novas exclusões.
+        </p>
+      </div>
+
+      {graph && <ProjectMap graph={graph} />}
+
       <button
-        onClick={() => analyze.mutate({ code, filename: filename || undefined })}
+        onClick={() =>
+          analyze.mutate({
+            code,
+            filename: filename || undefined,
+            depth,
+            projectContext: graph ? graphDigest(graph) : undefined,
+          })
+        }
         disabled={!code || analyze.isPending}
         className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50"
       >
         {analyze.isPending ? <><Loader2 className="h-4 w-4 animate-spin" /> Analisando...</> : <><Sparkles className="h-4 w-4" /> Fazer Raio-X</>}
       </button>
+
 
       {result && (
         <CodeWorkspace
