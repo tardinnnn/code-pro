@@ -604,7 +604,7 @@ function PublishForm({ username }: { username: string }) {
   const preview = useMutation({
     mutationFn: () =>
       previewPublishDiff({
-        data: { owner, repo: repoName, branch: repoInfo.data?.default_branch ?? "main", files },
+        data: { owner, repo: repoName, branch: targetBranch, files },
       }),
     onSuccess: (d) => {
       setDiff(d);
@@ -625,13 +625,17 @@ function PublishForm({ username }: { username: string }) {
           license,
           files,
           commit_message: commitMsg,
-          target_branch: repoInfo.data?.default_branch ?? "main",
+          target_branch: targetBranch,
         },
       }),
     onSuccess: (d) => {
       toast.success(d.mode === "pull_request" ? `Pull request aberto em ${d.full_name}` : `Publicado em ${d.full_name}`);
+      qc.invalidateQueries({ queryKey: ["gh-commits"] });
+      qc.invalidateQueries({ queryKey: ["gh-branches"] });
+      setDiff(null);
       window.open(d.url, "_blank");
     },
+
     onError: (e) => handleFeatureError(e, "Falha ao publicar"),
   });
 
