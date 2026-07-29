@@ -187,6 +187,12 @@ JSON:
       },
     ]);
 
+    const cap = (s: string) => {
+      const t = String(s ?? "").trim();
+      return t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
+    };
+    result.title = cap(result.title);
+    result.summary = cap(result.summary);
 
     await context.supabase.from("dictionary_entries").upsert(
       {
@@ -202,6 +208,7 @@ JSON:
       { onConflict: "slug" },
     );
     return result;
+
   });
 
 const ErrorDoctorInput = z.object({ message: z.string().min(1).max(10_000) });
