@@ -244,7 +244,7 @@ function ResultView({ r }: { r: AnalysisResult }) {
       <details className="rounded-xl border border-border bg-card p-5">
         <summary className="cursor-pointer font-semibold">Ver como Markdown completo</summary>
         <div className={`${proseCompact} mt-4`}>
-          <ReactMarkdown>{`## Resumo\n${r.summary}`}</ReactMarkdown>
+          <ReactMarkdown components={markdownCodeComponents as never}>{`## Resumo\n${r.summary}`}</ReactMarkdown>
         </div>
       </details>
     </div>
