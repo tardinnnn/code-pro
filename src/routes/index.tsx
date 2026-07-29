@@ -30,11 +30,22 @@ function Landing() {
         </Link>
         <nav className="flex items-center gap-3 text-sm">
           <Link to="/dicionario" className="text-muted-foreground hover:text-foreground">Dicionário</Link>
-          <Link to="/auth" className="rounded-md border border-border px-4 py-2 font-medium hover:bg-secondary">Entrar</Link>
-          <Link to="/auth" className="rounded-md bg-primary px-4 py-2 font-semibold text-primary-foreground hover:opacity-90">
-            Começar grátis
-          </Link>
+          {loading ? (
+            <span className="h-9 w-40 rounded-md bg-secondary/50 animate-pulse" aria-hidden />
+          ) : isAuthenticated ? (
+            <Link to="/hub" className="rounded-md bg-primary px-4 py-2 font-semibold text-primary-foreground hover:opacity-90">
+              Ir para o painel
+            </Link>
+          ) : (
+            <>
+              <Link to="/auth" className="rounded-md border border-border px-4 py-2 font-medium hover:bg-secondary">Entrar</Link>
+              <Link to="/auth" className="rounded-md bg-primary px-4 py-2 font-semibold text-primary-foreground hover:opacity-90">
+                Começar grátis
+              </Link>
+            </>
+          )}
         </nav>
+
       </header>
 
       <section className="relative z-10 mx-auto max-w-6xl px-6 pt-16 pb-24 text-center">
