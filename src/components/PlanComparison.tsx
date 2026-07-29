@@ -216,6 +216,35 @@ export function PlanComparison({ compactHeading = false }: { compactHeading?: bo
       </div>
 
       <div className="mt-8 rounded-2xl border border-border bg-card p-6">
+        <h3 className="font-semibold">Como as cotas são contadas (precedência)</h3>
+        <p className="mt-2 text-sm leading-7 text-muted-foreground">
+          Existe <strong className="text-foreground">um único limite real: a cota da categoria</strong> que você está usando.
+          O número "total de requisições de IA" é apenas a soma das cotas e serve como referência de volume — ele nunca é
+          verificado sozinho e nunca bloqueia uma ação.
+        </p>
+        <ul className="mt-3 grid gap-2.5 text-sm leading-7 text-muted-foreground sm:grid-cols-2">
+          <li>
+            <strong className="text-foreground">Exemplo 1 —</strong> no Free, você usou as {PLANS.free.limits.analysis} análises
+            e ainda tem {PLANS.free.limits.research} pesquisas: só as análises ficam bloqueadas; pesquisas, questões e Git
+            Doctor continuam funcionando.
+          </li>
+          <li>
+            <strong className="text-foreground">Exemplo 2 —</strong> você fez 70 requisições no Free espalhadas entre
+            categorias, sem esgotar nenhuma: nada é bloqueado, mesmo estando perto das {PLANS.free.aiRequests} somadas.
+          </li>
+          <li>
+            <strong className="text-foreground">Exemplo 3 —</strong> sobrar cota em uma categoria não libera outra: as cotas
+            não são transferíveis nem acumuláveis entre meses.
+          </li>
+          <li>
+            <strong className="text-foreground">Onde acompanhar —</strong> em <em>Minha conta</em> há um contador único do mês,
+            detalhado por categoria, mostrando quanto resta em cada uma e a data de reset.
+          </li>
+        </ul>
+      </div>
+
+
+      <div className="mt-8 rounded-2xl border border-border bg-card p-6">
         <h3 className="font-semibold">Condições de cobrança</h3>
         <ul className="mt-3 grid gap-2.5 text-sm leading-7 text-muted-foreground sm:grid-cols-2">
           <li><strong className="text-foreground">Moeda:</strong> reais (BRL). Impostos já inclusos no valor exibido — sem taxa surpresa no checkout.</li>
