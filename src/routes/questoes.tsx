@@ -41,14 +41,20 @@ function extFor(lang: string): string {
 
 
 export const Route = createFileRoute("/questoes")({
+  ssr: false,
   component: QuestoesPage,
   head: () => ({
     meta: [
       { title: "Biblioteca de Questões · Arsenal Tech" },
-      { name: "description", content: "Banco público de questões separadas por linguagem, tema e assunto." },
+      { name: "description", content: "Banco coletivo e público de questões de programação, separadas por linguagem, tema e assunto." },
+      { property: "og:title", content: "Biblioteca de Questões · Arsenal Tech" },
+      { property: "og:description", content: "Banco coletivo de questões de programação, aberto a todos." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
 });
+
 
 type Row = {
   id: string;
