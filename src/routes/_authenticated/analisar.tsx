@@ -51,6 +51,7 @@ function Analisar() {
       toast.loading("Lendo arquivo...", { id: "zip" });
       const zip = await JSZip.loadAsync(file);
       const parts: string[] = [];
+      const loaded: WorkspaceFile[] = [];
       let count = 0;
       const promises: Promise<void>[] = [];
       zip.forEach((path, entry) => {
@@ -60,11 +61,16 @@ function Analisar() {
         if (path.includes("/dist/") || path.includes("/build/")) return;
         if (path.split("/").pop()?.startsWith(".env")) return;
         if (count++ >= planDef.upload.maxFiles) return;
-        promises.push(entry.async("string").then((c) => { parts.push(`\n\n===== ${path} =====\n${c.slice(0, 4000)}`); }));
+        promises.push(entry.async("string").then((c) => {
+          loaded.push({ path, content: c });
+          parts.push(`\n\n===== ${path} =====\n${c.slice(0, 4000)}`);
+        }));
       });
       await Promise.all(promises);
       toast.dismiss("zip");
       if (!parts.length) { toast.error("Nenhum arquivo de código encontrado no .zip"); return; }
+      loaded.sort((a, b) => a.path.localeCompare(b.path));
+      setFiles(loaded);
       setCode(parts.join(""));
       setFilename(file.name);
       toast.success(`${parts.length} arquivos carregados`);
