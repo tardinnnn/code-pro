@@ -2,8 +2,37 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Github, ExternalLink, Loader2, CheckCircle2, XCircle, ShieldCheck, KeyRound, Trash2, AlertTriangle, Lock, Eye } from "lucide-react";
-import { saveGithubToken, getGithubStatus, disconnectGithub, createRepoAndPush, generateReadme } from "@/lib/github.functions";
+import {
+  Github,
+  ExternalLink,
+  Loader2,
+  CheckCircle2,
+  XCircle,
+  ShieldCheck,
+  KeyRound,
+  Trash2,
+  AlertTriangle,
+  Lock,
+  Eye,
+  GitBranch,
+  GitCommit,
+  GitPullRequest,
+  History,
+  RefreshCcw,
+  FilePlus,
+  FileEdit,
+  FileCheck,
+  ArrowRight,
+} from "lucide-react";
+import {
+  saveGithubToken,
+  getGithubStatus,
+  disconnectGithub,
+  publishToRepo,
+  generateReadme,
+  getRepoInfo,
+  previewPublishDiff,
+} from "@/lib/github.functions";
 import { handleFeatureError } from "@/lib/upgrade-prompt";
 
 /** Versão da política de credenciais — se mudar, o usuário é avisado. */
@@ -12,7 +41,12 @@ const POLICY_KEY = "arsenal:github-policy-version";
 
 export const Route = createFileRoute("/_authenticated/github")({
   component: GithubPage,
-  head: () => ({ meta: [{ title: "GitHub · Arsenal Tech" }, { name: "description", content: "Conecte seu token e publique repositórios direto do Arsenal." }] }),
+  head: () => ({
+    meta: [
+      { title: "GitHub · Arsenal Tech" },
+      { name: "description", content: "Conecte seu token e publique repositórios direto do Arsenal." },
+    ],
+  }),
 });
 
 const TOKEN_URL = "https://github.com/settings/tokens/new?scopes=repo&description=Arsenal%20Tech";
@@ -33,7 +67,7 @@ function SecurityDisclosure() {
     {
       icon: Eye,
       title: "O que acessamos e quando",
-      body: "Somente quando você clica em publicar. Lemos seu login público (`GET /user`) para saber o dono do repositório e criamos o repositório e os commits com os arquivos listados na tela. Não listamos, lemos nem alteramos seus repositórios existentes.",
+      body: "Somente quando você clica em publicar. Para repositórios novos, criamos o repo e fazemos o primeiro commit. Para repositórios existentes, lemos a árvore de arquivos (apenas metadados/SHA) para calcular o diff e só criamos o commit quando você confirmar.",
     },
     {
       icon: Trash2,
@@ -41,7 +75,10 @@ function SecurityDisclosure() {
       body: (
         <>
           O token fica guardado até você desconectar — ao desconectar, o registro criptografado é apagado imediatamente do banco. Você também pode revogar a qualquer momento direto no GitHub em{" "}
-          <a className="text-primary hover:underline" href={MANAGE_URL} target="_blank" rel="noreferrer">Settings → Developer settings → Tokens</a>, o que invalida o acesso na hora.
+          <a className="text-primary hover:underline" href={MANAGE_URL} target="_blank" rel="noreferrer">
+            Settings → Developer settings → Tokens
+          </a>
+          , o que invalida o acesso na hora.
         </>
       ),
     },
@@ -49,7 +86,9 @@ function SecurityDisclosure() {
 
   return (
     <div className="rounded-xl border border-border bg-card p-6">
-      <h2 className="flex items-center gap-2 font-semibold text-lg"><ShieldCheck className="h-5 w-5 text-success" /> Como sua credencial é tratada</h2>
+      <h2 className="flex items-center gap-2 font-semibold text-lg">
+        <ShieldCheck className="h-5 w-5 text-success" /> Como sua credencial é tratada
+      </h2>
       <p className="mt-1 text-sm text-muted-foreground">Leia antes de conectar. Nada aqui acontece sem sua ação explícita.</p>
       <div className="mt-5 grid gap-5 md:grid-cols-2">
         {items.map((it) => (
@@ -65,12 +104,88 @@ function SecurityDisclosure() {
       <div className="mt-5 rounded-lg border border-border bg-secondary/40 p-4 text-sm leading-7 text-muted-foreground">
         <p className="font-semibold text-foreground">Fluxo de autorização (passo a passo)</p>
         <ol className="mt-2 list-decimal space-y-1 pl-5">
-          <li>Você gera um token pessoal no GitHub marcando <strong>apenas o escopo `repo`</strong>.</li>
+          <li>
+            Você gera um token pessoal no GitHub marcando <strong>apenas o escopo `repo`</strong>.
+          </li>
           <li>Ao colar aqui, validamos o token no GitHub e lemos os escopos concedidos (cabeçalho `X-OAuth-Scopes`).</li>
           <li>Se faltar o escopo obrigatório, a conexão é recusada; se houver escopos além do necessário, você é avisado.</li>
           <li>O token é criptografado e guardado vinculado à sua conta; só funções de servidor autenticadas como você conseguem usá-lo.</li>
           <li>Você pode ver as permissões ativas, o último uso e desconectar a qualquer momento nesta página.</li>
         </ol>
+      </div>
+    </div>
+  );
+}
+
+function FlowDisclosure() {
+  const steps: { icon: typeof GitBranch; title: string; body: React.ReactNode }[] = [
+    {
+      icon: GitBranch,
+      title: "1. Escolha o destino",
+      body: "Novo repositório: criamos um repo vazio, inicializamos com README/licença e fazemos o primeiro commit. Repositório existente: você informa owner/repo e nós lemos a árvore atual para calcular o diff.",
+    },
+    {
+      icon: FilePlus,
+      title: "2. Defina os arquivos",
+      body: "Escolha quais arquivos serão enviados. Você pode escrever manualmente, colar de outra ferramenta ou usar a IA para gerar README, .gitignore e sugestão de licença.",
+    },
+    {
+      icon: Eye,
+      title: "3. Revise o diff (repos existentes)",
+      body: "Antes de alterar qualquer histórico, mostramos quais arquivos serão adicionados, substituídos ou mantidos inalterados. Assim você sabe exatamente o que vai mudar.",
+    },
+    {
+      icon: GitCommit,
+      title: "4. Criamos um commit novo",
+      body: "Para cada publicação geramos um commit novo com a mensagem que você escreveu. Nunca fazemos force-push: o commit sempre aponta para o ancestral correto da branch.",
+    },
+    {
+      icon: GitPullRequest,
+      title: "5. Push direto ou Pull Request",
+      body: "No modo direto a branch é atualizada imediatamente. No modo Pull Request criamos uma branch separada (ex.: arsenal-tech-update-123) e abrimos um PR para você revisar, rodar CI e fazer merge.",
+    },
+    {
+      icon: RefreshCcw,
+      title: "6. Conflitos e rollback",
+      body: "Não resolvemos conflitos automaticamente. Se o repo mudou entre o preview e a publicação, o GitHub pode recusar o push — use Pull Request para ter uma janela de revisão. O rollback é feito no próprio GitHub: reverta o commit ou feche o PR.",
+    },
+  ];
+
+  return (
+    <div className="rounded-xl border border-border bg-card p-6">
+      <h2 className="flex items-center gap-2 font-semibold text-lg">
+        <History className="h-5 w-5 text-primary" /> Fluxo de publicação no GitHub
+      </h2>
+      <p className="mt-1 text-sm text-muted-foreground">Entenda o que acontece no histórico antes de confirmar qualquer alteração.</p>
+
+      <div className="mt-5 grid gap-4 md:grid-cols-2">
+        {steps.map((it) => (
+          <div key={it.title} className="flex gap-3 rounded-lg border border-border bg-secondary/40 p-4">
+            <it.icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+            <div>
+              <p className="font-semibold leading-6">{it.title}</p>
+              <p className="mt-1 text-sm leading-7 text-muted-foreground">{it.body}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-5 rounded-lg border border-border bg-secondary/40 p-4 text-sm leading-7 text-muted-foreground">
+        <p className="font-semibold text-foreground">Resumo do comportamento</p>
+        <ul className="mt-2 list-disc space-y-1 pl-5">
+          <li>
+            <strong>Repositório novo:</strong> criamos o repo, adicionamos um README inicial (se solicitado) e enviamos os arquivos em um único commit.
+          </li>
+          <li>
+            <strong>Repositório existente:</strong> o diff preview mostra arquivos novos, modificados e inalterados. Arquivos modificados <strong>substituem</strong> o conteúdo antigo — não fazemos merge de linhas.
+          </li>
+          <li>
+            <strong>Pull Request:</strong> nunca toca na branch principal. A publicação cria uma branch temporária e abre um PR para revisão humana.
+          </li>
+          <li>
+            <strong>Rollback:</strong> no GitHub, clique em “Revert” no commit ou feche o PR. O Arsenal não guarda o histórico além do que está no GitHub.
+          </li>
+        </ul>
       </div>
     </div>
   );
@@ -90,13 +205,20 @@ function GithubPage() {
   const [token, setToken] = useState("");
   const save = useMutation({
     mutationFn: () => saveGithubToken({ data: { token } }),
-    onSuccess: (d) => { toast.success(`Conectado como @${d.username}`); setToken(""); qc.invalidateQueries({ queryKey: ["gh-status"] }); },
+    onSuccess: (d) => {
+      toast.success(`Conectado como @${d.username}`);
+      setToken("");
+      qc.invalidateQueries({ queryKey: ["gh-status"] });
+    },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Token inválido"),
   });
 
   const disc = useMutation({
     mutationFn: () => disconnectGithub(),
-    onSuccess: () => { toast.success("Desconectado — credencial apagada do servidor"); qc.invalidateQueries({ queryKey: ["gh-status"] }); },
+    onSuccess: () => {
+      toast.success("Desconectado — credencial apagada do servidor");
+      qc.invalidateQueries({ queryKey: ["gh-status"] });
+    },
   });
 
   const s = status.data;
@@ -104,17 +226,24 @@ function GithubPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-bold flex items-center gap-2"><Github className="h-7 w-7" /> GitHub</h1>
-        <p className="mt-2 text-muted-foreground">Publique repositórios direto daqui — com escopo mínimo, token criptografado e revogação a qualquer momento.</p>
+        <h1 className="text-3xl font-bold flex items-center gap-2">
+          <Github className="h-7 w-7" /> GitHub
+        </h1>
+        <p className="mt-2 text-muted-foreground">
+          Publique repositórios direto daqui — com escopo mínimo, token criptografado, diff preview e opção de Pull Request.
+        </p>
       </div>
 
       {policyChanged && (
         <div className="flex items-start gap-3 rounded-xl border border-warning/40 bg-warning/10 p-4 text-sm leading-7">
           <AlertTriangle className="mt-0.5 h-5 w-5 text-warning" />
-          <span>Nossa política de armazenamento de credenciais foi atualizada. Revise a seção “Como sua credencial é tratada” abaixo e, se preferir, reconecte com um token novo.</span>
+          <span>
+            Nossa política de armazenamento de credenciais foi atualizada. Revise a seção “Como sua credencial é tratada” abaixo e, se preferir, reconecte com um token novo.
+          </span>
         </div>
       )}
 
+      <FlowDisclosure />
       <SecurityDisclosure />
 
       <div className="rounded-xl border border-border bg-card p-6">
@@ -126,11 +255,16 @@ function GithubPage() {
                 <div>
                   <p className="font-semibold">Conectado como @{s.username}</p>
                   <p className="text-xs text-muted-foreground">
-                    Token •••• {s.last4} · conectado em {new Date(s.connected_at).toLocaleDateString("pt-BR")} · último uso: {s.last_used_at ? new Date(s.last_used_at).toLocaleString("pt-BR") : "nunca"}
+                    Token •••• {s.last4} · conectado em {new Date(s.connected_at).toLocaleDateString("pt-BR")} · último uso:{" "}
+                    {s.last_used_at ? new Date(s.last_used_at).toLocaleString("pt-BR") : "nunca"}
                   </p>
                 </div>
               </div>
-              <button onClick={() => disc.mutate()} disabled={disc.isPending} className="rounded-lg border border-border px-4 py-2 text-sm hover:bg-secondary">
+              <button
+                onClick={() => disc.mutate()}
+                disabled={disc.isPending}
+                className="rounded-lg border border-border px-4 py-2 text-sm hover:bg-secondary"
+              >
                 Desconectar e apagar token
               </button>
             </div>
@@ -138,11 +272,17 @@ function GithubPage() {
             <div className="rounded-lg border border-border bg-secondary/40 p-4">
               <p className="text-sm font-semibold">Permissões concedidas a este token</p>
               <div className="mt-2 flex flex-wrap gap-2">
-                {(s.scopes ?? []).length === 0
-                  ? <span className="text-sm text-muted-foreground">Token de granularidade fina (fine-grained) — as permissões são definidas no próprio GitHub.</span>
-                  : s.scopes.map((sc) => (
-                      <span key={sc} className="rounded-md bg-primary/15 px-2 py-1 font-mono text-xs text-primary">{sc}</span>
-                    ))}
+                {(s.scopes ?? []).length === 0 ? (
+                  <span className="text-sm text-muted-foreground">
+                    Token de granularidade fina (fine-grained) — as permissões são definidas no próprio GitHub.
+                  </span>
+                ) : (
+                  s.scopes.map((sc) => (
+                    <span key={sc} className="rounded-md bg-primary/15 px-2 py-1 font-mono text-xs text-primary">
+                      {sc}
+                    </span>
+                  ))
+                )}
               </div>
               {(s.extra_scopes?.length ?? 0) > 0 && (
                 <p className="mt-3 flex items-start gap-2 text-sm leading-7 text-warning">
@@ -162,13 +302,27 @@ function GithubPage() {
               <div className="flex-1">
                 <p className="font-semibold">Sem conexão</p>
                 <p className="text-sm leading-7 text-muted-foreground mt-1">
-                  Gere um <a className="text-primary hover:underline" href={TOKEN_URL} target="_blank" rel="noreferrer">token com o escopo mínimo <code className="font-mono">repo</code></a> (recomendamos validade de 30 dias) e cole abaixo. Recusamos tokens sem esse escopo e avisamos se houver permissões extras.
+                  Gere um{" "}
+                  <a className="text-primary hover:underline" href={TOKEN_URL} target="_blank" rel="noreferrer">
+                    token com o escopo mínimo <code className="font-mono">repo</code>
+                  </a>{" "}
+                  (recomendamos validade de 30 dias) e cole abaixo. Recusamos tokens sem esse escopo e avisamos se houver permissões extras.
                 </p>
               </div>
             </div>
             <div className="flex gap-2">
-              <input type="password" value={token} onChange={(e) => setToken(e.target.value)} placeholder="ghp_..." className="flex-1 rounded-lg border border-border bg-input px-3 py-2 text-sm font-mono" />
-              <button onClick={() => save.mutate()} disabled={!token || save.isPending} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50">
+              <input
+                type="password"
+                value={token}
+                onChange={(e) => setToken(e.target.value)}
+                placeholder="ghp_..."
+                className="flex-1 rounded-lg border border-border bg-input px-3 py-2 text-sm font-mono"
+              />
+              <button
+                onClick={() => save.mutate()}
+                disabled={!token || save.isPending}
+                className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50"
+              >
                 {save.isPending ? "Validando..." : "Conectar com segurança"}
               </button>
             </div>
@@ -176,13 +330,16 @@ function GithubPage() {
         )}
       </div>
 
-      {s?.connected && <PublishForm />}
+      {s?.connected && <PublishForm username={s.username ?? ""} />}
     </div>
   );
 }
 
+function PublishForm({ username }: { username: string }) {
+  const [targetMode, setTargetMode] = useState<"new_repo" | "existing_repo">("new_repo");
+  const [publishMode, setPublishMode] = useState<"push_existing" | "pull_request">("push_existing");
 
-function PublishForm() {
+  const [owner, setOwner] = useState(username);
   const [repoName, setRepoName] = useState("");
   const [desc, setDesc] = useState("");
   const [isPrivate, setPrivate] = useState(false);
@@ -190,6 +347,14 @@ function PublishForm() {
   const [files, setFiles] = useState<{ path: string; content: string }[]>([{ path: "src/main.ts", content: "// hello\n" }]);
   const [commitMsg, setCommitMsg] = useState("feat: primeiro commit via Arsenal Tech");
   const [readmeContent, setReadmeContent] = useState<string | null>(null);
+  const [diff, setDiff] = useState<Awaited<ReturnType<typeof previewPublishDiff>> | null>(null);
+
+  const repoInfo = useQuery({
+    queryKey: ["gh-repo-info", owner, repoName],
+    queryFn: () => getRepoInfo({ data: { owner, repo: repoName } }),
+    enabled: targetMode === "existing_repo" && !!owner && !!repoName,
+    retry: false,
+  });
 
   const genDocs = useMutation({
     mutationFn: () => generateReadme({ data: { project_name: repoName || "meu-projeto", description: desc, code_samples: files.slice(0, 10) } }),
@@ -197,68 +362,364 @@ function PublishForm() {
       setReadmeContent(d.readme);
       setFiles((prev) => {
         const withoutReadme = prev.filter((f) => f.path !== "README.md" && f.path !== ".gitignore");
-        return [{ path: "README.md", content: d.readme }, { path: ".gitignore", content: d.gitignore }, ...withoutReadme];
+        return [
+          { path: "README.md", content: d.readme },
+          { path: ".gitignore", content: d.gitignore },
+          ...withoutReadme,
+        ];
       });
       toast.success(`Docs geradas. Licença recomendada: ${d.license_recommendation.license}`);
     },
     onError: (e) => handleFeatureError(e, "Falha"),
   });
 
-  const push = useMutation({
-    mutationFn: () => createRepoAndPush({ data: { repo_name: repoName, description: desc, private: isPrivate, license, files, commit_message: commitMsg } }),
-    onSuccess: (d) => { toast.success(`Publicado! ${d.full_name}`); window.open(d.url, "_blank"); },
+  const preview = useMutation({
+    mutationFn: () =>
+      previewPublishDiff({
+        data: { owner, repo: repoName, branch: repoInfo.data?.default_branch ?? "main", files },
+      }),
+    onSuccess: (d) => {
+      setDiff(d);
+      toast.success("Diff calculado — revise as alterações antes de publicar");
+    },
+    onError: (e) => handleFeatureError(e, "Falha ao calcular diff"),
+  });
+
+  const publish = useMutation({
+    mutationFn: () =>
+      publishToRepo({
+        data: {
+          mode: targetMode === "new_repo" ? "new_repo" : publishMode,
+          owner,
+          repo: repoName,
+          description: desc,
+          private: isPrivate,
+          license,
+          files,
+          commit_message: commitMsg,
+          target_branch: repoInfo.data?.default_branch ?? "main",
+        },
+      }),
+    onSuccess: (d) => {
+      toast.success(d.mode === "pull_request" ? `Pull request aberto em ${d.full_name}` : `Publicado em ${d.full_name}`);
+      window.open(d.url, "_blank");
+    },
     onError: (e) => handleFeatureError(e, "Falha ao publicar"),
   });
 
-  function addFile() { setFiles((f) => [...f, { path: "", content: "" }]); }
+  function addFile() {
+    setFiles((f) => [...f, { path: "", content: "" }]);
+  }
   function updateFile(i: number, k: "path" | "content", v: string) {
     setFiles((f) => f.map((x, idx) => (idx === i ? { ...x, [k]: v } : x)));
   }
-  function removeFile(i: number) { setFiles((f) => f.filter((_, idx) => idx !== i)); }
+  function removeFile(i: number) {
+    setFiles((f) => f.filter((_, idx) => idx !== i));
+  }
+
+  const isExisting = targetMode === "existing_repo";
+  const repoExists = repoInfo.data?.exists ?? false;
+  const canPreview = isExisting && repoExists && !repoInfo.isLoading && !preview.isPending;
+  const hasModifiedFiles = (diff?.will_overwrite ?? 0) > 0;
 
   return (
-    <div className="rounded-xl border border-border bg-card p-6 space-y-4">
-      <h2 className="font-semibold text-lg">Publicar novo repositório</h2>
-      <div className="grid gap-3 md:grid-cols-2">
-        <input value={repoName} onChange={(e) => setRepoName(e.target.value)} placeholder="nome-do-repo" className="rounded-lg border border-border bg-input px-3 py-2 text-sm font-mono" />
-        <select value={license} onChange={(e) => setLicense(e.target.value as never)} className="rounded-lg border border-border bg-input px-3 py-2 text-sm">
-          <option value="mit">MIT (permissiva, mais popular)</option>
-          <option value="apache-2.0">Apache-2.0 (permissiva + patentes)</option>
-          <option value="gpl-3.0">GPL-3.0 (copyleft)</option>
-          <option value="unlicense">Unlicense (domínio público)</option>
-          <option value="none">Sem licença</option>
-        </select>
+    <div className="rounded-xl border border-border bg-card p-6 space-y-6">
+      <div>
+        <h2 className="font-semibold text-lg">Publicar no GitHub</h2>
+        <p className="text-sm text-muted-foreground">Escolha se quer criar um novo repositório ou atualizar um existente.</p>
       </div>
-      <input value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="Descrição curta" className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm" />
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={isPrivate} onChange={(e) => setPrivate(e.target.checked)} />Repositório privado</label>
 
+      {/* Target mode selector */}
+      <div className="grid gap-3 md:grid-cols-2">
+        <button
+          type="button"
+          onClick={() => {
+            setTargetMode("new_repo");
+            setDiff(null);
+          }}
+          className={`flex items-center gap-3 rounded-lg border p-4 text-left transition-colors ${
+            targetMode === "new_repo" ? "border-primary bg-primary/10" : "border-border bg-secondary/40 hover:bg-secondary"
+          }`}
+        >
+          <FilePlus className="h-5 w-5 text-primary" />
+          <div>
+            <p className="font-semibold">Novo repositório</p>
+            <p className="text-xs text-muted-foreground">Cria o repo e envia o primeiro commit.</p>
+          </div>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setTargetMode("existing_repo");
+            setDiff(null);
+          }}
+          className={`flex items-center gap-3 rounded-lg border p-4 text-left transition-colors ${
+            targetMode === "existing_repo" ? "border-primary bg-primary/10" : "border-border bg-secondary/40 hover:bg-secondary"
+          }`}
+        >
+          <FileEdit className="h-5 w-5 text-primary" />
+          <div>
+            <p className="font-semibold">Repositório existente</p>
+            <p className="text-xs text-muted-foreground">Com diff preview e opção de Pull Request.</p>
+          </div>
+        </button>
+      </div>
+
+      {/* Repo identification */}
+      <div className="grid gap-3 md:grid-cols-2">
+        {isExisting && (
+          <input
+            value={owner}
+            onChange={(e) => {
+              setOwner(e.target.value);
+              setDiff(null);
+            }}
+            placeholder="owner (ex.: seu-usuario)"
+            className="rounded-lg border border-border bg-input px-3 py-2 text-sm font-mono"
+          />
+        )}
+        <input
+          value={repoName}
+          onChange={(e) => {
+            setRepoName(e.target.value);
+            setDiff(null);
+          }}
+          placeholder={isExisting ? "nome-do-repo" : "nome-do-novo-repo"}
+          className="rounded-lg border border-border bg-input px-3 py-2 text-sm font-mono"
+        />
+      </div>
+
+      {isExisting && repoInfo.isLoading && (
+        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Loader2 className="h-4 w-4 animate-spin" /> Verificando repositório...
+        </p>
+      )}
+      {isExisting && repoInfo.error && (
+        <div className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
+          <XCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{repoInfo.error instanceof Error ? repoInfo.error.message : "Erro ao verificar repositório"}</span>
+        </div>
+      )}
+      {isExisting && repoInfo.data && (
+        <div
+          className={`flex items-start gap-2 rounded-lg border p-3 text-sm ${
+            repoInfo.data.exists ? "border-success/30 bg-success/10 text-success" : "border-warning/30 bg-warning/10 text-warning"
+          }`}
+        >
+          {repoInfo.data.exists ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> : <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />}
+          <span>
+            {repoInfo.data.exists
+              ? `Repositório encontrado: ${repoInfo.data.owner}/${repoInfo.data.repo} · branch padrão: ${repoInfo.data.default_branch} · ${repoInfo.data.private ? "privado" : "público"}`
+              : `Repositório ${owner}/${repoName} não encontrado. Verifique o nome ou escolha "Novo repositório".`}
+          </span>
+        </div>
+      )}
+
+      {/* New repo options */}
+      {!isExisting && (
+        <>
+          <div className="grid gap-3 md:grid-cols-2">
+            <select
+              value={license}
+              onChange={(e) => setLicense(e.target.value as never)}
+              className="rounded-lg border border-border bg-input px-3 py-2 text-sm"
+            >
+              <option value="mit">MIT (permissiva, mais popular)</option>
+              <option value="apache-2.0">Apache-2.0 (permissiva + patentes)</option>
+              <option value="gpl-3.0">GPL-3.0 (copyleft)</option>
+              <option value="unlicense">Unlicense (domínio público)</option>
+              <option value="none">Sem licença</option>
+            </select>
+            <label className="flex items-center gap-2 text-sm px-1">
+              <input type="checkbox" checked={isPrivate} onChange={(e) => setPrivate(e.target.checked)} /> Repositório privado
+            </label>
+          </div>
+          <input
+            value={desc}
+            onChange={(e) => setDesc(e.target.value)}
+            placeholder="Descrição curta"
+            className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm"
+          />
+        </>
+      )}
+
+      {/* Existing repo publish mode + preview */}
+      {isExisting && repoExists && (
+        <div className="space-y-4 rounded-lg border border-border bg-secondary/40 p-4">
+          <p className="text-sm font-semibold">Como publicar no repositório existente</p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setPublishMode("push_existing")}
+              className={`rounded-md px-3 py-1.5 text-sm ${
+                publishMode === "push_existing"
+                  ? "bg-primary text-primary-foreground"
+                  : "border border-border bg-input hover:bg-secondary"
+              }`}
+            >
+              Push direto na branch
+            </button>
+            <button
+              type="button"
+              onClick={() => setPublishMode("pull_request")}
+              className={`rounded-md px-3 py-1.5 text-sm ${
+                publishMode === "pull_request"
+                  ? "bg-primary text-primary-foreground"
+                  : "border border-border bg-input hover:bg-secondary"
+              }`}
+            >
+              Abrir Pull Request
+            </button>
+          </div>
+          <p className="text-sm leading-7 text-muted-foreground">
+            {publishMode === "push_existing" ? (
+              <>
+                <strong>Push direto:</strong> o commit será aplicado imediatamente na branch <code>{repoInfo.data?.default_branch ?? "main"}</code>. Use
+                apenas se você é o mantenedor e confia no diff.
+              </>
+            ) : (
+              <>
+                <strong>Pull Request:</strong> criamos uma branch temporária (ex.: <code>arsenal-tech-update-123</code>) e abrimos um PR para revisão. A
+                branch principal só muda quando você fizer merge no GitHub.
+              </>
+            )}
+          </p>
+
+          <button
+            type="button"
+            onClick={() => preview.mutate()}
+            disabled={!canPreview}
+            className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold hover:bg-secondary disabled:opacity-50"
+          >
+            {preview.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Eye className="h-4 w-4" />}
+            Pré-visualizar diff
+          </button>
+
+          {diff && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-semibold">
+                  Diff em <code className="font-mono">{diff.owner}/{diff.repo}</code> · branch{" "}
+                  <code className="font-mono">{diff.branch}</code>
+                </p>
+                <span className="text-xs text-muted-foreground">
+                  base: {diff.base_commit.slice(0, 7)} · {diff.changes.length} arquivo(s)
+                </span>
+              </div>
+              <div className="max-h-80 overflow-auto rounded-lg border border-border bg-background">
+                <table className="w-full text-sm">
+                  <thead className="bg-secondary/60 text-left text-xs uppercase text-muted-foreground">
+                    <tr>
+                      <th className="px-3 py-2">Status</th>
+                      <th className="px-3 py-2">Arquivo</th>
+                      <th className="px-3 py-2 text-right">Tamanho</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {diff.changes.map((c) => (
+                      <tr key={c.path} className={c.status === "added" ? "bg-success/5" : c.status === "modified" ? "bg-warning/5" : "opacity-60"}>
+                        <td className="px-3 py-2">
+                          <span
+                            className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-medium ${
+                              c.status === "added"
+                                ? "bg-success/15 text-success"
+                                : c.status === "modified"
+                                ? "bg-warning/15 text-warning"
+                                : "bg-muted text-muted-foreground"
+                            }`}
+                          >
+                            {c.status === "added" ? <FilePlus className="h-3 w-3" /> : c.status === "modified" ? <FileEdit className="h-3 w-3" /> : <FileCheck className="h-3 w-3" />}
+                            {c.status === "added" ? "novo" : c.status === "modified" ? "substituído" : "inalterado"}
+                          </span>
+                        </td>
+                        <td className="px-3 py-2 font-mono text-xs">{c.path}</td>
+                        <td className="px-3 py-2 text-right text-xs text-muted-foreground">{c.size} bytes</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {hasModifiedFiles && (
+                <p className="flex items-start gap-2 text-sm leading-7 text-warning">
+                  <AlertTriangle className="mt-1 h-4 w-4 shrink-0" />
+                  <span>
+                    <strong>Atenção:</strong> {diff.will_overwrite} arquivo(s) existente(s) serão substituídos. O conteúdo antigo será preservado no
+                    histórico do Git, mas a versão atual deles será a que você enviou. Para revisar antes, escolha <strong>Abrir Pull Request</strong>.
+                  </span>
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Files editor */}
       <div>
         <div className="flex items-center justify-between mb-2">
           <span className="text-sm font-medium">Arquivos ({files.length})</span>
           <div className="flex gap-2">
-            <button onClick={() => genDocs.mutate()} disabled={genDocs.isPending} className="rounded-md border border-border px-3 py-1 text-xs hover:bg-secondary">
+            <button
+              onClick={() => genDocs.mutate()}
+              disabled={genDocs.isPending}
+              className="rounded-md border border-border px-3 py-1 text-xs hover:bg-secondary"
+            >
               {genDocs.isPending ? "Gerando..." : "🤖 Gerar README + .gitignore + licença"}
             </button>
-            <button onClick={addFile} className="rounded-md bg-primary/20 text-primary px-3 py-1 text-xs">+ arquivo</button>
+            <button onClick={addFile} className="rounded-md bg-primary/20 text-primary px-3 py-1 text-xs">
+              + arquivo
+            </button>
           </div>
         </div>
         <div className="space-y-2 max-h-96 overflow-auto">
           {files.map((f, i) => (
             <div key={i} className="rounded-lg border border-border bg-input">
               <div className="flex items-center gap-2 border-b border-border px-2 py-1">
-                <input value={f.path} onChange={(e) => updateFile(i, "path", e.target.value)} placeholder="caminho/do/arquivo.ts" className="flex-1 bg-transparent px-1 py-0.5 text-xs font-mono outline-none" />
-                <button onClick={() => removeFile(i)} className="text-xs text-destructive">×</button>
+                <input
+                  value={f.path}
+                  onChange={(e) => updateFile(i, "path", e.target.value)}
+                  placeholder="caminho/do/arquivo.ts"
+                  className="flex-1 bg-transparent px-1 py-0.5 text-xs font-mono outline-none"
+                />
+                <button onClick={() => removeFile(i)} className="text-xs text-destructive">
+                  ×
+                </button>
               </div>
-              <textarea value={f.content} onChange={(e) => updateFile(i, "content", e.target.value)} rows={3} className="w-full bg-transparent p-2 text-xs font-mono outline-none" />
+              <textarea
+                value={f.content}
+                onChange={(e) => updateFile(i, "content", e.target.value)}
+                rows={3}
+                className="w-full bg-transparent p-2 text-xs font-mono outline-none"
+              />
             </div>
           ))}
         </div>
       </div>
 
-      <input value={commitMsg} onChange={(e) => setCommitMsg(e.target.value)} className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm font-mono" />
+      <input
+        value={commitMsg}
+        onChange={(e) => setCommitMsg(e.target.value)}
+        className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm font-mono"
+      />
 
-      <button onClick={() => push.mutate()} disabled={!repoName || push.isPending} className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50">
-        {push.isPending ? <><Loader2 className="h-4 w-4 animate-spin" /> Publicando...</> : <><ExternalLink className="h-4 w-4" /> Criar repositório e enviar</>}
+      <button
+        onClick={() => publish.mutate()}
+        disabled={!repoName || publish.isPending || (isExisting && !repoExists)}
+        className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50"
+      >
+        {publish.isPending ? (
+          <>
+            <Loader2 className="h-4 w-4 animate-spin" /> Publicando...
+          </>
+        ) : (
+          <>
+            <ArrowRight className="h-4 w-4" />
+            {targetMode === "new_repo"
+              ? "Criar repositório e enviar"
+              : publishMode === "pull_request"
+              ? "Abrir Pull Request"
+              : "Publicar na branch"}
+          </>
+        )}
       </button>
 
       {readmeContent && (
@@ -270,4 +731,3 @@ function PublishForm() {
     </div>
   );
 }
-
