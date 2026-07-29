@@ -1,0 +1,198 @@
+import { Fragment } from "react";
+import { Check, Minus, Infinity as InfinityIcon } from "lucide-react";
+import { PLANS, PLAN_ORDER, FEATURE_LABEL, type PlanId, type Feature } from "@/lib/plans";
+
+type Cell = string | boolean;
+
+function CellView({ value, muted }: { value: Cell; muted?: boolean }) {
+  if (value === true) return <Check className="mx-auto h-4 w-4 text-primary" aria-label="incluído" />;
+  if (value === false) return <Minus className="mx-auto h-4 w-4 text-muted-foreground" aria-label="não incluído" />;
+  if (value === "ilimitado")
+    return (
+      <span className="inline-flex items-center gap-1 font-semibold text-primary">
+        <InfinityIcon className="h-4 w-4" /> ilimitado
+      </span>
+    );
+  return <span className={muted ? "text-muted-foreground" : "font-medium"}>{value}</span>;
+}
+
+function quota(v: number | null, suffix = "/mês") {
+  return v === null ? "ilimitado" : `${v}${suffix}`;
+}
+
+interface Row {
+  group: string;
+  label: string;
+  hint?: string;
+  values: Record<PlanId, Cell>;
+}
+
+function buildRows(): Row[] {
+  const v = (fn: (id: PlanId) => Cell) =>
+    Object.fromEntries(PLAN_ORDER.map((id) => [id, fn(id)])) as Record<PlanId, Cell>;
+
+  const featureRows: Row[] = (Object.keys(FEATURE_LABEL) as Feature[]).map((f) => ({
+    group: "Cotas mensais",
+    label: FEATURE_LABEL[f],
+    hint:
+      f === "analysis"
+        ? "Cada envio de snippet ou .zip para o Raio-X conta uma análise."
+        : f === "git_doctor"
+          ? "Diagnóstico de erros de Git e mensagens do terminal."
+          : undefined,
+    values: v((id) => quota(PLANS[id].limits[f])),
+  }));
+
+  return [
+    {
+      group: "Recursos",
+      label: "Raio-X do código (explicação linha a linha)",
+      values: v(() => true),
+    },
+    {
+      group: "Recursos",
+      label: "Análise de segurança e bugs",
+      hint: "Chaves expostas, CORS, loops, imports mortos e refactor lado a lado.",
+      values: v(() => true),
+    },
+    {
+      group: "Recursos",
+      label: "Dicionário global de erros e conceitos",
+      hint: "Leitura livre, inclusive sem conta.",
+      values: v(() => true),
+    },
+    {
+      group: "Recursos",
+      label: "Desafios e questões práticas",
+      values: v(() => true),
+    },
+    {
+      group: "Recursos",
+      label: "Publicar no GitHub (criar repo + commit)",
+      values: v((id) => PLANS[id].github),
+    },
+    ...featureRows,
+    {
+      group: "Cotas mensais",
+      label: "Requisições de IA no total",
+      hint: "Soma de todas as cotas acima. Cada análise, questão, pesquisa ou diagnóstico consome uma requisição.",
+      values: v((id) => quota(PLANS[id].aiRequests)),
+    },
+    {
+      group: "Cotas mensais",
+      label: "Repositórios criados",
+      values: v((id) => {
+        const r = PLANS[id].repos;
+        if (r === false) return false;
+        return quota(r, "");
+      }),
+    },
+    {
+      group: "Limites técnicos",
+      label: "Tamanho máximo do .zip",
+      values: v((id) => `${PLANS[id].upload.maxMb} MB`),
+    },
+    {
+      group: "Limites técnicos",
+      label: "Arquivos por .zip",
+      values: v((id) => `${PLANS[id].upload.maxFiles} arquivos`),
+    },
+    {
+      group: "Limites técnicos",
+      label: "Código colado por análise",
+      values: v((id) => `${(PLANS[id].maxSnippetChars / 1000).toFixed(0)} mil caracteres`),
+    },
+    {
+      group: "Limites técnicos",
+      label: "Reset das cotas",
+      values: v(() => "todo dia 1º (mês-calendário)"),
+    },
+    {
+      group: "Depois do teste de 7 dias",
+      label: "O que acontece ao fim do trial",
+      values: v((id) =>
+        id === "free"
+          ? "você cai automaticamente para o Free — sem cobrança e sem cartão"
+          : "só se você assinar; a cobrança começa na assinatura",
+      ),
+    },
+    {
+      group: "Depois do teste de 7 dias",
+      label: "Histórico, dicionário e questões criados no trial",
+      hint: "Nada é apagado ao voltar para o Free.",
+      values: v(() => "mantidos"),
+    },
+    {
+      group: "Depois do teste de 7 dias",
+      label: "Publicação no GitHub após o trial",
+      values: v((id) => (id === "free" ? "bloqueada (token continua salvo)" : "liberada")),
+    },
+  ];
+}
+
+export function PlanComparison({ compactHeading = false }: { compactHeading?: boolean }) {
+  const rows = buildRows();
+  const groups = [...new Set(rows.map((r) => r.group))];
+
+  return (
+    <div>
+      <div className={compactHeading ? "text-center" : "text-center"}>
+        <h2 className="text-2xl font-bold sm:text-3xl">Compare os limites técnicos</h2>
+        <p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-muted-foreground">
+          Todo novo cadastro começa com <strong>7 dias de Pro, sem cartão</strong>. Ao fim do teste, a conta passa
+          automaticamente para o Free com os limites da coluna Free — nada é cobrado e nada é apagado.
+        </p>
+      </div>
+
+      <div className="mt-8 overflow-x-auto rounded-2xl border border-border bg-card">
+        <table className="w-full min-w-[720px] text-sm">
+          <thead>
+            <tr className="border-b border-border">
+              <th className="w-[38%] px-5 py-4 text-left font-semibold">Recurso / limite</th>
+              {PLAN_ORDER.map((id) => (
+                <th key={id} className={`px-5 py-4 text-center font-semibold ${id === "pro" ? "text-primary" : ""}`}>
+                  {PLANS[id].name}
+                  <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
+                    {PLANS[id].monthly === 0 ? "R$ 0" : `R$ ${PLANS[id].monthly}/mês`}
+                  </span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {groups.map((g) => (
+              <Fragment key={g}>
+                <tr className="bg-secondary/40">
+                  <td colSpan={PLAN_ORDER.length + 1} className="px-5 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    {g}
+                  </td>
+                </tr>
+                {rows
+                  .filter((r) => r.group === g)
+                  .map((r) => (
+                    <tr key={r.label} className="border-t border-border/60">
+                      <td className="px-5 py-3.5 align-top">
+                        <span className="font-medium leading-6">{r.label}</span>
+                        {r.hint && <span className="mt-1 block text-xs leading-6 text-muted-foreground">{r.hint}</span>}
+                      </td>
+                      {PLAN_ORDER.map((id) => (
+                        <td key={id} className={`px-5 py-3.5 text-center align-top ${id === "pro" ? "bg-primary/5" : ""}`}>
+                          <CellView value={r.values[id]} />
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+              </Fragment>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <p className="mt-4 text-center text-xs leading-6 text-muted-foreground">
+        Dá para criar e validar um protótipo inteiro no Free: {PLANS.free.limits.analysis} análises, uploads de até{" "}
+        {PLANS.free.upload.maxMb} MB e dicionário completo. A publicação automática no GitHub e as cotas maiores são o que
+        vem no Pro.
+      </p>
+    </div>
+  );
+}
