@@ -30,5 +30,5 @@ export const proseCompact = `prose prose-invert prose-sm max-w-none
   prose-ul:my-3 prose-ol:my-3
   prose-strong:font-bold prose-strong:text-foreground
   prose-a:text-primary prose-a:no-underline hover:prose-a:underline
-  prose-code:font-semibold
+  prose-code:font-semibold prose-code:before:content-none prose-code:after:content-none
   prose-pre:my-3`;
