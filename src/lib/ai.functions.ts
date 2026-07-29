@@ -381,10 +381,11 @@ JSON:
 
     await context.supabase.from("question_sets").upsert(
       {
-        topic: result.topic,
+        topic: upperFirst(result.topic),
         slug: result.slug,
         language: result.language ?? data.language ?? null,
-        subject: result.subject ?? data.subject ?? null,
+        subject: upperFirst(result.subject ?? data.subject ?? "") || null,
+
         questions: result.questions as never,
         created_by: context.userId,
       },
