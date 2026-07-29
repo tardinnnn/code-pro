@@ -425,7 +425,7 @@ function QuizRunner({ set, onExit }: { set: QuestionSetResult; onExit: () => voi
           <ArrowLeft className="h-4 w-4" /> Sair
         </button>
         <span className="font-mono text-xs text-muted-foreground">
-          {set.topic} {set.language ? `· ${set.language}` : ""}
+          {capitalizeFirst(set.topic)} {set.language ? `· ${set.language}` : ""}
         </span>
       </div>
 
