@@ -46,6 +46,12 @@ export default function PlanWidget() {
         </div>
       )}
 
+      {usage.length > 0 && (
+        <p className="mt-2 text-[11px] text-sidebar-foreground/60">
+          Total de IA: {totalUsed}/{totalLimit ?? "∞"} · limite aplicado por categoria
+        </p>
+      )}
+
       {plan === "free" && <p className="mt-2 text-[11px] text-primary">Fazer upgrade →</p>}
     </Link>
   );
