@@ -342,36 +342,6 @@ export const publishToRepo = createServerFn({ method: "POST" })
     };
   });
 
-/** @deprecated Mantido para compatibilidade — a UI usa publishToRepo. */
-export const createRepoAndPush = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) =>
-    z
-      .object({
-        repo_name: z.string().regex(/^[a-zA-Z0-9_.-]+$/).min(1).max(80),
-        description: z.string().max(300).optional(),
-        private: z.boolean().default(false),
-        license: z.enum(["mit", "apache-2.0", "gpl-3.0", "unlicense", "none"]).default("mit"),
-        files: z.array(z.object({ path: z.string().min(1).max(300), content: z.string() })).min(1).max(300),
-        commit_message: z.string().min(1).max(200).default("feat: primeiro commit via Arsenal Tech"),
-      })
-      .parse(i),
-  )
-  .handler(async ({ data, context }) =>
-    publishToRepo({
-      data: {
-        mode: "new_repo",
-        owner: "",
-        repo: data.repo_name,
-        description: data.description,
-        private: data.private,
-        license: data.license,
-        files: data.files,
-        commit_message: data.commit_message,
-      },
-      context,
-    }),
-  );
 
 const DocsInput = z.object({
   project_name: z.string().min(1).max(100),
