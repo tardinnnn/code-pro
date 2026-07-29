@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Github, ShieldCheck, BookOpen, Search, Zap, FileCode2 } from "lucide-react";
 import { useSession } from "@/hooks/use-session";
+import { PlanComparison } from "@/components/PlanComparison";
 
 
 export const Route = createFileRoute("/")({
@@ -102,6 +103,15 @@ function Landing() {
         </div>
       </section>
 
+
+      <section className="relative z-10 mx-auto max-w-6xl px-6 pb-24">
+        <PlanComparison />
+        <div className="mt-8 flex justify-center">
+          <Link to="/planos" className="inline-flex items-center gap-2 rounded-lg border border-border px-6 py-3 font-semibold hover:bg-secondary">
+            Ver planos e assinar <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </section>
 
       <footer className="relative z-10 border-t border-border py-8 text-center text-xs text-muted-foreground">
         <div className="mb-3 flex justify-center gap-4">

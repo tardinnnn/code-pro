@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { Check, Minus, Infinity as InfinityIcon } from "lucide-react";
 import { PLANS, PLAN_ORDER, FEATURE_LABEL, type PlanId, type Feature } from "@/lib/plans";
 
@@ -160,8 +161,8 @@ export function PlanComparison({ compactHeading = false }: { compactHeading?: bo
           </thead>
           <tbody>
             {groups.map((g) => (
-              <>
-                <tr key={g} className="bg-secondary/40">
+              <Fragment key={g}>
+                <tr className="bg-secondary/40">
                   <td colSpan={PLAN_ORDER.length + 1} className="px-5 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                     {g}
                   </td>
@@ -181,7 +182,7 @@ export function PlanComparison({ compactHeading = false }: { compactHeading?: bo
                       ))}
                     </tr>
                   ))}
-              </>
+              </Fragment>
             ))}
           </tbody>
         </table>

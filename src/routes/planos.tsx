@@ -7,6 +7,7 @@ import { Check, Crown, Loader2, Minus } from "lucide-react";
 import { PLANS, PLAN_ORDER, FEATURE_LABEL, formatBRL, type PlanId } from "@/lib/plans";
 import { createCheckout } from "@/lib/billing.functions";
 import { useSubscription } from "@/hooks/use-subscription";
+import { PlanComparison } from "@/components/PlanComparison";
 
 export const Route = createFileRoute("/planos")({
   component: Planos,
@@ -133,6 +134,10 @@ function Planos() {
             </div>
           );
         })}
+      </div>
+
+      <div className="mt-16">
+        <PlanComparison />
       </div>
 
       <p className="mt-10 text-center text-xs text-muted-foreground">
