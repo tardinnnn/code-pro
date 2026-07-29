@@ -17,6 +17,7 @@ import {
 import CodeBlock, { markdownCodeComponents } from "@/components/CodeBlock";
 import CodeEditor from "@/components/CodeEditor";
 import { handleFeatureError } from "@/lib/upgrade-prompt";
+import { proseCompact } from "@/lib/prose";
 
 const MONACO_LANGS: Record<string, string> = {
   js: "javascript", javascript: "javascript", node: "javascript", "node.js": "javascript",
@@ -438,7 +439,7 @@ function QuizRunner({ set, onExit }: { set: QuestionSetResult; onExit: () => voi
           {q.concept && <span className="text-muted-foreground">· {q.concept}</span>}
         </div>
 
-        <div className="prose prose-invert prose-sm max-w-none">
+        <div className={proseCompact}>
           <ReactMarkdown components={markdownCodeComponents as never}>{q.question}</ReactMarkdown>
         </div>
 
@@ -502,7 +503,7 @@ function QuizRunner({ set, onExit }: { set: QuestionSetResult; onExit: () => voi
                 </div>
                 <div className="rounded-lg border border-border bg-input/40 p-3 text-sm">
                   <p className="font-mono text-[10px] uppercase text-muted-foreground mb-1">Por que</p>
-                  <div className="prose prose-invert prose-sm max-w-none">
+                  <div className={proseCompact}>
                     <ReactMarkdown components={markdownCodeComponents as never}>{q.explanation}</ReactMarkdown>
                   </div>
                 </div>
@@ -595,7 +596,7 @@ function WrittenAnswer({ initial, revealed, onSubmit, expected, rubric, explanat
 
           <div className="rounded-lg border border-border bg-input/40 p-3">
             <p className="font-mono text-[10px] uppercase text-muted-foreground mb-1">Resposta modelo</p>
-            <div className="prose prose-invert prose-sm max-w-none">
+            <div className={proseCompact}>
               <ReactMarkdown components={markdownCodeComponents as never}>{expected}</ReactMarkdown>
             </div>
           </div>
@@ -610,7 +611,7 @@ function WrittenAnswer({ initial, revealed, onSubmit, expected, rubric, explanat
           {explanation && (
             <div className="rounded-lg border border-border bg-input/40 p-3">
               <p className="font-mono text-[10px] uppercase text-muted-foreground mb-1">Explicação</p>
-              <div className="prose prose-invert prose-sm max-w-none">
+              <div className={proseCompact}>
                 <ReactMarkdown components={markdownCodeComponents as never}>{explanation}</ReactMarkdown>
               </div>
             </div>

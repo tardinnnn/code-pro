@@ -9,6 +9,7 @@ import { analyzeCode, type AnalysisResult } from "@/lib/ai.functions";
 import CodeBlock from "@/components/CodeBlock";
 import UpgradeDialog from "@/components/UpgradeDialog";
 import { useSubscription, isQuotaError } from "@/hooks/use-subscription";
+import { proseCompact } from "@/lib/prose";
 
 export const Route = createFileRoute("/_authenticated/analisar")({
   component: Analisar,
@@ -242,7 +243,7 @@ function ResultView({ r }: { r: AnalysisResult }) {
 
       <details className="rounded-xl border border-border bg-card p-5">
         <summary className="cursor-pointer font-semibold">Ver como Markdown completo</summary>
-        <div className="prose prose-invert prose-sm max-w-none mt-4">
+        <div className={`${proseCompact} mt-4`}>
           <ReactMarkdown>{`## Resumo\n${r.summary}`}</ReactMarkdown>
         </div>
       </details>
