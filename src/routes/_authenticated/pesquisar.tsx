@@ -8,6 +8,8 @@ import { researchTopic, type ResearchResult } from "@/lib/ai.functions";
 import { markdownCodeComponents } from "@/components/CodeBlock";
 import { handleFeatureError } from "@/lib/upgrade-prompt";
 import { proseArticle } from "@/lib/prose";
+import { capitalizeFirst } from "@/lib/utils";
+
 
 
 export const Route = createFileRoute("/_authenticated/pesquisar")({
