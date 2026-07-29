@@ -16,8 +16,10 @@ export const Route = createFileRoute("/")({
 });
 
 function Landing() {
+  const { isAuthenticated, loading } = useSession();
   return (
     <div className="min-h-screen relative overflow-hidden">
+
       <div className="absolute inset-0 grid-bg opacity-40 [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
       <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
         <Link to="/" className="flex items-center gap-2">
