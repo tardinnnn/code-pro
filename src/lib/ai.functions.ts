@@ -5,6 +5,9 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 const AnalyzeInput = z.object({
   code: z.string().min(1).max(200_000),
   filename: z.string().optional(),
+  /** Resumo estático do projeto (grafo de imports, dependências, configs, monorepo). */
+  projectContext: z.string().max(20_000).optional(),
+  depth: z.enum(["superficial", "profunda"]).optional(),
 });
 
 export interface AnalysisResult {
@@ -39,7 +42,13 @@ Nos pré-requisitos, verifique tudo que o usuário precisa ter instalado/configu
 Slugs devem ser kebab-case sem acentos.
 A análise de segurança é baseada em IA + heurísticas estáticas, não executa o código e não substitui auditoria profissional. Indique a gravidade com base em padrões conhecidos e, quando possível, sugira a correção concreta.`;
 
+    const contextBlock = data.projectContext
+      ? `\nMAPA ESTÁTICO DO PROJETO (gerado antes desta análise: grafo de imports, dependências declaradas, configurações, monorepo e exclusões). Use-o para raciocinar sobre relações entre arquivos, dependências e configuração — cite caminhos concretos quando apontar problemas:\n${data.projectContext}\n`
+      : "";
+
     const user = `Arquivo: ${data.filename ?? "snippet"}
+Profundidade solicitada: ${data.depth ?? "superficial"}
+${contextBlock}
 Analise o código abaixo com um "Raio-X" profissional. Retorne JSON com este formato exato:
 {
   "detected_language": "string (ex: TypeScript/React, Python, PHP, ...)",
@@ -54,6 +63,7 @@ Analise o código abaixo com um "Raio-X" profissional. Retorne JSON com este for
   "new_concepts": [{"title":"...","description":"explicação simples","slug":"kebab-case"}]
 }
 Inclua pelo menos 3-6 itens em "raio_x" e todos os pré-requisitos relevantes para executar este código do zero.
+Quando o mapa do projeto estiver presente, comente explicitamente as relações entre arquivos, dependências obsoletas/não usadas, configurações relevantes e, em monorepos, o acoplamento entre pacotes.
 CÓDIGO:
 \`\`\`
 ${data.code.slice(0, 60_000)}

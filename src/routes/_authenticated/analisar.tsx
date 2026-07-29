@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import CompatibilityMatrix from "@/components/CompatibilityMatrix";
 import CodePrivacyPanel from "@/components/CodePrivacyPanel";
-import { useState } from "react";
+import ProjectMap from "@/components/ProjectMap";
+import { buildProjectGraph, graphDigest, type Depth, type Exclusion } from "@/lib/project-graph";
+import { useMemo, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import JSZip from "jszip";
@@ -31,12 +33,20 @@ function Analisar() {
   const [code, setCode] = useState("");
   const [filename, setFilename] = useState("");
   const [files, setFiles] = useState<WorkspaceFile[]>([]);
+  const [exclusions, setExclusions] = useState<Exclusion[]>([]);
+  const [depth, setDepth] = useState<Depth>("profunda");
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [quotaMsg, setQuotaMsg] = useState<string | null>(null);
   const { planDef } = useSubscription();
 
+  const graph = useMemo(
+    () => (files.length ? buildProjectGraph(files, exclusions, depth) : null),
+    [files, exclusions, depth],
+  );
+
   const analyze = useMutation({
-    mutationFn: (payload: { code: string; filename?: string }) => analyzeCode({ data: payload }),
+    mutationFn: (payload: { code: string; filename?: string; projectContext?: string; depth?: Depth }) =>
+      analyzeCode({ data: payload }),
     onSuccess: (r) => { setResult(r); toast.success(`Análise concluída · ${r.detected_language}`); },
     onError: (e) => {
       if (isQuotaError(e)) setQuotaMsg((e as Error).message);
@@ -54,15 +64,21 @@ function Analisar() {
       const zip = await JSZip.loadAsync(file);
       const parts: string[] = [];
       const loaded: WorkspaceFile[] = [];
+      const skipped: Exclusion[] = [];
       let count = 0;
       const promises: Promise<void>[] = [];
       zip.forEach((path, entry) => {
         if (entry.dir) return;
-        if (!CODE_EXT.test(path)) return;
-        if (path.includes("node_modules") || path.includes(".git/")) return;
-        if (path.includes("/dist/") || path.includes("/build/")) return;
-        if (path.split("/").pop()?.startsWith(".env")) return;
-        if (count++ >= planDef.upload.maxFiles) return;
+        if (path.includes("node_modules")) { skipped.push({ path, reason: "dependência instalada (node_modules)" }); return; }
+        if (path.includes(".git/")) { skipped.push({ path, reason: "metadados do Git" }); return; }
+        if (path.includes("/dist/") || path.includes("/build/")) { skipped.push({ path, reason: "artefato de build gerado" }); return; }
+        if (path.split("/").pop()?.startsWith(".env")) { skipped.push({ path, reason: "arquivo de segredos (.env) — nunca é lido" }); return; }
+        if (!CODE_EXT.test(path)) { skipped.push({ path, reason: "extensão não textual/binária" }); return; }
+        if (depth === "superficial" && /(^|\/)(tests?|__tests__|spec|e2e|stories)\//i.test(path)) {
+          skipped.push({ path, reason: "teste/desenvolvimento (excluído na análise superficial)" });
+          return;
+        }
+        if (count++ >= planDef.upload.maxFiles) { skipped.push({ path, reason: `limite de ${planDef.upload.maxFiles} arquivos do plano ${planDef.name}` }); return; }
         promises.push(entry.async("string").then((c) => {
           loaded.push({ path, content: c });
           parts.push(`\n\n===== ${path} =====\n${c.slice(0, 4000)}`);
@@ -73,9 +89,10 @@ function Analisar() {
       if (!parts.length) { toast.error("Nenhum arquivo de código encontrado no .zip"); return; }
       loaded.sort((a, b) => a.path.localeCompare(b.path));
       setFiles(loaded);
+      setExclusions(skipped);
       setCode(parts.join(""));
       setFilename(file.name);
-      toast.success(`${parts.length} arquivos carregados`);
+      toast.success(`${parts.length} arquivos carregados · ${skipped.length} excluídos`);
     } catch (e) {
       toast.dismiss("zip");
       toast.error(e instanceof Error ? e.message : "Erro ao ler zip");
@@ -232,13 +249,47 @@ function Analisar() {
         </label>
       )}
 
+      <div className="rounded-xl border border-border bg-card p-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <ScanLine className="h-4 w-4 text-primary" />
+          <span className="text-sm font-semibold">Profundidade da análise</span>
+          <div className="flex gap-2">
+            {(["superficial", "profunda"] as const).map((d) => (
+              <button
+                key={d}
+                onClick={() => setDepth(d)}
+                className={`rounded-lg px-3 py-1.5 text-xs font-medium ${depth === d ? "bg-primary text-primary-foreground" : "border border-border hover:bg-secondary"}`}
+              >
+                {d === "superficial" ? "Superficial" : "Profunda"}
+              </button>
+            ))}
+          </div>
+        </div>
+        <p className="mt-2 text-xs text-muted-foreground">
+          {depth === "superficial"
+            ? "Superficial: só arquivos e dependências principais. Pastas de teste/stories e devDependencies ficam fora do mapa."
+            : "Profunda: inclui arquivos secundários, testes, devDependencies/peerDependencies e a cadeia de imports transitiva entre os arquivos enviados."}{" "}
+          Reenvie o .zip depois de trocar a profundidade para aplicar as novas exclusões.
+        </p>
+      </div>
+
+      {graph && <ProjectMap graph={graph} />}
+
       <button
-        onClick={() => analyze.mutate({ code, filename: filename || undefined })}
+        onClick={() =>
+          analyze.mutate({
+            code,
+            filename: filename || undefined,
+            depth,
+            projectContext: graph ? graphDigest(graph) : undefined,
+          })
+        }
         disabled={!code || analyze.isPending}
         className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50"
       >
         {analyze.isPending ? <><Loader2 className="h-4 w-4 animate-spin" /> Analisando...</> : <><Sparkles className="h-4 w-4" /> Fazer Raio-X</>}
       </button>
+
 
       {result && (
         <CodeWorkspace
