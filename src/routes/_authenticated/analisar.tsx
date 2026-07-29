@@ -55,6 +55,8 @@ function Analisar() {
         if (entry.dir) return;
         if (!CODE_EXT.test(path)) return;
         if (path.includes("node_modules") || path.includes(".git/")) return;
+        if (path.includes("/dist/") || path.includes("/build/")) return;
+        if (path.split("/").pop()?.startsWith(".env")) return;
         if (count++ >= planDef.upload.maxFiles) return;
         promises.push(entry.async("string").then((c) => { parts.push(`\n\n===== ${path} =====\n${c.slice(0, 4000)}`); }));
       });
