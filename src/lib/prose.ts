@@ -16,7 +16,7 @@ export const proseArticle = `prose prose-invert max-w-none
   prose-strong:font-bold prose-strong:text-foreground
   prose-em:text-foreground/90
   prose-a:text-primary prose-a:font-medium prose-a:no-underline hover:prose-a:underline
-  prose-code:font-semibold
+  prose-code:font-semibold prose-code:before:content-none prose-code:after:content-none
   prose-pre:my-5
   prose-blockquote:my-6 prose-blockquote:border-l-primary/60 prose-blockquote:not-italic prose-blockquote:text-muted-foreground
   prose-hr:my-8 prose-hr:border-border first:prose-h2:mt-0`;
