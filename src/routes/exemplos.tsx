@@ -39,18 +39,19 @@ const DOCS = [
     desc: "Conjuntos de questões gerados por usuários, com gabarito comentado. Navegue livremente e avalie a profundidade do material.",
   },
   {
-    to: "/analisar",
-    icon: FileCode2,
-    title: "Escopo do Raio-X",
-    desc: "Stacks suportadas, limites de arquivo e .zip, e o que cada análise entrega — documentado na própria tela do recurso.",
+    to: "/metodologia",
+    icon: ShieldCheck,
+    title: "Metodologia da análise de segurança",
+    desc: "Categorias verificadas com critérios, modelo de IA usado, o que está fora do escopo, tratamento de falsos positivos e casos auditáveis em Node, Python, React e PHP.",
   },
   {
     to: "/privacidade",
-    icon: ShieldCheck,
+    icon: FileCode2,
     title: "Privacidade do código",
     desc: "Como o código enviado é processado, qual provedor de IA é usado, o que não é armazenado e o isolamento entre contas.",
   },
 ];
+
 
 function Exemplos() {
   return (
@@ -111,6 +112,14 @@ function Exemplos() {
                 <li>• A análise é assistida por IA: pode gerar falsos positivos.</li>
                 <li>• O código não é executado — não há teste dinâmico nem pentest.</li>
                 <li>• Não substitui auditoria profissional nem ferramentas SAST/DAST.</li>
+                <li>
+                  •{" "}
+                  <Link to="/metodologia" className="text-primary underline">
+                    Metodologia completa: critérios, escopo e falsos positivos
+                  </Link>
+                  .
+                </li>
+
               </ul>
             </div>
           </div>
