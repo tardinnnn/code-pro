@@ -384,11 +384,18 @@ function GithubPage() {
               <div className="flex-1">
                 <p className="font-semibold">Sem conexão</p>
                 <p className="text-sm leading-7 text-muted-foreground mt-1">
-                  Gere um{" "}
-                  <a className="text-primary hover:underline" href={TOKEN_URL} target="_blank" rel="noreferrer">
-                    token com o escopo mínimo <code className="font-mono">repo</code>
+                  Recomendado:{" "}
+                  <a className="text-primary hover:underline" href={FINE_GRAINED_URL} target="_blank" rel="noreferrer">
+                    token fine-grained
                   </a>{" "}
-                  (recomendamos validade de 30 dias) e cole abaixo. Recusamos tokens sem esse escopo e avisamos se houver permissões extras.
+                  com <strong>Contents: Read and write</strong> + <strong>Metadata: Read</strong> (e{" "}
+                  <strong>Pull requests: Read and write</strong> se for usar PR), limitado aos repositórios que você escolher.
+                  Alternativa:{" "}
+                  <a className="text-primary hover:underline" href={TOKEN_URL} target="_blank" rel="noreferrer">
+                    token clássico com o escopo mínimo <code className="font-mono">repo</code>
+                  </a>
+                  . Em ambos, recomendamos validade de 30 dias. Recusamos tokens sem permissão suficiente e avisamos se houver
+                  permissões extras. O token é criptografado com AES-256-GCM no servidor e você pode apagá-lo a qualquer momento.
                 </p>
               </div>
             </div>
