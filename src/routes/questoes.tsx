@@ -182,9 +182,10 @@ function QuestoesPage() {
 
 
         <div className="grid gap-3 md:grid-cols-3">
-          <input value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="Tema (ex: useEffect, Promises)" className="rounded-lg border border-border bg-input px-3 py-2 text-sm" />
+          <input value={topic} onChange={(e) => setTopic(capitalizeFirst(e.target.value))} placeholder="Tema (ex: useEffect, Promises)" className="rounded-lg border border-border bg-input px-3 py-2 text-sm" />
           <input value={language} onChange={(e) => setLanguage(e.target.value)} placeholder="Linguagem (opcional)" className="rounded-lg border border-border bg-input px-3 py-2 text-sm" />
-          <input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Assunto (opcional)" className="rounded-lg border border-border bg-input px-3 py-2 text-sm" />
+          <input value={subject} onChange={(e) => setSubject(capitalizeFirst(e.target.value))} placeholder="Assunto (opcional)" className="rounded-lg border border-border bg-input px-3 py-2 text-sm" />
+
         </div>
 
         <div>
