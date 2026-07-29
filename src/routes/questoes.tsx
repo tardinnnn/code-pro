@@ -142,19 +142,36 @@ function QuestoesPage() {
   }, [list.data, filterLang, q]);
 
   if (active) {
-    return <QuizRunner set={active} onExit={() => setActive(null)} />;
+    return (
+      <Shell isAuthenticated={isAuthenticated}>
+        <QuizRunner set={active} onExit={() => setActive(null)} />
+      </Shell>
+    );
   }
 
   return (
-    <div className="space-y-6">
+    <Shell isAuthenticated={isAuthenticated}>
+      <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold flex items-center gap-2">
           <Library className="h-7 w-7 text-primary" /> Biblioteca de Questões
         </h1>
         <p className="mt-2 text-muted-foreground">
-          Banco coletivo separado por linguagem, tema e assunto. Escolha o tipo, a quantidade e responda uma por vez.
+          Espaço global: todos os conjuntos criados por qualquer usuário ficam disponíveis aqui para qualquer pessoa estudar.
         </p>
       </div>
+
+      {!isAuthenticated && (
+        <div className="rounded-xl border border-border bg-card p-5 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-muted-foreground">
+            Você pode responder tudo sem conta. Para <strong>gerar novos conjuntos</strong> com IA, entre na sua conta.
+          </p>
+          <Link to="/auth" className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90">
+            Entrar e contribuir
+          </Link>
+        </div>
+      )}
+
 
       <div className="rounded-xl border border-border bg-card p-5 space-y-4">
         <h2 className="font-semibold">Gerar novo conjunto</h2>
