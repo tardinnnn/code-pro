@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, BookOpen, FileCode2, ListChecks, ShieldCheck, Zap } from "lucide-react";
+import { ArrowRight, BookOpen, FileCode2, FolderTree, ListChecks, ShieldCheck, Zap } from "lucide-react";
 import { OutputShowcase } from "@/components/OutputShowcase";
 import { PublicHeader } from "@/components/PublicHeader";
 
