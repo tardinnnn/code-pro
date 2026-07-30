@@ -254,6 +254,17 @@ function Analisar() {
         </label>
       )}
 
+      <p className="rounded-lg border border-border bg-secondary/30 px-4 py-3 text-xs text-muted-foreground">
+        <strong className="text-foreground">Ao enviar:</strong> o código bruto não é gravado em banco nem usado para
+        treinar modelos; arquivos <span className="font-mono">.env</span> e segredos são descartados na extração; o
+        processamento passa apenas por Lovable e Google (Gemini) e você pode apagar o histórico quando quiser.{" "}
+        <Link to="/privacidade-do-codigo" className="font-medium text-primary underline">
+          Ver política de uploads
+        </Link>
+        .
+      </p>
+
+
       <div className="rounded-xl border border-border bg-card p-4">
         <div className="flex flex-wrap items-center gap-3">
           <ScanLine className="h-4 w-4 text-primary" />
