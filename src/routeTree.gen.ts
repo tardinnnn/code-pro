@@ -15,6 +15,7 @@ import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as PlanosRouteImport } from './routes/planos'
 import { Route as MetodologiaRouteImport } from './routes/metodologia'
 import { Route as ExemplosRouteImport } from './routes/exemplos'
+import { Route as ExemploProjetoRouteImport } from './routes/exemplo-projeto'
 import { Route as CompatibilidadeRouteImport } from './routes/compatibilidade'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
@@ -57,6 +58,11 @@ const MetodologiaRoute = MetodologiaRouteImport.update({
 const ExemplosRoute = ExemplosRouteImport.update({
   id: '/exemplos',
   path: '/exemplos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExemploProjetoRoute = ExemploProjetoRouteImport.update({
+  id: '/exemplo-projeto',
+  path: '/exemplo-projeto',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CompatibilidadeRoute = CompatibilidadeRouteImport.update({
@@ -128,6 +134,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/compatibilidade': typeof CompatibilidadeRoute
+  '/exemplo-projeto': typeof ExemploProjetoRoute
   '/exemplos': typeof ExemplosRoute
   '/metodologia': typeof MetodologiaRoute
   '/planos': typeof PlanosRoute
@@ -148,6 +155,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/compatibilidade': typeof CompatibilidadeRoute
+  '/exemplo-projeto': typeof ExemploProjetoRoute
   '/exemplos': typeof ExemplosRoute
   '/metodologia': typeof MetodologiaRoute
   '/planos': typeof PlanosRoute
@@ -170,6 +178,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/compatibilidade': typeof CompatibilidadeRoute
+  '/exemplo-projeto': typeof ExemploProjetoRoute
   '/exemplos': typeof ExemplosRoute
   '/metodologia': typeof MetodologiaRoute
   '/planos': typeof PlanosRoute
@@ -192,6 +201,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/compatibilidade'
+    | '/exemplo-projeto'
     | '/exemplos'
     | '/metodologia'
     | '/planos'
@@ -212,6 +222,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/compatibilidade'
+    | '/exemplo-projeto'
     | '/exemplos'
     | '/metodologia'
     | '/planos'
@@ -233,6 +244,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/compatibilidade'
+    | '/exemplo-projeto'
     | '/exemplos'
     | '/metodologia'
     | '/planos'
@@ -255,6 +267,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   CompatibilidadeRoute: typeof CompatibilidadeRoute
+  ExemploProjetoRoute: typeof ExemploProjetoRoute
   ExemplosRoute: typeof ExemplosRoute
   MetodologiaRoute: typeof MetodologiaRoute
   PlanosRoute: typeof PlanosRoute
@@ -307,6 +320,13 @@ declare module '@tanstack/react-router' {
       path: '/exemplos'
       fullPath: '/exemplos'
       preLoaderRoute: typeof ExemplosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/exemplo-projeto': {
+      id: '/exemplo-projeto'
+      path: '/exemplo-projeto'
+      fullPath: '/exemplo-projeto'
+      preLoaderRoute: typeof ExemploProjetoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/compatibilidade': {
@@ -431,6 +451,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   CompatibilidadeRoute: CompatibilidadeRoute,
+  ExemploProjetoRoute: ExemploProjetoRoute,
   ExemplosRoute: ExemplosRoute,
   MetodologiaRoute: MetodologiaRoute,
   PlanosRoute: PlanosRoute,
@@ -443,13 +464,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
