@@ -4,23 +4,30 @@ import {
   AlertTriangle,
   ArrowRight,
   Ban,
+  BookMarked,
   Cpu,
   FileSearch,
   Gauge,
+  Languages,
   ScanSearch,
   ShieldCheck,
+  Target,
 } from "lucide-react";
 import CodeBlock from "@/components/CodeBlock";
 import { PublicHeader } from "@/components/PublicHeader";
 import {
   AI_MODEL,
   AUDIT_CASES,
+  CONFIDENCE_SCALE,
   DETECTION_LABEL,
   FALSE_POSITIVE_POLICY,
+  LANGUAGE_COVERAGE,
   OUT_OF_SCOPE,
   SECURITY_CATEGORIES,
   SEVERITY_RULES,
+  STANDARDS_STATEMENT,
 } from "@/lib/security-methodology";
+
 
 export const Route = createFileRoute("/metodologia")({
   ssr: false,
