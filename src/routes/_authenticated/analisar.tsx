@@ -178,19 +178,35 @@ function Analisar() {
           <div className="grid gap-4 md:grid-cols-2 text-sm text-muted-foreground">
             <div className="space-y-3">
               <p>
-                <strong className="text-foreground">Como analisamos:</strong> combinamos um modelo de linguagem (IA) com heurísticas de padrões estáticos. Não executamos o código nem simulamos ataques reais — lemos o texto e identificamos padrões conhecidos.
+                <strong className="text-foreground">Classificação:</strong> SAST assistido por IA. Verificações
+                determinísticas (regex e AST leve) rodam antes da IA e o modelo de linguagem interpreta o contexto. Não é
+                DAST, não é pentest e não substitui Semgrep, CodeQL, SonarQube ou Snyk.
               </p>
               <p>
-                <strong className="text-foreground">O que é coberto:</strong> vazamento de chaves e segredos, configurações de CORS, injeção de SQL/XSS, validação de entrada, autenticação/autorização, bugs lógicos, imports mortos, gargalos de performance e legibilidade.
+                <strong className="text-foreground">Referências:</strong> os critérios são mapeados para{" "}
+                <strong className="text-foreground">CWE (MITRE)</strong> e{" "}
+                <strong className="text-foreground">OWASP Top 10 2021 / ASVS 4.0</strong> — por exemplo CWE-798
+                (credenciais fixas), CWE-89 (SQL injection), CWE-942 (CORS permissivo) e A01 (Broken Access Control).
+              </p>
+              <p>
+                <strong className="text-foreground">O que é coberto:</strong> 7 categorias — segredos expostos, CORS e
+                endpoints, injeção (SQL/comando/XSS), autenticação e autorização, validação de entrada, vazamento de
+                informação e bugs/loops/imports mortos.
               </p>
             </div>
             <div className="space-y-3">
               <p>
-                <strong className="text-foreground">Falsos positivos:</strong> a IA pode sinalizar um padrão que, no contexto do seu projeto, é seguro. Sempre revise as sugestões antes de aplicá-las; a ferramenta aponta indícios, não sentenças.
+                <strong className="text-foreground">Confiança e falsos positivos:</strong> cada categoria declara seu
+                nível de confiança (alta/média/baixa) e o risco típico de falso positivo. Não publicamos taxa de acurácia
+                porque não medimos em benchmark auditado — preferimos declarar a limitação a exibir número não
+                verificável.
               </p>
               <p>
-                <strong className="text-foreground">Limitação importante:</strong> este Raio-X é educativo e auxiliar. Não substitui uma auditoria de segurança profissional, testes de penetração (pentest) ou ferramentas especializadas de SAST/DAST.
+                <strong className="text-foreground">Limitação importante:</strong> este Raio-X é educativo e auxiliar.
+                Não executamos o código, não consultamos bases de CVE e não emitimos laudo de conformidade (LGPD, PCI,
+                SOC 2, ISO).
               </p>
+
             </div>
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4 text-xs text-muted-foreground">
