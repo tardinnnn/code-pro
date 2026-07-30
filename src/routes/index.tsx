@@ -128,7 +128,17 @@ function Landing() {
             </Link>
           ))}
         </div>
+        <p className="mt-6 rounded-xl border border-border bg-card px-5 py-4 text-sm text-muted-foreground">
+          <strong className="text-foreground">Vai enviar código proprietário?</strong> O código bruto não é armazenado
+          nem usado para treinar modelos, arquivos <span className="font-mono">.env</span> e segredos são descartados no
+          upload, e você pode excluir o histórico quando quiser.{" "}
+          <Link to="/privacidade-do-codigo" className="font-medium text-primary underline">
+            Ler a política de uploads
+          </Link>
+          .
+        </p>
       </section>
+
 
 
       <section className="relative z-10 mx-auto max-w-6xl px-6 pb-24">

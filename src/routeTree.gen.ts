@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TermosRouteImport } from './routes/termos'
 import { Route as QuestoesRouteImport } from './routes/questoes'
+import { Route as PrivacidadeDoCodigoRouteImport } from './routes/privacidade-do-codigo'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as PlanosRouteImport } from './routes/planos'
 import { Route as MetodologiaRouteImport } from './routes/metodologia'
@@ -38,6 +39,11 @@ const TermosRoute = TermosRouteImport.update({
 const QuestoesRoute = QuestoesRouteImport.update({
   id: '/questoes',
   path: '/questoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacidadeDoCodigoRoute = PrivacidadeDoCodigoRouteImport.update({
+  id: '/privacidade-do-codigo',
+  path: '/privacidade-do-codigo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacidadeRoute = PrivacidadeRouteImport.update({
@@ -139,6 +145,7 @@ export interface FileRoutesByFullPath {
   '/metodologia': typeof MetodologiaRoute
   '/planos': typeof PlanosRoute
   '/privacidade': typeof PrivacidadeRoute
+  '/privacidade-do-codigo': typeof PrivacidadeDoCodigoRoute
   '/questoes': typeof QuestoesRoute
   '/termos': typeof TermosRoute
   '/analisar': typeof AuthenticatedAnalisarRoute
@@ -160,6 +167,7 @@ export interface FileRoutesByTo {
   '/metodologia': typeof MetodologiaRoute
   '/planos': typeof PlanosRoute
   '/privacidade': typeof PrivacidadeRoute
+  '/privacidade-do-codigo': typeof PrivacidadeDoCodigoRoute
   '/questoes': typeof QuestoesRoute
   '/termos': typeof TermosRoute
   '/analisar': typeof AuthenticatedAnalisarRoute
@@ -183,6 +191,7 @@ export interface FileRoutesById {
   '/metodologia': typeof MetodologiaRoute
   '/planos': typeof PlanosRoute
   '/privacidade': typeof PrivacidadeRoute
+  '/privacidade-do-codigo': typeof PrivacidadeDoCodigoRoute
   '/questoes': typeof QuestoesRoute
   '/termos': typeof TermosRoute
   '/_authenticated/analisar': typeof AuthenticatedAnalisarRoute
@@ -206,6 +215,7 @@ export interface FileRouteTypes {
     | '/metodologia'
     | '/planos'
     | '/privacidade'
+    | '/privacidade-do-codigo'
     | '/questoes'
     | '/termos'
     | '/analisar'
@@ -227,6 +237,7 @@ export interface FileRouteTypes {
     | '/metodologia'
     | '/planos'
     | '/privacidade'
+    | '/privacidade-do-codigo'
     | '/questoes'
     | '/termos'
     | '/analisar'
@@ -249,6 +260,7 @@ export interface FileRouteTypes {
     | '/metodologia'
     | '/planos'
     | '/privacidade'
+    | '/privacidade-do-codigo'
     | '/questoes'
     | '/termos'
     | '/_authenticated/analisar'
@@ -272,6 +284,7 @@ export interface RootRouteChildren {
   MetodologiaRoute: typeof MetodologiaRoute
   PlanosRoute: typeof PlanosRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
+  PrivacidadeDoCodigoRoute: typeof PrivacidadeDoCodigoRoute
   QuestoesRoute: typeof QuestoesRoute
   TermosRoute: typeof TermosRoute
   DicionarioSlugRoute: typeof DicionarioSlugRoute
@@ -292,6 +305,13 @@ declare module '@tanstack/react-router' {
       path: '/questoes'
       fullPath: '/questoes'
       preLoaderRoute: typeof QuestoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacidade-do-codigo': {
+      id: '/privacidade-do-codigo'
+      path: '/privacidade-do-codigo'
+      fullPath: '/privacidade-do-codigo'
+      preLoaderRoute: typeof PrivacidadeDoCodigoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacidade': {
@@ -456,6 +476,7 @@ const rootRouteChildren: RootRouteChildren = {
   MetodologiaRoute: MetodologiaRoute,
   PlanosRoute: PlanosRoute,
   PrivacidadeRoute: PrivacidadeRoute,
+  PrivacidadeDoCodigoRoute: PrivacidadeDoCodigoRoute,
   QuestoesRoute: QuestoesRoute,
   TermosRoute: TermosRoute,
   DicionarioSlugRoute: DicionarioSlugRoute,
