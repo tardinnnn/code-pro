@@ -92,6 +92,19 @@ export const SECURITY_CATEGORIES: SecurityCategory[] = [
     notCovered:
       "Sem execução: não confirmamos exploração real (nenhum payload é disparado) e não rastreamos o dado através de várias camadas fora dos arquivos enviados.",
     falsePositive: "medio",
+    confidence: "alta",
+    references: [
+      "CWE-89: SQL Injection",
+      "CWE-78: OS Command Injection",
+      "CWE-79: Cross-site Scripting",
+      "OWASP Top 10 2021 A03: Injection",
+    ],
+    deterministic: [
+      "Concatenação/template literal com variável dentro de string que contém SELECT, INSERT, UPDATE ou DELETE.",
+      "exec / execSync / spawn / eval / os.system / subprocess com interpolação.",
+      "dangerouslySetInnerHTML, innerHTML, v-html e document.write recebendo variável.",
+    ],
+
   },
   {
     id: "authz",
