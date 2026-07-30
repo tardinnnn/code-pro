@@ -51,6 +51,20 @@ export const SECURITY_CATEGORIES: SecurityCategory[] = [
     notCovered:
       "Não varremos o histórico do Git nem arquivos fora do que você enviou; segredos já commitados no passado não são detectados.",
     falsePositive: "baixo",
+    confidence: "alta",
+    references: [
+      "CWE-798: Use of Hard-coded Credentials",
+      "CWE-540: Inclusion of Sensitive Information in Source Code",
+      "OWASP Top 10 2021 A07: Identification and Authentication Failures",
+      "OWASP ASVS 4.0 V6.4: Secret Management",
+    ],
+    deterministic: [
+      "Regex de prefixos conhecidos: sk_live_, sk_test_, pk_live_, ghp_, gho_, AKIA, AIza, xoxb-, eyJ (JWT).",
+      "Regex de atribuição literal: (password|secret|token|api[_-]?key)\\s*[:=]\\s*[\"'].",
+      "Regex de URL com credencial: (postgres|mysql|mongodb)://[^:]+:[^@]+@.",
+      "Casamento de nome de variável pública (VITE_/NEXT_PUBLIC_) com valor de formato secreto.",
+    ],
+
   },
   {
     id: "cors",
