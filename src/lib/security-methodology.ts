@@ -128,6 +128,17 @@ export const SECURITY_CATEGORIES: SecurityCategory[] = [
     ],
     notCovered: "Logs de produção e configuração do servidor de logs não são analisados.",
     falsePositive: "baixo",
+    confidence: "alta",
+    references: [
+      "CWE-532: Insertion of Sensitive Information into Log File",
+      "CWE-209: Generation of Error Message Containing Sensitive Information",
+      "OWASP Top 10 2021 A09: Security Logging and Monitoring Failures",
+    ],
+    deterministic: [
+      "Regex de console.log/print/logger com identificadores sensíveis (token, password, secret, user).",
+      "Retorno direto de err.message / err.stack / traceback em resposta HTTP.",
+    ],
+
   },
   {
     id: "qualidade",
