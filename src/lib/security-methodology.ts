@@ -117,6 +117,18 @@ export const SECURITY_CATEGORIES: SecurityCategory[] = [
     ],
     notCovered: "Não avaliamos rate limiting real, WAF, nem proteção de infraestrutura.",
     falsePositive: "medio",
+    confidence: "media",
+    references: [
+      "CWE-20: Improper Input Validation",
+      "CWE-434: Unrestricted Upload of File with Dangerous Type",
+      "OWASP Top 10 2021 A04: Insecure Design",
+      "OWASP ASVS 4.0 V5: Validation, Sanitization and Encoding",
+    ],
+    deterministic: [
+      "Leitura de req.body / request.json() sem passar por schema conhecido (zod, yup, pydantic, joi, class-validator).",
+      "Handler de upload sem checagem de extensão, mimetype ou tamanho no mesmo arquivo.",
+    ],
+
   },
   {
     id: "vazamento",
