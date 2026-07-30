@@ -45,6 +45,13 @@ const DOCS = [
     desc: "Categorias verificadas com critérios, modelo de IA usado, o que está fora do escopo, tratamento de falsos positivos e casos auditáveis em Node, Python, React e PHP.",
   },
   {
+    to: "/exemplo-projeto",
+    icon: FolderTree,
+    title: "Projeto completo analisado (monorepo)",
+    desc: "Monorepo de exemplo processado ao vivo: relações entre arquivos, dependências obsoletas e não usadas, configurações, rotas, exclusões, profundidade e comportamento em monorepos.",
+  },
+
+  {
     to: "/privacidade",
     icon: FileCode2,
     title: "Privacidade do código",
