@@ -64,6 +64,13 @@ const FP_STYLE: Record<string, string> = {
   alto: "text-destructive",
 };
 
+const CONF_STYLE: Record<string, string> = {
+  alta: "text-primary",
+  media: "text-warning",
+  baixa: "text-destructive",
+};
+
+
 function Metodologia() {
   const [caseId, setCaseId] = useState(AUDIT_CASES[0].id);
   const audit = AUDIT_CASES.find((c) => c.id === caseId) ?? AUDIT_CASES[0];
