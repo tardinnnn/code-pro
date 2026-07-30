@@ -105,6 +105,19 @@ export const SECURITY_CATEGORIES: SecurityCategory[] = [
     notCovered:
       "Não temos acesso ao seu banco: políticas de linha (RLS), regras do provedor de auth e permissões de infraestrutura não são verificadas.",
     falsePositive: "alto",
+    confidence: "baixa",
+    references: [
+      "CWE-862: Missing Authorization",
+      "CWE-639: Authorization Bypass Through User-Controlled Key",
+      "CWE-602: Client-Side Enforcement of Server-Side Security",
+      "OWASP Top 10 2021 A01: Broken Access Control",
+    ],
+    deterministic: [
+      "Rota/handler de escrita sem nenhuma chamada de sessão/usuário no mesmo arquivo.",
+      "Leitura de papel a partir de localStorage/sessionStorage/props.",
+      "Decodificação de JWT sem verificação de assinatura (jwt.decode em vez de jwt.verify).",
+    ],
+
   },
   {
     id: "validacao",
