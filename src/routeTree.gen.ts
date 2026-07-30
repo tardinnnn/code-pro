@@ -15,6 +15,7 @@ import { Route as PrivacidadeDoCodigoRouteImport } from './routes/privacidade-do
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as PlanosRouteImport } from './routes/planos'
 import { Route as MetodologiaRouteImport } from './routes/metodologia'
+import { Route as ExemplosPorStackRouteImport } from './routes/exemplos-por-stack'
 import { Route as ExemplosRouteImport } from './routes/exemplos'
 import { Route as ExemploProjetoRouteImport } from './routes/exemplo-projeto'
 import { Route as CompatibilidadeRouteImport } from './routes/compatibilidade'
@@ -59,6 +60,11 @@ const PlanosRoute = PlanosRouteImport.update({
 const MetodologiaRoute = MetodologiaRouteImport.update({
   id: '/metodologia',
   path: '/metodologia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExemplosPorStackRoute = ExemplosPorStackRouteImport.update({
+  id: '/exemplos-por-stack',
+  path: '/exemplos-por-stack',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ExemplosRoute = ExemplosRouteImport.update({
@@ -142,6 +148,7 @@ export interface FileRoutesByFullPath {
   '/compatibilidade': typeof CompatibilidadeRoute
   '/exemplo-projeto': typeof ExemploProjetoRoute
   '/exemplos': typeof ExemplosRoute
+  '/exemplos-por-stack': typeof ExemplosPorStackRoute
   '/metodologia': typeof MetodologiaRoute
   '/planos': typeof PlanosRoute
   '/privacidade': typeof PrivacidadeRoute
@@ -164,6 +171,7 @@ export interface FileRoutesByTo {
   '/compatibilidade': typeof CompatibilidadeRoute
   '/exemplo-projeto': typeof ExemploProjetoRoute
   '/exemplos': typeof ExemplosRoute
+  '/exemplos-por-stack': typeof ExemplosPorStackRoute
   '/metodologia': typeof MetodologiaRoute
   '/planos': typeof PlanosRoute
   '/privacidade': typeof PrivacidadeRoute
@@ -188,6 +196,7 @@ export interface FileRoutesById {
   '/compatibilidade': typeof CompatibilidadeRoute
   '/exemplo-projeto': typeof ExemploProjetoRoute
   '/exemplos': typeof ExemplosRoute
+  '/exemplos-por-stack': typeof ExemplosPorStackRoute
   '/metodologia': typeof MetodologiaRoute
   '/planos': typeof PlanosRoute
   '/privacidade': typeof PrivacidadeRoute
@@ -212,6 +221,7 @@ export interface FileRouteTypes {
     | '/compatibilidade'
     | '/exemplo-projeto'
     | '/exemplos'
+    | '/exemplos-por-stack'
     | '/metodologia'
     | '/planos'
     | '/privacidade'
@@ -234,6 +244,7 @@ export interface FileRouteTypes {
     | '/compatibilidade'
     | '/exemplo-projeto'
     | '/exemplos'
+    | '/exemplos-por-stack'
     | '/metodologia'
     | '/planos'
     | '/privacidade'
@@ -257,6 +268,7 @@ export interface FileRouteTypes {
     | '/compatibilidade'
     | '/exemplo-projeto'
     | '/exemplos'
+    | '/exemplos-por-stack'
     | '/metodologia'
     | '/planos'
     | '/privacidade'
@@ -281,6 +293,7 @@ export interface RootRouteChildren {
   CompatibilidadeRoute: typeof CompatibilidadeRoute
   ExemploProjetoRoute: typeof ExemploProjetoRoute
   ExemplosRoute: typeof ExemplosRoute
+  ExemplosPorStackRoute: typeof ExemplosPorStackRoute
   MetodologiaRoute: typeof MetodologiaRoute
   PlanosRoute: typeof PlanosRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
@@ -333,6 +346,13 @@ declare module '@tanstack/react-router' {
       path: '/metodologia'
       fullPath: '/metodologia'
       preLoaderRoute: typeof MetodologiaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/exemplos-por-stack': {
+      id: '/exemplos-por-stack'
+      path: '/exemplos-por-stack'
+      fullPath: '/exemplos-por-stack'
+      preLoaderRoute: typeof ExemplosPorStackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/exemplos': {
@@ -473,6 +493,7 @@ const rootRouteChildren: RootRouteChildren = {
   CompatibilidadeRoute: CompatibilidadeRoute,
   ExemploProjetoRoute: ExemploProjetoRoute,
   ExemplosRoute: ExemplosRoute,
+  ExemplosPorStackRoute: ExemplosPorStackRoute,
   MetodologiaRoute: MetodologiaRoute,
   PlanosRoute: PlanosRoute,
   PrivacidadeRoute: PrivacidadeRoute,
