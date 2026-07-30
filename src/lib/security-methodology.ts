@@ -141,6 +141,19 @@ export const SECURITY_CATEGORIES: SecurityCategory[] = [
     ],
     notCovered: "Não medimos performance real nem executamos testes; são indícios de leitura estática.",
     falsePositive: "medio",
+    confidence: "media",
+    references: [
+      "CWE-1050: Excessive Platform Resource Consumption within a Loop",
+      "CWE-561: Dead Code",
+      "CWE-703: Improper Check or Handling of Exceptional Conditions",
+    ],
+    deterministic: [
+      "AST leve: useEffect sem array de dependências ou com dependência que o próprio efeito altera.",
+      "Imports declarados e nunca referenciados no arquivo (contagem de identificadores).",
+      "Chamada assíncrona sem await/then dentro de bloco síncrono.",
+      "Chamada de query/fetch dentro de for/while/map (indício de N+1).",
+    ],
+
   },
 ];
 
