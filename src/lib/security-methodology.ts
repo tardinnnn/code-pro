@@ -14,6 +14,13 @@ export interface SecurityCategory {
   notCovered: string;
   /** Risco típico de falso positivo. */
   falsePositive: "baixo" | "medio" | "alto";
+  /** Nível de confiança do achado quando a categoria dispara. */
+  confidence: "alta" | "media" | "baixa";
+  /** Referências públicas usadas como base do critério (CWE / OWASP). */
+  references: string[];
+  /** Verificações determinísticas (regex/AST) executadas antes do modelo, sem IA. */
+  deterministic: string[];
+
 }
 
 export const DETECTION_LABEL: Record<DetectionKind, string> = {
@@ -44,6 +51,20 @@ export const SECURITY_CATEGORIES: SecurityCategory[] = [
     notCovered:
       "Não varremos o histórico do Git nem arquivos fora do que você enviou; segredos já commitados no passado não são detectados.",
     falsePositive: "baixo",
+    confidence: "alta",
+    references: [
+      "CWE-798: Use of Hard-coded Credentials",
+      "CWE-540: Inclusion of Sensitive Information in Source Code",
+      "OWASP Top 10 2021 A07: Identification and Authentication Failures",
+      "OWASP ASVS 4.0 V6.4: Secret Management",
+    ],
+    deterministic: [
+      "Regex de prefixos conhecidos: sk_live_, sk_test_, pk_live_, ghp_, gho_, AKIA, AIza, xoxb-, eyJ (JWT).",
+      "Regex de atribuição literal: (password|secret|token|api[_-]?key)\\s*[:=]\\s*[\"'].",
+      "Regex de URL com credencial: (postgres|mysql|mongodb)://[^:]+:[^@]+@.",
+      "Casamento de nome de variável pública (VITE_/NEXT_PUBLIC_) com valor de formato secreto.",
+    ],
+
   },
   {
     id: "cors",
@@ -57,6 +78,19 @@ export const SECURITY_CATEGORIES: SecurityCategory[] = [
     notCovered:
       "Não testamos a resposta real do servidor: se a configuração de CORS vier de um proxy, CDN ou middleware que não está no código enviado, ela não é avaliada.",
     falsePositive: "medio",
+    confidence: "media",
+    references: [
+      "CWE-942: Permissive Cross-domain Policy with Untrusted Domains",
+      "CWE-306: Missing Authentication for Critical Function",
+      "CWE-347: Improper Verification of Cryptographic Signature",
+      "OWASP Top 10 2021 A05: Security Misconfiguration",
+    ],
+    deterministic: [
+      'Regex de Access-Control-Allow-Origin: "*" e origin: "*" no mesmo bloco de credentials: true.',
+      "Handler de webhook sem chamada de HMAC/createHmac/verify antes de processar o corpo.",
+      "Rota de escrita (POST/PUT/DELETE) sem middleware de auth declarado no mesmo arquivo.",
+    ],
+
   },
   {
     id: "injecao",
@@ -71,6 +105,19 @@ export const SECURITY_CATEGORIES: SecurityCategory[] = [
     notCovered:
       "Sem execução: não confirmamos exploração real (nenhum payload é disparado) e não rastreamos o dado através de várias camadas fora dos arquivos enviados.",
     falsePositive: "medio",
+    confidence: "alta",
+    references: [
+      "CWE-89: SQL Injection",
+      "CWE-78: OS Command Injection",
+      "CWE-79: Cross-site Scripting",
+      "OWASP Top 10 2021 A03: Injection",
+    ],
+    deterministic: [
+      "Concatenação/template literal com variável dentro de string que contém SELECT, INSERT, UPDATE ou DELETE.",
+      "exec / execSync / spawn / eval / os.system / subprocess com interpolação.",
+      "dangerouslySetInnerHTML, innerHTML, v-html e document.write recebendo variável.",
+    ],
+
   },
   {
     id: "authz",
@@ -84,6 +131,19 @@ export const SECURITY_CATEGORIES: SecurityCategory[] = [
     notCovered:
       "Não temos acesso ao seu banco: políticas de linha (RLS), regras do provedor de auth e permissões de infraestrutura não são verificadas.",
     falsePositive: "alto",
+    confidence: "baixa",
+    references: [
+      "CWE-862: Missing Authorization",
+      "CWE-639: Authorization Bypass Through User-Controlled Key",
+      "CWE-602: Client-Side Enforcement of Server-Side Security",
+      "OWASP Top 10 2021 A01: Broken Access Control",
+    ],
+    deterministic: [
+      "Rota/handler de escrita sem nenhuma chamada de sessão/usuário no mesmo arquivo.",
+      "Leitura de papel a partir de localStorage/sessionStorage/props.",
+      "Decodificação de JWT sem verificação de assinatura (jwt.decode em vez de jwt.verify).",
+    ],
+
   },
   {
     id: "validacao",
@@ -96,6 +156,18 @@ export const SECURITY_CATEGORIES: SecurityCategory[] = [
     ],
     notCovered: "Não avaliamos rate limiting real, WAF, nem proteção de infraestrutura.",
     falsePositive: "medio",
+    confidence: "media",
+    references: [
+      "CWE-20: Improper Input Validation",
+      "CWE-434: Unrestricted Upload of File with Dangerous Type",
+      "OWASP Top 10 2021 A04: Insecure Design",
+      "OWASP ASVS 4.0 V5: Validation, Sanitization and Encoding",
+    ],
+    deterministic: [
+      "Leitura de req.body / request.json() sem passar por schema conhecido (zod, yup, pydantic, joi, class-validator).",
+      "Handler de upload sem checagem de extensão, mimetype ou tamanho no mesmo arquivo.",
+    ],
+
   },
   {
     id: "vazamento",
@@ -107,6 +179,17 @@ export const SECURITY_CATEGORIES: SecurityCategory[] = [
     ],
     notCovered: "Logs de produção e configuração do servidor de logs não são analisados.",
     falsePositive: "baixo",
+    confidence: "alta",
+    references: [
+      "CWE-532: Insertion of Sensitive Information into Log File",
+      "CWE-209: Generation of Error Message Containing Sensitive Information",
+      "OWASP Top 10 2021 A09: Security Logging and Monitoring Failures",
+    ],
+    deterministic: [
+      "Regex de console.log/print/logger com identificadores sensíveis (token, password, secret, user).",
+      "Retorno direto de err.message / err.stack / traceback em resposta HTTP.",
+    ],
+
   },
   {
     id: "qualidade",
@@ -120,6 +203,19 @@ export const SECURITY_CATEGORIES: SecurityCategory[] = [
     ],
     notCovered: "Não medimos performance real nem executamos testes; são indícios de leitura estática.",
     falsePositive: "medio",
+    confidence: "media",
+    references: [
+      "CWE-1050: Excessive Platform Resource Consumption within a Loop",
+      "CWE-561: Dead Code",
+      "CWE-703: Improper Check or Handling of Exceptional Conditions",
+    ],
+    deterministic: [
+      "AST leve: useEffect sem array de dependências ou com dependência que o próprio efeito altera.",
+      "Imports declarados e nunca referenciados no arquivo (contagem de identificadores).",
+      "Chamada assíncrona sem await/then dentro de bloco síncrono.",
+      "Chamada de query/fetch dentro de for/while/map (indício de N+1).",
+    ],
+
   },
 ];
 
@@ -445,5 +541,66 @@ export const SEVERITY_RULES: Array<{ level: "alta" | "media" | "baixa"; when: st
   {
     level: "baixa",
     when: "Boa prática ou endurecimento: mensagem de erro genérica, remoção de código morto, tipagem e tratamento defensivo.",
+  },
+];
+
+/** Cobertura por linguagem: o que as verificações determinísticas realmente reconhecem. */
+export const LANGUAGE_COVERAGE: Array<{
+  language: string;
+  parsing: "AST leve + regex" | "Regex + heurística de sintaxe" | "Somente regex";
+  categories: string;
+  depth: "Completa" | "Parcial" | "Básica";
+}> = [
+  { language: "JavaScript / TypeScript (Node, React, Next.js, Vue)", parsing: "AST leve + regex", categories: "7 de 7", depth: "Completa" },
+  { language: "Python (Django, Flask, FastAPI)", parsing: "Regex + heurística de sintaxe", categories: "7 de 7", depth: "Completa" },
+  { language: "PHP (Laravel, código legado)", parsing: "Regex + heurística de sintaxe", categories: "6 de 7 (sem loops de render)", depth: "Parcial" },
+  { language: "Go", parsing: "Regex + heurística de sintaxe", categories: "6 de 7", depth: "Parcial" },
+  { language: "Java / Kotlin (Spring)", parsing: "Regex + heurística de sintaxe", categories: "6 de 7", depth: "Parcial" },
+  { language: "Ruby (Rails)", parsing: "Somente regex", categories: "5 de 7", depth: "Básica" },
+  { language: "C# (.NET)", parsing: "Somente regex", categories: "5 de 7", depth: "Básica" },
+  { language: "SQL e migrações", parsing: "Somente regex", categories: "Injeção, segredos, autorização", depth: "Parcial" },
+  { language: "YAML / Dockerfile / .conf", parsing: "Somente regex", categories: "Segredos, configuração, CORS", depth: "Parcial" },
+];
+
+/** Como interpretar o nível de confiança exibido em cada categoria. */
+export const CONFIDENCE_SCALE: Array<{ level: "alta" | "media" | "baixa"; meaning: string }> = [
+  {
+    level: "alta",
+    meaning:
+      "O padrão é determinístico e quase sempre indica o problema real (ex.: chave sk_live_ literal). Trate como verdadeiro até provar o contrário.",
+  },
+  {
+    level: "media",
+    meaning:
+      "O padrão é reconhecido, mas depende de contexto fora do arquivo (proxy, middleware, sanitização em outra camada). Confira antes de agir.",
+  },
+  {
+    level: "baixa",
+    meaning:
+      "Depende de interpretação do modelo sobre a intenção do código (ex.: quem deveria poder chamar esta rota). Use como pergunta a investigar, não como veredito.",
+  },
+];
+
+/** Declaração explícita sobre padrões e ferramentas — o que é e o que não é. */
+export const STANDARDS_STATEMENT: Array<{ title: string; body: string }> = [
+  {
+    title: "Classificação: SAST assistido por IA",
+    body:
+      "A análise combina verificações estáticas determinísticas (regex e AST leve, executadas no navegador antes de qualquer chamada de IA) com revisão heurística de um modelo de linguagem. Não é DAST, não é pentest e não substitui uma ferramenta certificada como Semgrep, CodeQL, SonarQube ou Snyk.",
+  },
+  {
+    title: "Referências usadas",
+    body:
+      "Os critérios de cada categoria são mapeados para CWE (Common Weakness Enumeration, MITRE) e OWASP Top 10 2021 / ASVS 4.0. As referências são a base do critério, não um selo de conformidade: não somos certificados por nenhuma dessas organizações.",
+  },
+  {
+    title: "Ferramentas de terceiros",
+    body:
+      "Nenhuma ferramenta externa de scanning é executada. Não consultamos bases de CVE, não rodamos linters do seu projeto e não usamos os resultados de scanners comerciais.",
+  },
+  {
+    title: "Taxa de falso positivo",
+    body:
+      "Não publicamos um número porque não medimos em benchmark auditado (OWASP Benchmark, Juliet ou equivalente). Em vez de uma métrica não verificável, cada categoria declara seu risco típico de falso positivo e seu nível de confiança.",
   },
 ];
