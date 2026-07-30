@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, BookOpen, FileCode2, FolderTree, ListChecks, ShieldCheck, Zap } from "lucide-react";
+import { ArrowRight, BookOpen, FileCode2, FolderTree, Layers, ListChecks, ShieldCheck, Zap } from "lucide-react";
 import { OutputShowcase } from "@/components/OutputShowcase";
 import { PublicHeader } from "@/components/PublicHeader";
 
@@ -45,11 +45,18 @@ const DOCS = [
     desc: "Categorias verificadas com critérios, modelo de IA usado, o que está fora do escopo, tratamento de falsos positivos e casos auditáveis em Node, Python, React e PHP.",
   },
   {
+    to: "/exemplos-por-stack",
+    icon: Layers,
+    title: "Casos reproduzíveis por stack",
+    desc: "Node + Express, Django + DRF, Go, Spring Boot, Next.js full-stack e testes/CI-CD: arquivos de entrada completos, achados com arquivo, linha e severidade, e a saída integral da análise.",
+  },
+  {
     to: "/exemplo-projeto",
     icon: FolderTree,
     title: "Projeto completo analisado (monorepo)",
     desc: "Monorepo de exemplo processado ao vivo: relações entre arquivos, dependências obsoletas e não usadas, configurações, rotas, exclusões, profundidade e comportamento em monorepos.",
   },
+
 
   {
     to: "/privacidade",
