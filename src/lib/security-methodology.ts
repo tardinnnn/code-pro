@@ -78,6 +78,19 @@ export const SECURITY_CATEGORIES: SecurityCategory[] = [
     notCovered:
       "Não testamos a resposta real do servidor: se a configuração de CORS vier de um proxy, CDN ou middleware que não está no código enviado, ela não é avaliada.",
     falsePositive: "medio",
+    confidence: "media",
+    references: [
+      "CWE-942: Permissive Cross-domain Policy with Untrusted Domains",
+      "CWE-306: Missing Authentication for Critical Function",
+      "CWE-347: Improper Verification of Cryptographic Signature",
+      "OWASP Top 10 2021 A05: Security Misconfiguration",
+    ],
+    deterministic: [
+      'Regex de Access-Control-Allow-Origin: "*" e origin: "*" no mesmo bloco de credentials: true.',
+      "Handler de webhook sem chamada de HMAC/createHmac/verify antes de processar o corpo.",
+      "Rota de escrita (POST/PUT/DELETE) sem middleware de auth declarado no mesmo arquivo.",
+    ],
+
   },
   {
     id: "injecao",
