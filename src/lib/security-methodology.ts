@@ -14,6 +14,13 @@ export interface SecurityCategory {
   notCovered: string;
   /** Risco típico de falso positivo. */
   falsePositive: "baixo" | "medio" | "alto";
+  /** Nível de confiança do achado quando a categoria dispara. */
+  confidence: "alta" | "media" | "baixa";
+  /** Referências públicas usadas como base do critério (CWE / OWASP). */
+  references: string[];
+  /** Verificações determinísticas (regex/AST) executadas antes do modelo, sem IA. */
+  deterministic: string[];
+
 }
 
 export const DETECTION_LABEL: Record<DetectionKind, string> = {
