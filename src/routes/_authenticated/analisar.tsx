@@ -198,6 +198,11 @@ function Analisar() {
             <Link to="/metodologia" className="font-medium text-primary underline">
               Ver metodologia completa
             </Link>
+            <span>·</span>
+            <Link to="/exemplo-projeto" className="font-medium text-primary underline">
+              Ver exemplo de projeto completo analisado
+            </Link>
+
           </div>
         </div>
 
