@@ -543,3 +543,64 @@ export const SEVERITY_RULES: Array<{ level: "alta" | "media" | "baixa"; when: st
     when: "Boa prática ou endurecimento: mensagem de erro genérica, remoção de código morto, tipagem e tratamento defensivo.",
   },
 ];
+
+/** Cobertura por linguagem: o que as verificações determinísticas realmente reconhecem. */
+export const LANGUAGE_COVERAGE: Array<{
+  language: string;
+  parsing: "AST leve + regex" | "Regex + heurística de sintaxe" | "Somente regex";
+  categories: string;
+  depth: "Completa" | "Parcial" | "Básica";
+}> = [
+  { language: "JavaScript / TypeScript (Node, React, Next.js, Vue)", parsing: "AST leve + regex", categories: "7 de 7", depth: "Completa" },
+  { language: "Python (Django, Flask, FastAPI)", parsing: "Regex + heurística de sintaxe", categories: "7 de 7", depth: "Completa" },
+  { language: "PHP (Laravel, código legado)", parsing: "Regex + heurística de sintaxe", categories: "6 de 7 (sem loops de render)", depth: "Parcial" },
+  { language: "Go", parsing: "Regex + heurística de sintaxe", categories: "6 de 7", depth: "Parcial" },
+  { language: "Java / Kotlin (Spring)", parsing: "Regex + heurística de sintaxe", categories: "6 de 7", depth: "Parcial" },
+  { language: "Ruby (Rails)", parsing: "Somente regex", categories: "5 de 7", depth: "Básica" },
+  { language: "C# (.NET)", parsing: "Somente regex", categories: "5 de 7", depth: "Básica" },
+  { language: "SQL e migrações", parsing: "Somente regex", categories: "Injeção, segredos, autorização", depth: "Parcial" },
+  { language: "YAML / Dockerfile / .conf", parsing: "Somente regex", categories: "Segredos, configuração, CORS", depth: "Parcial" },
+];
+
+/** Como interpretar o nível de confiança exibido em cada categoria. */
+export const CONFIDENCE_SCALE: Array<{ level: "alta" | "media" | "baixa"; meaning: string }> = [
+  {
+    level: "alta",
+    meaning:
+      "O padrão é determinístico e quase sempre indica o problema real (ex.: chave sk_live_ literal). Trate como verdadeiro até provar o contrário.",
+  },
+  {
+    level: "media",
+    meaning:
+      "O padrão é reconhecido, mas depende de contexto fora do arquivo (proxy, middleware, sanitização em outra camada). Confira antes de agir.",
+  },
+  {
+    level: "baixa",
+    meaning:
+      "Depende de interpretação do modelo sobre a intenção do código (ex.: quem deveria poder chamar esta rota). Use como pergunta a investigar, não como veredito.",
+  },
+];
+
+/** Declaração explícita sobre padrões e ferramentas — o que é e o que não é. */
+export const STANDARDS_STATEMENT: Array<{ title: string; body: string }> = [
+  {
+    title: "Classificação: SAST assistido por IA",
+    body:
+      "A análise combina verificações estáticas determinísticas (regex e AST leve, executadas no navegador antes de qualquer chamada de IA) com revisão heurística de um modelo de linguagem. Não é DAST, não é pentest e não substitui uma ferramenta certificada como Semgrep, CodeQL, SonarQube ou Snyk.",
+  },
+  {
+    title: "Referências usadas",
+    body:
+      "Os critérios de cada categoria são mapeados para CWE (Common Weakness Enumeration, MITRE) e OWASP Top 10 2021 / ASVS 4.0. As referências são a base do critério, não um selo de conformidade: não somos certificados por nenhuma dessas organizações.",
+  },
+  {
+    title: "Ferramentas de terceiros",
+    body:
+      "Nenhuma ferramenta externa de scanning é executada. Não consultamos bases de CVE, não rodamos linters do seu projeto e não usamos os resultados de scanners comerciais.",
+  },
+  {
+    title: "Taxa de falso positivo",
+    body:
+      "Não publicamos um número porque não medimos em benchmark auditado (OWASP Benchmark, Juliet ou equivalente). Em vez de uma métrica não verificável, cada categoria declara seu risco típico de falso positivo e seu nível de confiança.",
+  },
+];
