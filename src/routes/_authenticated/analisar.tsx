@@ -202,6 +202,11 @@ function Analisar() {
             <Link to="/exemplo-projeto" className="font-medium text-primary underline">
               Ver exemplo de projeto completo analisado
             </Link>
+            <span>·</span>
+            <Link to="/exemplos-por-stack" className="font-medium text-primary underline">
+              Ver casos reproduzíveis por stack (backend, auth, banco, testes, CI/CD)
+            </Link>
+
 
           </div>
         </div>
