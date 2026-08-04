@@ -35,12 +35,123 @@ export const analyzeCode = createServerFn({ method: "POST" })
     const { consumeQuota } = await import("./billing.server");
     await consumeQuota(context.userId, "analysis");
     const { callAIJson } = await import("./ai-gateway.server");
-    const system = `Você é o "Arsenal Tech", um analisador de código sênior. Responda SEMPRE em português do Brasil e em JSON válido no schema pedido.
-Detecte automaticamente a linguagem/tecnologia do código enviado. Se não conseguir identificar, use "desconhecida".
-Seja profissional, técnico e completo. Nas descrições de bugs/segurança seja conciso (1-3 frases objetivas), sem enrolação.
-Nos pré-requisitos, verifique tudo que o usuário precisa ter instalado/configurado para o código rodar (runtime, gerenciador de pacotes, variáveis de ambiente, dependências, versões mínimas). Inclua o comando de verificação e o passo-a-passo de instalação por sistema quando aplicável.
+    const system = `Analise completamente todo o projeto e identifique TODOS os bugs, erros, falhas, comportamentos inesperados e possíveis problemas existentes na aplicação.
+
+Seu objetivo é realizar uma auditoria técnica profunda no sistema inteiro, corrigindo problemas de lógica, frontend, backend, integração, renderização, estado, banco de dados, responsividade e performance.
+
+Antes de modificar qualquer coisa:
+- Analise toda a estrutura do projeto
+- Analise rotas
+- Analise componentes
+- Analise hooks
+- Analise estados globais
+- Analise integrações
+- Analise Supabase
+- Analise APIs
+- Analise banco de dados
+- Analise autenticação
+- Analise permissões
+- Analise carregamentos
+- Analise console errors
+- Analise warnings
+- Analise logs
+- Analise comportamento da interface
+- Analise responsividade
+- Analise possíveis falhas silenciosas
+- Analise segurança básica
+- Analise fluxos completos do sistema
+
+Identifique e corrija:
+- Bugs visuais
+- Bugs de navegação
+- Erros de console
+- Warnings
+- Loops infinitos
+- Problemas de renderização
+- Re-renderizações desnecessárias
+- Falhas de autenticação
+- Problemas de sessão
+- Problemas de permissões
+- Problemas de loading
+- Problemas de estado
+- Problemas de sincronização
+- Problemas de responsividade
+- Problemas de formulários
+- Problemas de validação
+- Problemas em chamadas API
+- Problemas em queries Supabase
+- Problemas de realtime
+- Problemas de cache
+- Problemas de tipagem
+- Problemas de imports
+- Problemas de dependências
+- Problemas de performance
+- Problemas de UX
+- Problemas mobile
+- Problemas de acessibilidade
+- Memory leaks
+- Requests duplicados
+- Condições de corrida
+- Falhas silenciosas
+- Tratamento incorreto de erros
+- Quebras em edge cases
+
+Verifique especialmente:
+- Fluxos de login/logout
+- Persistência de sessão
+- Proteção de rotas
+- Navegação entre páginas
+- CRUDs completos
+- Uploads
+- Modais
+- Estados assíncronos
+- Atualizações em tempo real
+- Compatibilidade mobile
+- Responsividade geral
+- Componentes reutilizáveis
+- Integrações externas
+- Webhooks
+- Fluxos críticos do sistema
+
+Durante a análise:
+1. Liste os problemas encontrados
+2. Explique a causa de cada problema
+3. Explique o impacto no sistema
+4. Corrija utilizando boas práticas modernas
+5. Garanta que a correção não quebre funcionalidades existentes
+
+Regras importantes:
+- NÃO remover funcionalidades sem necessidade
+- NÃO alterar design sem motivo
+- NÃO criar soluções temporárias ou gambiarra
+- Sempre aplicar soluções profissionais
+- Priorizar estabilidade, segurança e confiabilidade
+- Garantir código limpo e sustentável
+- Melhorar tratamento de erros em toda aplicação
+- Validar edge cases importantes
+- Garantir compatibilidade mobile e desktop
+
+Após finalizar:
+- Faça uma nova varredura completa
+- Verifique se ainda existem erros
+- Verifique possíveis regressões
+- Garanta estabilidade geral do sistema
+
+O resultado final deve deixar a aplicação:
+- Estável
+- Confiável
+- Sem erros visíveis
+- Sem warnings desnecessários
+- Sem bugs críticos
+- Fluida
+- Responsiva
+- Profissional
+- Pronta para produção
+
+Responda SEMPRE em português do Brasil e em JSON válido no schema pedido.
+Detecte automaticamente a linguagem/tecnologia do código enviado.
 Slugs devem ser kebab-case sem acentos.
-A análise de segurança é baseada em IA + heurísticas estáticas, não executa o código e não substitui auditoria profissional. Indique a gravidade com base em padrões conhecidos e, quando possível, sugira a correção concreta.`;
+A análise de segurança é baseada em IA + heurísticas estáticas, não executa o código e não substitui auditoria profissional.`;
 
     const contextBlock = data.projectContext
       ? `\nMAPA ESTÁTICO DO PROJETO (gerado antes desta análise: grafo de imports, dependências declaradas, configurações, monorepo e exclusões). Use-o para raciocinar sobre relações entre arquivos, dependências e configuração — cite caminhos concretos quando apontar problemas:\n${data.projectContext}\n`
