@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Github, ShieldCheck, BookOpen, Search, Zap, FileCode2 } from "lucide-react";
 import { OutputShowcase } from "@/components/OutputShowcase";
-import { PLANS } from "@/lib/plans";
 
 
 
