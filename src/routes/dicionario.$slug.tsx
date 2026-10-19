@@ -35,7 +35,7 @@ export const Route = createFileRoute("/dicionario/$slug")({
       </div>
     </div>
   ),
-  errorComponent: ({ error }) => <div className="p-8">Erro: {error.message}</div>,
+  errorComponent: ({ error }) => <div className="p-8">Erro: {(error as Error).message}</div>,
 });
 
 function Detail() {
