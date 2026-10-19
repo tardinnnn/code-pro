@@ -1,7 +1,7 @@
 import { createFileRoute, Link, ClientOnly } from "@tanstack/react-router";
 import { lazy, Suspense } from "react";
 import { AppTopBar } from "@/components/AppMenu";
-import { TiltCard } from "@/components/TiltCard";
+import { TiltCard, MouseParallax } from "@/components/TiltCard";
 import { ArrowRight, FileCode2, GraduationCap, Search, BookMarked, Stethoscope, Github } from "lucide-react";
 
 const HeroScene = lazy(() => import("@/components/HeroScene"));
