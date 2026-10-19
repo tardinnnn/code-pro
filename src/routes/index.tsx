@@ -1,6 +1,10 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, ClientOnly } from "@tanstack/react-router";
+import { lazy, Suspense } from "react";
 import { AppTopBar } from "@/components/AppMenu";
+import { TiltCard } from "@/components/TiltCard";
 import { ArrowRight, FileCode2, GraduationCap, Search, BookMarked, Stethoscope, Github } from "lucide-react";
+
+const HeroScene = lazy(() => import("@/components/HeroScene"));
 
 export const Route = createFileRoute("/")({
   component: Landing,
@@ -27,44 +31,46 @@ const TILES = [
 
 function Landing() {
   return (
-    <div className="min-h-screen relative overflow-hidden">
-      <div className="absolute inset-0 grid-bg opacity-30 [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
+    <div className="relative min-h-[260vh]">
+      <div className="fixed inset-0 z-0">
+        <ClientOnly fallback={null}>
+          <Suspense fallback={null}>
+            <HeroScene />
+          </Suspense>
+        </ClientOnly>
+      </div>
 
-      <AppTopBar />
-
-      <main className="relative z-10 mx-auto grid max-w-6xl items-center gap-12 px-6 pt-10 pb-16 lg:grid-cols-[1fr_1.1fr] lg:pt-20">
-        <section>
-          <h1 className="text-4xl font-bold leading-tight sm:text-6xl">
-            Seu laboratório<br />
-            <span className="text-gradient">de código.</span>
-          </h1>
-          <p className="mt-5 max-w-md text-muted-foreground">
-            Analise, estude e publique — tudo em um só lugar.
-          </p>
-          <Link
-            to="/analisar"
-            className="mt-8 inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground transition hover:opacity-90"
-          >
-            Começar uma análise <ArrowRight className="h-4 w-4" />
-          </Link>
-        </section>
-
-        <section className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {TILES.map((t) => (
+      <div className="sticky top-0 z-10 min-h-screen">
+        <AppTopBar />
+        <main className="mx-auto grid max-w-6xl items-center gap-12 px-6 pt-10 pb-16 lg:grid-cols-[1fr_1.1fr] lg:pt-20">
+          <section>
+            <h1 className="text-4xl font-bold leading-tight sm:text-6xl">
+              Seu laboratório<br />
+              <span className="text-gradient">de código.</span>
+            </h1>
+            <p className="mt-5 max-w-md text-muted-foreground">Analise, estude e publique — tudo em um só lugar.</p>
             <Link
-              key={t.to}
-              to={t.to}
-              className="group rounded-xl border border-border bg-card/70 p-5 backdrop-blur transition hover:-translate-y-0.5 hover:border-primary/50"
+              to="/analisar"
+              className="mt-8 inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground shadow-[0_0_30px_-4px_var(--color-primary)] transition hover:opacity-90"
             >
-              <div className="grid h-10 w-10 place-items-center rounded-lg bg-primary/10 text-primary transition group-hover:bg-primary group-hover:text-primary-foreground">
-                <t.icon className="h-5 w-5" />
-              </div>
-              <h3 className="mt-4 font-semibold">{t.title}</h3>
-              <p className="mt-1 text-xs text-muted-foreground">{t.desc}</p>
+              Começar uma análise <ArrowRight className="h-4 w-4" />
             </Link>
-          ))}
-        </section>
-      </main>
+            <p className="mt-10 text-xs text-muted-foreground">Role a página para girar a cena 360°</p>
+          </section>
+
+          <section className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+            {TILES.map((t) => (
+              <TiltCard key={t.to} to={t.to}>
+                <div className="grid h-10 w-10 place-items-center rounded-lg bg-primary/10 text-primary transition group-hover:bg-primary group-hover:text-primary-foreground">
+                  <t.icon className="h-5 w-5" />
+                </div>
+                <h3 className="mt-4 font-semibold">{t.title}</h3>
+                <p className="mt-1 text-xs text-muted-foreground">{t.desc}</p>
+              </TiltCard>
+            ))}
+          </section>
+        </main>
+      </div>
     </div>
   );
 }
