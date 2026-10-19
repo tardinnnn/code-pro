@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Github, ShieldCheck, BookOpen, Search, Zap, FileCode2 } from "lucide-react";
-import { useSession } from "@/hooks/use-session";
 import { OutputShowcase } from "@/components/OutputShowcase";
 import { PLANS } from "@/lib/plans";
 
@@ -19,7 +18,6 @@ export const Route = createFileRoute("/")({
 });
 
 function Landing() {
-  const { isAuthenticated, loading } = useSession();
   return (
     <div className="min-h-screen relative overflow-hidden">
 

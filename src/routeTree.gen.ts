@@ -28,7 +28,6 @@ import { Route as AuthenticatedPesquisarRouteImport } from './routes/_authentica
 import { Route as AuthenticatedHubRouteImport } from './routes/_authenticated/hub'
 import { Route as AuthenticatedGithubRouteImport } from './routes/_authenticated/github'
 import { Route as AuthenticatedGitDoctorRouteImport } from './routes/_authenticated/git-doctor'
-import { Route as AuthenticatedContaRouteImport } from './routes/_authenticated/conta'
 import { Route as AuthenticatedAprenderRouteImport } from './routes/_authenticated/aprender'
 import { Route as AuthenticatedAnalisarRouteImport } from './routes/_authenticated/analisar'
 
@@ -126,11 +125,6 @@ const AuthenticatedGitDoctorRoute = AuthenticatedGitDoctorRouteImport.update({
   path: '/git-doctor',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedContaRoute = AuthenticatedContaRouteImport.update({
-  id: '/conta',
-  path: '/conta',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedAprenderRoute = AuthenticatedAprenderRouteImport.update({
   id: '/aprender',
   path: '/aprender',
@@ -157,7 +151,6 @@ export interface FileRoutesByFullPath {
   '/termos': typeof TermosRoute
   '/analisar': typeof AuthenticatedAnalisarRoute
   '/aprender': typeof AuthenticatedAprenderRoute
-  '/conta': typeof AuthenticatedContaRoute
   '/git-doctor': typeof AuthenticatedGitDoctorRoute
   '/github': typeof AuthenticatedGithubRoute
   '/hub': typeof AuthenticatedHubRoute
@@ -180,7 +173,6 @@ export interface FileRoutesByTo {
   '/termos': typeof TermosRoute
   '/analisar': typeof AuthenticatedAnalisarRoute
   '/aprender': typeof AuthenticatedAprenderRoute
-  '/conta': typeof AuthenticatedContaRoute
   '/git-doctor': typeof AuthenticatedGitDoctorRoute
   '/github': typeof AuthenticatedGithubRoute
   '/hub': typeof AuthenticatedHubRoute
@@ -205,7 +197,6 @@ export interface FileRoutesById {
   '/termos': typeof TermosRoute
   '/_authenticated/analisar': typeof AuthenticatedAnalisarRoute
   '/_authenticated/aprender': typeof AuthenticatedAprenderRoute
-  '/_authenticated/conta': typeof AuthenticatedContaRoute
   '/_authenticated/git-doctor': typeof AuthenticatedGitDoctorRoute
   '/_authenticated/github': typeof AuthenticatedGithubRoute
   '/_authenticated/hub': typeof AuthenticatedHubRoute
@@ -230,7 +221,6 @@ export interface FileRouteTypes {
     | '/termos'
     | '/analisar'
     | '/aprender'
-    | '/conta'
     | '/git-doctor'
     | '/github'
     | '/hub'
@@ -253,7 +243,6 @@ export interface FileRouteTypes {
     | '/termos'
     | '/analisar'
     | '/aprender'
-    | '/conta'
     | '/git-doctor'
     | '/github'
     | '/hub'
@@ -277,7 +266,6 @@ export interface FileRouteTypes {
     | '/termos'
     | '/_authenticated/analisar'
     | '/_authenticated/aprender'
-    | '/_authenticated/conta'
     | '/_authenticated/git-doctor'
     | '/_authenticated/github'
     | '/_authenticated/hub'
@@ -439,13 +427,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedGitDoctorRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/conta': {
-      id: '/_authenticated/conta'
-      path: '/conta'
-      fullPath: '/conta'
-      preLoaderRoute: typeof AuthenticatedContaRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/aprender': {
       id: '/_authenticated/aprender'
       path: '/aprender'
@@ -466,7 +447,6 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAnalisarRoute: typeof AuthenticatedAnalisarRoute
   AuthenticatedAprenderRoute: typeof AuthenticatedAprenderRoute
-  AuthenticatedContaRoute: typeof AuthenticatedContaRoute
   AuthenticatedGitDoctorRoute: typeof AuthenticatedGitDoctorRoute
   AuthenticatedGithubRoute: typeof AuthenticatedGithubRoute
   AuthenticatedHubRoute: typeof AuthenticatedHubRoute
@@ -476,7 +456,6 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAnalisarRoute: AuthenticatedAnalisarRoute,
   AuthenticatedAprenderRoute: AuthenticatedAprenderRoute,
-  AuthenticatedContaRoute: AuthenticatedContaRoute,
   AuthenticatedGitDoctorRoute: AuthenticatedGitDoctorRoute,
   AuthenticatedGithubRoute: AuthenticatedGithubRoute,
   AuthenticatedHubRoute: AuthenticatedHubRoute,

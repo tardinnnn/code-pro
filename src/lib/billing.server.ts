@@ -9,7 +9,7 @@ export class QuotaError extends Error {
   used: number | null;
   constructor(feature: Feature, plan: PlanId, limit: number | null, used: number | null) {
     super(
-      `LIMITE_ATINGIDO: você usou ${used ?? "?"} de ${limit ?? "?"} deste recurso no plano ${plan.toUpperCase()} neste mês. Faça upgrade em /planos para continuar.`,
+      `LIMITE_ATINGIDO: você usou ${used ?? "?"} de ${limit ?? "?"} deste recurso no plano ${plan.toUpperCase()} neste mês. para continuar.`,
     );
     this.name = "QuotaError";
     this.plan = plan;
