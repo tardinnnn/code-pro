@@ -2,6 +2,7 @@ import { createFileRoute, Link, ClientOnly } from "@tanstack/react-router";
 import { lazy, Suspense } from "react";
 import { AppTopBar } from "@/components/AppMenu";
 import { TiltCard, Floating } from "@/components/TiltCard";
+import { PhysicsTiles, type PhysicsBody } from "@/components/PhysicsTiles";
 import { ArrowRight, FileCode2, GraduationCap, Search, BookMarked, Stethoscope, Github } from "lucide-react";
 
 const HeroScene = lazy(() => import("@/components/HeroScene"));
@@ -28,6 +29,15 @@ const TILES = [
   { to: "/git-doctor", icon: Stethoscope, title: "Git Doctor", desc: "Resolva problemas do Git" },
   { to: "/github", icon: Github, title: "GitHub", desc: "Publique seus projetos" },
 ] as const;
+
+const BODIES: PhysicsBody[] = [
+  { depth: -60, mass: 1.4, amp: 22, speed: 0.9, phase: 0, tilt: 6 },
+  { depth: 30, mass: 0.7, amp: 18, speed: 1.3, phase: 1.9, tilt: 4 },
+  { depth: -80, mass: 2.2, amp: 26, speed: 0.7, phase: 3.8, tilt: 8 },
+  { depth: 50, mass: 1, amp: 20, speed: 1.1, phase: 5.7, tilt: 5 },
+  { depth: -90, mass: 1.8, amp: 24, speed: 0.8, phase: 7.6, tilt: 7 },
+  { depth: 40, mass: 0.9, amp: 16, speed: 1.4, phase: 9.5, tilt: 3 },
+];
 
 function Landing() {
   return (
@@ -66,18 +76,13 @@ function Landing() {
             </Floating>
           </section>
 
-          <section className="grid grid-cols-2 gap-x-10 gap-y-12 sm:grid-cols-3">
-            {TILES.map((t, i) => (
-              <Floating
-                key={t.to}
-                depth={[-48, -26, -60, -34, -70, -20][i]}
-                mass={[1.4, 0.7, 2.2, 1, 1.8, 0.9][i]}
-                amp={[14, 9, 18, 11, 16, 8][i]}
-                speed={[0.9, 1.3, 0.7, 1.1, 0.8, 1.4][i]}
-                phase={i * 1.9}
-                tilt={[6, 4, 8, 5, 7, 3][i]}
-                className={i % 3 === 1 ? "sm:translate-y-10" : i % 3 === 2 ? "sm:-translate-y-6" : ""}
-              >
+          <PhysicsTiles
+            bodies={BODIES}
+            className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3"
+            itemClassName={(i) => (i % 3 === 1 ? "sm:translate-y-10" : i % 3 === 2 ? "sm:-translate-y-6" : "")}
+            render={(i) => {
+              const t = TILES[i];
+              return (
                 <TiltCard to={t.to}>
                   <div className="grid h-11 w-11 place-items-center rounded-lg bg-primary/20 text-primary transition group-hover:bg-primary group-hover:text-primary-foreground">
                     <t.icon className="h-5 w-5" />
@@ -85,9 +90,9 @@ function Landing() {
                   <h3 className="mt-4 text-lg font-bold text-foreground">{t.title}</h3>
                   <p className="mt-1 text-xs text-foreground/75">{t.desc}</p>
                 </TiltCard>
-              </Floating>
-            ))}
-          </section>
+              );
+            }}
+          />
         </main>
       </div>
     </div>
