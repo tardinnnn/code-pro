@@ -1,0 +1,101 @@
+import { useEffect, useRef } from "react";
+
+export type PhysicsBody = {
+  depth: number; mass: number; amp: number; speed: number; phase: number; tilt: number;
+};
+
+const RESTITUTION = 0.92; // alto quique
+const REPULSION = 2600;   // força do campo
+const SPRING = 9;         // retorno à posição de origem
+const DAMP = 2.2;         // desaceleração
+
+/**
+ * Cartões com física: cada um flutua com parâmetros próprios e, ao se aproximar
+ * de outro (distância < soma dos raios), sofre repulsão e colisão elástica.
+ */
+export function PhysicsTiles({ bodies, render, className = "", itemClassName }: {
+  bodies: PhysicsBody[];
+  render: (i: number) => React.ReactNode;
+  className?: string;
+  itemClassName?: (i: number) => string;
+}) {
+  const slots = useRef<(HTMLDivElement | null)[]>([]);
+  const inner = useRef<(HTMLDivElement | null)[]>([]);
+
+  useEffect(() => {
+    const n = bodies.length;
+    const st = bodies.map(() => ({ x: 0, y: 0, vx: 0, vy: 0, hx: 0, hy: 0, r: 60 }));
+    const measure = () => slots.current.forEach((el, i) => {
+      if (!el) return;
+      const b = el.getBoundingClientRect();
+      st[i].hx = b.left + b.width / 2 + window.scrollX;
+      st[i].hy = b.top + b.height / 2;
+      st[i].r = Math.min(b.width, b.height) * 0.5;
+    });
+    measure();
+    const m = { x: 0, y: 0 }, mc = { x: 0, y: 0 };
+    const onMove = (e: PointerEvent) => {
+      m.x = (e.clientX / window.innerWidth) * 2 - 1;
+      m.y = (e.clientY / window.innerHeight) * 2 - 1;
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("resize", measure);
+    let raf = 0, last = performance.now();
+    const loop = (now: number) => {
+      const dt = Math.min((now - last) / 1000, 0.033); last = now;
+      const t = now / 1000;
+      mc.x += (m.x - mc.x) * (1 - Math.exp(-4 * dt));
+      mc.y += (m.y - mc.y) * (1 - Math.exp(-4 * dt));
+      // força de mola até o alvo (flutuação + parallax individual)
+      for (let i = 0; i < n; i++) {
+        const b = bodies[i], s = st[i], ph = t * b.speed + b.phase;
+        const tx = mc.x * b.depth + Math.sin(ph * 0.7) * b.amp * 1.4;
+        const ty = mc.y * b.depth + Math.sin(ph) * b.amp;
+        s.vx += ((tx - s.x) * SPRING / b.mass) * dt;
+        s.vy += ((ty - s.y) * SPRING / b.mass) * dt;
+      }
+      // repulsão + colisão elástica entre pares
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+        const a = st[i], c = st[j];
+        const dx = (c.hx + c.x) - (a.hx + a.x), dy = (c.hy + c.y) - (a.hy + a.y);
+        const d = Math.hypot(dx, dy) || 0.001, R = a.r + c.r;
+        if (d >= R) continue;
+        const nx = dx / d, ny = dy / d, ma = bodies[i].mass, mb = bodies[j].mass;
+        const f = REPULSION * (1 - d / R);
+        a.vx -= (nx * f / ma) * dt; a.vy -= (ny * f / ma) * dt;
+        c.vx += (nx * f / mb) * dt; c.vy += (ny * f / mb) * dt;
+        const rel = (c.vx - a.vx) * nx + (c.vy - a.vy) * ny;
+        if (rel < 0) {
+          const jImp = (-(1 + RESTITUTION) * rel) / (1 / ma + 1 / mb);
+          a.vx -= (jImp / ma) * nx; a.vy -= (jImp / ma) * ny;
+          c.vx += (jImp / mb) * nx; c.vy += (jImp / mb) * ny;
+        }
+      }
+      for (let i = 0; i < n; i++) {
+        const s = st[i], b = bodies[i], k = Math.exp(-DAMP * dt);
+        s.vx *= k; s.vy *= k;
+        s.x += s.vx * dt; s.y += s.vy * dt;
+        const el = inner.current[i];
+        if (el) {
+          const ph = t * b.speed + b.phase;
+          el.style.transform = `perspective(1000px) translate3d(${s.x}px, ${s.y}px, 0) rotateY(${mc.x * b.tilt + s.vx * 0.04}deg) rotateX(${-mc.y * b.tilt - s.vy * 0.04}deg) rotateZ(${Math.sin(ph * 0.5) * b.tilt * 0.5 + s.vx * 0.02}deg)`;
+        }
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("pointermove", onMove); window.removeEventListener("resize", measure); };
+  }, [bodies]);
+
+  return (
+    <section className={className}>
+      {bodies.map((_, i) => (
+        <div key={i} ref={(el) => { slots.current[i] = el; }} className={itemClassName?.(i)}>
+          <div ref={(el) => { inner.current[i] = el; }} className="will-change-transform" style={{ transformStyle: "preserve-3d" }}>
+            {render(i)}
+          </div>
+        </div>
+      ))}
+    </section>
+  );
+}
