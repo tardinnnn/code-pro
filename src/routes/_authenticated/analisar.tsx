@@ -1,3 +1,4 @@
+import { MoreInfo } from "@/components/MoreInfo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import CompatibilityMatrix from "@/components/CompatibilityMatrix";
 import CodePrivacyPanel from "@/components/CodePrivacyPanel";
@@ -104,12 +105,10 @@ function Analisar() {
       <div className="space-y-4">
         <div>
           <h1 className="text-3xl font-bold">Analisar código</h1>
-          <p className="mt-2 text-muted-foreground">
-            Cole um trecho ou envie um projeto inteiro em .zip. A IA detecta a linguagem, o framework e o banco de dados sozinha,
-            depois entrega um Raio-X com segurança, bugs, pré-requisitos e sugestões de refatoração.
-          </p>
+          <p className="mt-2 text-muted-foreground">Cole um trecho ou envie um .zip.</p>
         </div>
 
+        <MoreInfo title="Stacks, limites, metodologia e privacidade">
         <div className="grid gap-4 md:grid-cols-2">
           <div className="rounded-xl border border-border bg-card p-5">
             <div className="flex items-center gap-2 mb-3">
@@ -250,6 +249,7 @@ function Analisar() {
 
 
         <CodePrivacyPanel />
+        </MoreInfo>
 
       </div>
 
