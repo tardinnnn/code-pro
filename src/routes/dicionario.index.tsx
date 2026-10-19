@@ -49,7 +49,7 @@ function Dicionario() {
     <div className="min-h-screen">
       <PublicHeader
         right={
-          <Link to="/auth" className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90">
+          <Link to="/hub" className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90">
             Contribuir
           </Link>
         }
@@ -73,7 +73,7 @@ function Dicionario() {
         {list.isLoading ? (
           <div className="text-center py-16 text-muted-foreground">Carregando arsenal...</div>
         ) : list.data?.length === 0 ? (
-          <div className="text-center py-16 text-muted-foreground">Nada por aqui ainda. <Link to="/auth" className="text-primary">Entre</Link> e comece a contribuir.</div>
+          <div className="text-center py-16 text-muted-foreground">Nada por aqui ainda. <Link to="/hub" className="text-primary">Entre</Link> e comece a contribuir.</div>
         ) : (
           <div className="grid gap-3 md:grid-cols-2">
             {list.data?.map((e) => (

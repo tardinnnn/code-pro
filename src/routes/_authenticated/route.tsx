@@ -1,22 +1,14 @@
-import { createFileRoute, Outlet, Link, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
+import { createFileRoute, Outlet, Link, useRouterState } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { LayoutDashboard, FileCode2, Github, GraduationCap, Search, BookMarked, LogOut, Zap, Stethoscope, Library, User, ArrowLeft } from "lucide-react";
-import PlanWidget from "@/components/PlanWidget";
-import UpgradeDialog from "@/components/UpgradeDialog";
-import { useUpgradePrompt, closeUpgrade } from "@/lib/upgrade-prompt";
-import { useQueryClient } from "@tanstack/react-query";
+import { LayoutDashboard, FileCode2, Github, GraduationCap, Search, BookMarked, Zap, Stethoscope, Library, ArrowLeft } from "lucide-react";
+import { ensurePersonalSession } from "@/lib/personal-session";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
   beforeLoad: async () => {
-    // Sessão persistida (localStorage) + refresh automático: só redireciona
-    // quando realmente não há sessão. Falhas de rede não deslogam o usuário.
-    const { data: sessionData } = await supabase.auth.getSession();
-    if (sessionData.session?.user) return { user: sessionData.session.user };
-
-    const { data, error } = await supabase.auth.getUser();
-    if (error || !data.user) throw redirect({ to: "/auth" });
-    return { user: data.user };
+    await ensurePersonalSession();
+    const { data } = await supabase.auth.getSession();
+    return { user: data.session?.user ?? null };
   },
 
   component: AppLayout,
@@ -31,25 +23,13 @@ const NAV = [
   { to: "/dicionario", label: "Dicionário", icon: BookMarked },
   { to: "/git-doctor", label: "Git Doctor", icon: Stethoscope },
   { to: "/github", label: "GitHub", icon: Github },
-  { to: "/conta", label: "Minha conta", icon: User },
 ] as const;
 
 function AppLayout() {
-  const nav = useNavigate();
-  const qc = useQueryClient();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const upgradeMsg = useUpgradePrompt();
-
-  async function signOut() {
-    await qc.cancelQueries();
-    qc.clear();
-    await supabase.auth.signOut();
-    nav({ to: "/auth", replace: true });
-  }
 
   return (
     <div className="min-h-screen flex">
-      <UpgradeDialog open={!!upgradeMsg} onClose={closeUpgrade} message={upgradeMsg ?? undefined} />
       <aside className="hidden md:flex w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
         <Link to="/hub" className="flex items-center gap-2 px-5 py-5 border-b border-sidebar-border">
           <div className="grid h-8 w-8 place-items-center rounded-lg bg-primary/15 text-primary"><Zap className="h-4 w-4" /></div>
@@ -65,10 +45,6 @@ function AppLayout() {
             );
           })}
         </nav>
-        <PlanWidget />
-        <button onClick={signOut} className="m-3 flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground">
-          <LogOut className="h-4 w-4" /> Sair
-        </button>
       </aside>
       <div className="flex-1 min-w-0">
         <div className="sticky top-0 z-40 flex items-center justify-end border-b border-border bg-background/95 px-4 py-3 backdrop-blur">
