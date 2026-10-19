@@ -12,7 +12,6 @@ import { Upload, FileCode2, ShieldAlert, Bug, Sparkles, BookOpen, Loader2, Packa
 import { analyzeCode, type AnalysisResult } from "@/lib/ai.functions";
 import CodeBlock, { markdownCodeComponents } from "@/components/CodeBlock";
 import CodeWorkspace, { type WorkspaceFile } from "@/components/CodeWorkspace";
-import UpgradeDialog from "@/components/UpgradeDialog";
 import { useSubscription, isQuotaError } from "@/hooks/use-subscription";
 import { proseCompact } from "@/lib/prose";
 
@@ -101,7 +100,6 @@ function Analisar() {
 
   return (
     <div className="space-y-6">
-      <UpgradeDialog open={!!quotaMsg} onClose={() => setQuotaMsg(null)} message={quotaMsg ?? undefined} />
 
       <div className="space-y-4">
         <div>
