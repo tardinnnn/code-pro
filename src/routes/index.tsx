@@ -1,7 +1,7 @@
 import { createFileRoute, Link, ClientOnly } from "@tanstack/react-router";
 import { lazy, Suspense } from "react";
 import { AppTopBar } from "@/components/AppMenu";
-import { TiltCard, MouseParallax } from "@/components/TiltCard";
+import { TiltCard, Floating } from "@/components/TiltCard";
 import { ArrowRight, FileCode2, GraduationCap, Search, BookMarked, Stethoscope, Github } from "lucide-react";
 
 const HeroScene = lazy(() => import("@/components/HeroScene"));
@@ -42,37 +42,52 @@ function Landing() {
 
       <div className="sticky top-0 z-10 min-h-screen">
         <AppTopBar />
-        <main className="mx-auto grid max-w-6xl items-center gap-12 px-6 pt-10 pb-16 lg:grid-cols-[1fr_1.1fr] lg:pt-20">
-          <MouseParallax depth={28}>
-          <section className="rounded-3xl border border-border/60 bg-background/70 p-8 shadow-2xl backdrop-blur-md">
-            <h1 className="text-4xl font-bold leading-tight sm:text-6xl" style={{ transform: "translateZ(60px)" }}>
-              Seu laboratório<br />
-              <span className="text-gradient">de código.</span>
-            </h1>
-            <p className="mt-5 max-w-md text-foreground/85">Analise, estude e publique — tudo em um só lugar.</p>
-            <Link
-              to="/analisar"
-              className="mt-8 inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground shadow-[0_0_30px_-4px_var(--color-primary)] transition hover:opacity-90"
-            >
-              Começar uma análise <ArrowRight className="h-4 w-4" />
-            </Link>
-            <p className="mt-8 text-xs text-muted-foreground">Mexa o mouse e role a página para girar a cena 360°</p>
+        <main className="mx-auto grid max-w-6xl items-center gap-16 px-6 pt-10 pb-16 lg:grid-cols-[1fr_1.1fr] lg:pt-20">
+          <section>
+            <Floating depth={34} mass={1.6} amp={10} speed={0.8} phase={0} tilt={5}>
+              <h1 className="text-5xl font-bold leading-tight drop-shadow-[0_6px_30px_var(--color-background)] sm:text-7xl">
+                Seu laboratório<br />
+                <span className="text-gradient">de código.</span>
+              </h1>
+            </Floating>
+            <Floating depth={22} mass={1.1} amp={7} speed={1.1} phase={1.7} tilt={3}>
+              <p className="mt-5 max-w-md text-lg text-foreground/90 drop-shadow-[0_2px_12px_var(--color-background)]">Analise, estude e publique — tudo em um só lugar.</p>
+            </Floating>
+            <Floating depth={16} mass={0.8} amp={6} speed={1.3} phase={3.1} tilt={4} className="w-fit">
+              <Link
+                to="/analisar"
+                className="mt-8 inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground shadow-[0_0_30px_-4px_var(--color-primary)] transition hover:opacity-90"
+              >
+                Começar uma análise <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Floating>
+            <Floating depth={10} mass={2} amp={4} speed={0.6} phase={4.4} tilt={2}>
+              <p className="mt-8 text-xs text-muted-foreground">Mexa o mouse e role a página para acelerar o giro</p>
+            </Floating>
           </section>
-          </MouseParallax>
 
-          <MouseParallax depth={-40}>
-          <section className="grid grid-cols-2 gap-5 sm:grid-cols-3">
+          <section className="grid grid-cols-2 gap-x-10 gap-y-12 sm:grid-cols-3">
             {TILES.map((t, i) => (
-              <TiltCard key={t.to} to={t.to} className={i % 3 === 1 ? "sm:translate-y-8" : i % 3 === 2 ? "sm:-translate-y-4" : ""}>
-                <div className="grid h-11 w-11 place-items-center rounded-lg bg-primary/20 text-primary transition group-hover:bg-primary group-hover:text-primary-foreground">
-                  <t.icon className="h-5 w-5" />
-                </div>
-                <h3 className="mt-4 text-lg font-bold text-foreground">{t.title}</h3>
-                <p className="mt-1 text-xs text-foreground/75">{t.desc}</p>
-              </TiltCard>
+              <Floating
+                key={t.to}
+                depth={[-48, -26, -60, -34, -70, -20][i]}
+                mass={[1.4, 0.7, 2.2, 1, 1.8, 0.9][i]}
+                amp={[14, 9, 18, 11, 16, 8][i]}
+                speed={[0.9, 1.3, 0.7, 1.1, 0.8, 1.4][i]}
+                phase={i * 1.9}
+                tilt={[6, 4, 8, 5, 7, 3][i]}
+                className={i % 3 === 1 ? "sm:translate-y-10" : i % 3 === 2 ? "sm:-translate-y-6" : ""}
+              >
+                <TiltCard to={t.to}>
+                  <div className="grid h-11 w-11 place-items-center rounded-lg bg-primary/20 text-primary transition group-hover:bg-primary group-hover:text-primary-foreground">
+                    <t.icon className="h-5 w-5" />
+                  </div>
+                  <h3 className="mt-4 text-lg font-bold text-foreground">{t.title}</h3>
+                  <p className="mt-1 text-xs text-foreground/75">{t.desc}</p>
+                </TiltCard>
+              </Floating>
             ))}
           </section>
-          </MouseParallax>
         </main>
       </div>
     </div>

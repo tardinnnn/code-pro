@@ -69,3 +69,38 @@ export function MouseParallax({ depth, children, className = "" }: { depth: numb
   }, [depth]);
   return <div ref={ref} className={`will-change-transform ${className}`} style={{ transformStyle: "preserve-3d" }}>{children}</div>;
 }
+
+/**
+ * Elemento "com vida própria": flutuação contínua (idle) + parallax do mouse,
+ * cada um com massa (suavização), profundidade, fase e amplitude próprias.
+ */
+export function Floating({
+  depth = 20, mass = 1, amp = 10, speed = 1, phase = 0, tilt = 4, children, className = "",
+}: { depth?: number; mass?: number; amp?: number; speed?: number; phase?: number; tilt?: number; children: React.ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const t = { x: 0, y: 0 }, c = { x: 0, y: 0 };
+    const onMove = (e: PointerEvent) => {
+      t.x = (e.clientX / window.innerWidth) * 2 - 1;
+      t.y = (e.clientY / window.innerHeight) * 2 - 1;
+    };
+    window.addEventListener("pointermove", onMove);
+    let raf = 0, last = performance.now();
+    const loop = (now: number) => {
+      const dt = Math.min((now - last) / 1000, 0.05); last = now;
+      const k = 1 - Math.exp((-5 / mass) * dt);
+      c.x += (t.x - c.x) * k;
+      c.y += (t.y - c.y) * k;
+      const s = now / 1000 * speed + phase;
+      const fx = Math.sin(s * 0.7) * amp * 0.6;
+      const fy = Math.sin(s) * amp;
+      const rz = Math.sin(s * 0.5) * tilt * 0.5;
+      if (ref.current)
+        ref.current.style.transform = `perspective(1000px) translate3d(${c.x * depth + fx}px, ${c.y * depth + fy}px, 0) rotateY(${c.x * tilt + Math.sin(s * 0.6) * tilt}deg) rotateX(${-c.y * tilt + Math.cos(s * 0.8) * tilt * 0.6}deg) rotateZ(${rz}deg)`;
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("pointermove", onMove); };
+  }, [depth, mass, amp, speed, phase, tilt]);
+  return <div ref={ref} className={`will-change-transform ${className}`} style={{ transformStyle: "preserve-3d" }}>{children}</div>;
+}
