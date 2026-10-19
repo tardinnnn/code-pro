@@ -4,10 +4,10 @@ export type PhysicsBody = {
   depth: number; mass: number; amp: number; speed: number; phase: number; tilt: number;
 };
 
-const RESTITUTION = 0.92; // alto quique
-const REPULSION = 2600;   // força do campo
+const RESTITUTION = 1.15; // quique forte (impulso extra no choque)
+const REPULSION = 9000;   // força do campo
 const SPRING = 9;         // retorno à posição de origem
-const DAMP = 2.2;         // desaceleração
+const DAMP = 1.6;         // desaceleração
 
 /**
  * Cartões com física: cada um flutua com parâmetros próprios e, ao se aproximar
@@ -24,13 +24,14 @@ export function PhysicsTiles({ bodies, render, className = "", itemClassName }: 
 
   useEffect(() => {
     const n = bodies.length;
-    const st = bodies.map(() => ({ x: 0, y: 0, vx: 0, vy: 0, hx: 0, hy: 0, r: 60 }));
+    const st = bodies.map(() => ({ x: 0, y: 0, vx: 0, vy: 0, hx: 0, hy: 0, r: 60, w: 120, h: 120 }));
     const measure = () => slots.current.forEach((el, i) => {
       if (!el) return;
       const b = el.getBoundingClientRect();
       st[i].hx = b.left + b.width / 2 + window.scrollX;
       st[i].hy = b.top + b.height / 2;
       st[i].r = Math.min(b.width, b.height) * 0.5;
+      st[i].w = b.width; st[i].h = b.height;
     });
     measure();
     const m = { x: 0, y: 0 }, mc = { x: 0, y: 0 };
@@ -54,26 +55,34 @@ export function PhysicsTiles({ bodies, render, className = "", itemClassName }: 
         s.vx += ((tx - s.x) * SPRING / b.mass) * dt;
         s.vy += ((ty - s.y) * SPRING / b.mass) * dt;
       }
-      // repulsão + colisão elástica entre pares
+      // colisão por caixa (sem sobreposição): o choque nasce no primeiro toque
+      const GAP = 6;
       for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
         const a = st[i], c = st[j];
         const dx = (c.hx + c.x) - (a.hx + a.x), dy = (c.hy + c.y) - (a.hy + a.y);
-        const d = Math.hypot(dx, dy) || 0.001, R = a.r + c.r;
-        if (d >= R) continue;
-        const nx = dx / d, ny = dy / d, ma = bodies[i].mass, mb = bodies[j].mass;
-        const f = REPULSION * (1 - d / R);
+        const ox = (a.w + c.w) / 2 + GAP - Math.abs(dx);
+        const oy = (a.h + c.h) / 2 + GAP - Math.abs(dy);
+        if (ox <= 0 || oy <= 0) continue;
+        const ma = bodies[i].mass, mb = bodies[j].mass, inv = 1 / ma + 1 / mb;
+        let nx = 0, ny = 0, pen = 0;
+        if (ox < oy) { nx = dx >= 0 ? 1 : -1; pen = ox; } else { ny = dy >= 0 ? 1 : -1; pen = oy; }
+        // separação imediata: ninguém invade o espaço do outro
+        a.x -= nx * pen * (1 / ma) / inv; a.y -= ny * pen * (1 / ma) / inv;
+        c.x += nx * pen * (1 / mb) / inv; c.y += ny * pen * (1 / mb) / inv;
+        // campo de repulsão
+        const f = REPULSION * (1 + pen / 10);
         a.vx -= (nx * f / ma) * dt; a.vy -= (ny * f / ma) * dt;
         c.vx += (nx * f / mb) * dt; c.vy += (ny * f / mb) * dt;
+        // impulso elástico + chute mínimo para todo toque gerar choque visível
         const rel = (c.vx - a.vx) * nx + (c.vy - a.vy) * ny;
-        if (rel < 0) {
-          const jImp = (-(1 + RESTITUTION) * rel) / (1 / ma + 1 / mb);
-          a.vx -= (jImp / ma) * nx; a.vy -= (jImp / ma) * ny;
-          c.vx += (jImp / mb) * nx; c.vy += (jImp / mb) * ny;
-        }
+        const jImp = (-(1 + RESTITUTION) * Math.min(rel, 0) + 160) / inv;
+        a.vx -= (jImp / ma) * nx; a.vy -= (jImp / ma) * ny;
+        c.vx += (jImp / mb) * nx; c.vy += (jImp / mb) * ny;
       }
       for (let i = 0; i < n; i++) {
         const s = st[i], b = bodies[i], k = Math.exp(-DAMP * dt);
         s.vx *= k; s.vy *= k;
+        const sp = Math.hypot(s.vx, s.vy); if (sp > 1400) { s.vx *= 1400 / sp; s.vy *= 1400 / sp; }
         s.x += s.vx * dt; s.y += s.vy * dt;
         const el = inner.current[i];
         if (el) {
