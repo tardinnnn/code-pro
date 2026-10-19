@@ -297,18 +297,7 @@ function QuestoesPage() {
 function Shell({ isAuthenticated, children }: { isAuthenticated: boolean; children: React.ReactNode }) {
   return (
     <div className="min-h-screen">
-      <PublicHeader
-        right={
-          <div className="flex items-center gap-3 text-sm">
-            <Link to="/dicionario" className="text-muted-foreground hover:text-foreground">Dicionário</Link>
-            {isAuthenticated ? (
-              <Link to="/hub" className="rounded-lg border border-border px-4 py-2 font-medium hover:bg-secondary">Painel</Link>
-            ) : (
-              <Link to="/hub" className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground hover:opacity-90">Entrar</Link>
-            )}
-          </div>
-        }
-      />
+      <PublicHeader />
       <main className="max-w-6xl mx-auto px-6 py-8">{children}</main>
     </div>
   );
