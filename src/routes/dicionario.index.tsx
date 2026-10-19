@@ -47,13 +47,7 @@ function Dicionario() {
 
   return (
     <div className="min-h-screen">
-      <PublicHeader
-        right={
-          <Link to="/hub" className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90">
-            Contribuir
-          </Link>
-        }
-      />
+      <PublicHeader />
       <main className="max-w-5xl mx-auto px-6 py-10 space-y-6">
         <div>
           <h1 className="text-4xl font-bold flex items-center gap-3"><BookMarked className="h-8 w-8 text-primary" /> Dicionário Global</h1>

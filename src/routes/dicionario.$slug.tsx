@@ -42,13 +42,7 @@ function Detail() {
   const { entry } = Route.useLoaderData();
   return (
     <div className="min-h-screen">
-      <PublicHeader
-        right={
-          <Link to="/dicionario" className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1">
-            <Zap className="h-4 w-4" /> Dicionário
-          </Link>
-        }
-      />
+      <PublicHeader />
       <main className="max-w-3xl mx-auto px-6 py-10 space-y-6">
         <div>
           <div className="flex items-center gap-2 mb-3 text-xs">
