@@ -53,7 +53,7 @@ function Landing() {
       <div className="sticky top-0 z-10 min-h-screen">
         <AppTopBar />
         <main className="mx-auto grid max-w-6xl items-center gap-16 px-6 pt-10 pb-16 lg:grid-cols-[1fr_1.1fr] lg:pt-20">
-          <section className="lg:-ml-24 xl:-ml-40">
+          <section className="lg:-ml-10 lg:pr-16">
             <Floating depth={34} mass={1.6} amp={10} speed={0.8} phase={0} tilt={5}>
               <h1 className="text-5xl font-bold leading-tight drop-shadow-[0_6px_30px_var(--color-background)] sm:text-7xl">
                 Seu laboratório<br />
