@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppTopBar } from "@/components/AppMenu";
-import { createFileRoute } from '@tanstack/react-router'
 import { ArrowRight, FileCode2, GraduationCap, Search, BookMarked, Stethoscope, Github } from "lucide-react";
 
 export const Route = createFileRoute("/")({
