@@ -10,7 +10,7 @@ export function useSubscription() {
     queryFn: () => fetcher({}),
     staleTime: 30_000,
   });
-  const plan = query.data?.plan ?? "free";
+  const plan = query.data?.plan ?? "premium";
   return { ...query, plan, planDef: PLANS[plan] };
 }
 

@@ -50,7 +50,7 @@ async function assertPlanAllowsGithub(userId: string) {
   const plan = await getPlan(userId);
   if (plan === "free") {
     throw new Error(
-      "LIMITE_ATINGIDO: publicar no GitHub está disponível nos planos Pro e Premium. Faça upgrade em /planos.",
+      "LIMITE_ATINGIDO: publicar no GitHub está disponível nos planos Pro e Premium. ",
     );
   }
   return plan;

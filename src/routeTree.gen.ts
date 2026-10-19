@@ -9,77 +9,35 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as TermosRouteImport } from './routes/termos'
-import { Route as QuestoesRouteImport } from './routes/questoes'
-import { Route as PrivacidadeDoCodigoRouteImport } from './routes/privacidade-do-codigo'
-import { Route as PrivacidadeRouteImport } from './routes/privacidade'
-import { Route as PlanosRouteImport } from './routes/planos'
-import { Route as MetodologiaRouteImport } from './routes/metodologia'
-import { Route as ExemplosPorStackRouteImport } from './routes/exemplos-por-stack'
-import { Route as ExemplosRouteImport } from './routes/exemplos'
-import { Route as ExemploProjetoRouteImport } from './routes/exemplo-projeto'
-import { Route as CompatibilidadeRouteImport } from './routes/compatibilidade'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as CompatibilidadeRouteImport } from './routes/compatibilidade'
+import { Route as ExemploProjetoRouteImport } from './routes/exemplo-projeto'
+import { Route as ExemplosRouteImport } from './routes/exemplos'
+import { Route as ExemplosPorStackRouteImport } from './routes/exemplos-por-stack'
+import { Route as MetodologiaRouteImport } from './routes/metodologia'
+import { Route as PlanosRouteImport } from './routes/planos'
+import { Route as PrivacidadeRouteImport } from './routes/privacidade'
+import { Route as PrivacidadeDoCodigoRouteImport } from './routes/privacidade-do-codigo'
+import { Route as QuestoesRouteImport } from './routes/questoes'
+import { Route as TermosRouteImport } from './routes/termos'
+import { Route as AuthenticatedAnalisarRouteImport } from './routes/_authenticated/analisar'
+import { Route as AuthenticatedAprenderRouteImport } from './routes/_authenticated/aprender'
+import { Route as AuthenticatedGitDoctorRouteImport } from './routes/_authenticated/git-doctor'
+import { Route as AuthenticatedGithubRouteImport } from './routes/_authenticated/github'
+import { Route as AuthenticatedHubRouteImport } from './routes/_authenticated/hub'
+import { Route as AuthenticatedPesquisarRouteImport } from './routes/_authenticated/pesquisar'
 import { Route as DicionarioIndexRouteImport } from './routes/dicionario.index'
 import { Route as DicionarioSlugRouteImport } from './routes/dicionario.$slug'
-import { Route as AuthenticatedPesquisarRouteImport } from './routes/_authenticated/pesquisar'
-import { Route as AuthenticatedHubRouteImport } from './routes/_authenticated/hub'
-import { Route as AuthenticatedGithubRouteImport } from './routes/_authenticated/github'
-import { Route as AuthenticatedGitDoctorRouteImport } from './routes/_authenticated/git-doctor'
-import { Route as AuthenticatedContaRouteImport } from './routes/_authenticated/conta'
-import { Route as AuthenticatedAprenderRouteImport } from './routes/_authenticated/aprender'
-import { Route as AuthenticatedAnalisarRouteImport } from './routes/_authenticated/analisar'
 
-const TermosRoute = TermosRouteImport.update({
-  id: '/termos',
-  path: '/termos',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const QuestoesRoute = QuestoesRouteImport.update({
-  id: '/questoes',
-  path: '/questoes',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PrivacidadeDoCodigoRoute = PrivacidadeDoCodigoRouteImport.update({
-  id: '/privacidade-do-codigo',
-  path: '/privacidade-do-codigo',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PrivacidadeRoute = PrivacidadeRouteImport.update({
-  id: '/privacidade',
-  path: '/privacidade',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PlanosRoute = PlanosRouteImport.update({
-  id: '/planos',
-  path: '/planos',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MetodologiaRoute = MetodologiaRouteImport.update({
-  id: '/metodologia',
-  path: '/metodologia',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ExemplosPorStackRoute = ExemplosPorStackRouteImport.update({
-  id: '/exemplos-por-stack',
-  path: '/exemplos-por-stack',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ExemplosRoute = ExemplosRouteImport.update({
-  id: '/exemplos',
-  path: '/exemplos',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ExemploProjetoRoute = ExemploProjetoRouteImport.update({
-  id: '/exemplo-projeto',
-  path: '/exemplo-projeto',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CompatibilidadeRoute = CompatibilidadeRouteImport.update({
-  id: '/compatibilidade',
-  path: '/compatibilidade',
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -87,14 +45,85 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
-  id: '/_authenticated',
+const CompatibilidadeRoute = CompatibilidadeRouteImport.update({
+  id: '/compatibilidade',
+  path: '/compatibilidade',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const ExemploProjetoRoute = ExemploProjetoRouteImport.update({
+  id: '/exemplo-projeto',
+  path: '/exemplo-projeto',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ExemplosRoute = ExemplosRouteImport.update({
+  id: '/exemplos',
+  path: '/exemplos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExemplosPorStackRoute = ExemplosPorStackRouteImport.update({
+  id: '/exemplos-por-stack',
+  path: '/exemplos-por-stack',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MetodologiaRoute = MetodologiaRouteImport.update({
+  id: '/metodologia',
+  path: '/metodologia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlanosRoute = PlanosRouteImport.update({
+  id: '/planos',
+  path: '/planos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacidadeRoute = PrivacidadeRouteImport.update({
+  id: '/privacidade',
+  path: '/privacidade',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacidadeDoCodigoRoute = PrivacidadeDoCodigoRouteImport.update({
+  id: '/privacidade-do-codigo',
+  path: '/privacidade-do-codigo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QuestoesRoute = QuestoesRouteImport.update({
+  id: '/questoes',
+  path: '/questoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermosRoute = TermosRouteImport.update({
+  id: '/termos',
+  path: '/termos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAnalisarRoute = AuthenticatedAnalisarRouteImport.update({
+  id: '/analisar',
+  path: '/analisar',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAprenderRoute = AuthenticatedAprenderRouteImport.update({
+  id: '/aprender',
+  path: '/aprender',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedGitDoctorRoute = AuthenticatedGitDoctorRouteImport.update({
+  id: '/git-doctor',
+  path: '/git-doctor',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedGithubRoute = AuthenticatedGithubRouteImport.update({
+  id: '/github',
+  path: '/github',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedHubRoute = AuthenticatedHubRouteImport.update({
+  id: '/hub',
+  path: '/hub',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPesquisarRoute = AuthenticatedPesquisarRouteImport.update({
+  id: '/pesquisar',
+  path: '/pesquisar',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const DicionarioIndexRoute = DicionarioIndexRouteImport.update({
   id: '/dicionario/',
@@ -105,41 +134,6 @@ const DicionarioSlugRoute = DicionarioSlugRouteImport.update({
   id: '/dicionario/$slug',
   path: '/dicionario/$slug',
   getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedPesquisarRoute = AuthenticatedPesquisarRouteImport.update({
-  id: '/pesquisar',
-  path: '/pesquisar',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedHubRoute = AuthenticatedHubRouteImport.update({
-  id: '/hub',
-  path: '/hub',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedGithubRoute = AuthenticatedGithubRouteImport.update({
-  id: '/github',
-  path: '/github',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedGitDoctorRoute = AuthenticatedGitDoctorRouteImport.update({
-  id: '/git-doctor',
-  path: '/git-doctor',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedContaRoute = AuthenticatedContaRouteImport.update({
-  id: '/conta',
-  path: '/conta',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedAprenderRoute = AuthenticatedAprenderRouteImport.update({
-  id: '/aprender',
-  path: '/aprender',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedAnalisarRoute = AuthenticatedAnalisarRouteImport.update({
-  id: '/analisar',
-  path: '/analisar',
-  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -157,7 +151,6 @@ export interface FileRoutesByFullPath {
   '/termos': typeof TermosRoute
   '/analisar': typeof AuthenticatedAnalisarRoute
   '/aprender': typeof AuthenticatedAprenderRoute
-  '/conta': typeof AuthenticatedContaRoute
   '/git-doctor': typeof AuthenticatedGitDoctorRoute
   '/github': typeof AuthenticatedGithubRoute
   '/hub': typeof AuthenticatedHubRoute
@@ -180,7 +173,6 @@ export interface FileRoutesByTo {
   '/termos': typeof TermosRoute
   '/analisar': typeof AuthenticatedAnalisarRoute
   '/aprender': typeof AuthenticatedAprenderRoute
-  '/conta': typeof AuthenticatedContaRoute
   '/git-doctor': typeof AuthenticatedGitDoctorRoute
   '/github': typeof AuthenticatedGithubRoute
   '/hub': typeof AuthenticatedHubRoute
@@ -205,7 +197,6 @@ export interface FileRoutesById {
   '/termos': typeof TermosRoute
   '/_authenticated/analisar': typeof AuthenticatedAnalisarRoute
   '/_authenticated/aprender': typeof AuthenticatedAprenderRoute
-  '/_authenticated/conta': typeof AuthenticatedContaRoute
   '/_authenticated/git-doctor': typeof AuthenticatedGitDoctorRoute
   '/_authenticated/github': typeof AuthenticatedGithubRoute
   '/_authenticated/hub': typeof AuthenticatedHubRoute
@@ -230,7 +221,6 @@ export interface FileRouteTypes {
     | '/termos'
     | '/analisar'
     | '/aprender'
-    | '/conta'
     | '/git-doctor'
     | '/github'
     | '/hub'
@@ -253,7 +243,6 @@ export interface FileRouteTypes {
     | '/termos'
     | '/analisar'
     | '/aprender'
-    | '/conta'
     | '/git-doctor'
     | '/github'
     | '/hub'
@@ -277,7 +266,6 @@ export interface FileRouteTypes {
     | '/termos'
     | '/_authenticated/analisar'
     | '/_authenticated/aprender'
-    | '/_authenticated/conta'
     | '/_authenticated/git-doctor'
     | '/_authenticated/github'
     | '/_authenticated/hub'
@@ -306,81 +294,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/termos': {
-      id: '/termos'
-      path: '/termos'
-      fullPath: '/termos'
-      preLoaderRoute: typeof TermosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/questoes': {
-      id: '/questoes'
-      path: '/questoes'
-      fullPath: '/questoes'
-      preLoaderRoute: typeof QuestoesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/privacidade-do-codigo': {
-      id: '/privacidade-do-codigo'
-      path: '/privacidade-do-codigo'
-      fullPath: '/privacidade-do-codigo'
-      preLoaderRoute: typeof PrivacidadeDoCodigoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/privacidade': {
-      id: '/privacidade'
-      path: '/privacidade'
-      fullPath: '/privacidade'
-      preLoaderRoute: typeof PrivacidadeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/planos': {
-      id: '/planos'
-      path: '/planos'
-      fullPath: '/planos'
-      preLoaderRoute: typeof PlanosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/metodologia': {
-      id: '/metodologia'
-      path: '/metodologia'
-      fullPath: '/metodologia'
-      preLoaderRoute: typeof MetodologiaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/exemplos-por-stack': {
-      id: '/exemplos-por-stack'
-      path: '/exemplos-por-stack'
-      fullPath: '/exemplos-por-stack'
-      preLoaderRoute: typeof ExemplosPorStackRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/exemplos': {
-      id: '/exemplos'
-      path: '/exemplos'
-      fullPath: '/exemplos'
-      preLoaderRoute: typeof ExemplosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/exemplo-projeto': {
-      id: '/exemplo-projeto'
-      path: '/exemplo-projeto'
-      fullPath: '/exemplo-projeto'
-      preLoaderRoute: typeof ExemploProjetoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/compatibilidade': {
-      id: '/compatibilidade'
-      path: '/compatibilidade'
-      fullPath: '/compatibilidade'
-      preLoaderRoute: typeof CompatibilidadeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -390,12 +308,124 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/compatibilidade': {
+      id: '/compatibilidade'
+      path: '/compatibilidade'
+      fullPath: '/compatibilidade'
+      preLoaderRoute: typeof CompatibilidadeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/exemplo-projeto': {
+      id: '/exemplo-projeto'
+      path: '/exemplo-projeto'
+      fullPath: '/exemplo-projeto'
+      preLoaderRoute: typeof ExemploProjetoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/exemplos': {
+      id: '/exemplos'
+      path: '/exemplos'
+      fullPath: '/exemplos'
+      preLoaderRoute: typeof ExemplosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/exemplos-por-stack': {
+      id: '/exemplos-por-stack'
+      path: '/exemplos-por-stack'
+      fullPath: '/exemplos-por-stack'
+      preLoaderRoute: typeof ExemplosPorStackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/metodologia': {
+      id: '/metodologia'
+      path: '/metodologia'
+      fullPath: '/metodologia'
+      preLoaderRoute: typeof MetodologiaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/planos': {
+      id: '/planos'
+      path: '/planos'
+      fullPath: '/planos'
+      preLoaderRoute: typeof PlanosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacidade': {
+      id: '/privacidade'
+      path: '/privacidade'
+      fullPath: '/privacidade'
+      preLoaderRoute: typeof PrivacidadeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacidade-do-codigo': {
+      id: '/privacidade-do-codigo'
+      path: '/privacidade-do-codigo'
+      fullPath: '/privacidade-do-codigo'
+      preLoaderRoute: typeof PrivacidadeDoCodigoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/questoes': {
+      id: '/questoes'
+      path: '/questoes'
+      fullPath: '/questoes'
+      preLoaderRoute: typeof QuestoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/termos': {
+      id: '/termos'
+      path: '/termos'
+      fullPath: '/termos'
+      preLoaderRoute: typeof TermosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/analisar': {
+      id: '/_authenticated/analisar'
+      path: '/analisar'
+      fullPath: '/analisar'
+      preLoaderRoute: typeof AuthenticatedAnalisarRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/aprender': {
+      id: '/_authenticated/aprender'
+      path: '/aprender'
+      fullPath: '/aprender'
+      preLoaderRoute: typeof AuthenticatedAprenderRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/git-doctor': {
+      id: '/_authenticated/git-doctor'
+      path: '/git-doctor'
+      fullPath: '/git-doctor'
+      preLoaderRoute: typeof AuthenticatedGitDoctorRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/github': {
+      id: '/_authenticated/github'
+      path: '/github'
+      fullPath: '/github'
+      preLoaderRoute: typeof AuthenticatedGithubRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/hub': {
+      id: '/_authenticated/hub'
+      path: '/hub'
+      fullPath: '/hub'
+      preLoaderRoute: typeof AuthenticatedHubRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/pesquisar': {
+      id: '/_authenticated/pesquisar'
+      path: '/pesquisar'
+      fullPath: '/pesquisar'
+      preLoaderRoute: typeof AuthenticatedPesquisarRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/dicionario/': {
       id: '/dicionario/'
@@ -411,62 +441,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DicionarioSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/pesquisar': {
-      id: '/_authenticated/pesquisar'
-      path: '/pesquisar'
-      fullPath: '/pesquisar'
-      preLoaderRoute: typeof AuthenticatedPesquisarRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/hub': {
-      id: '/_authenticated/hub'
-      path: '/hub'
-      fullPath: '/hub'
-      preLoaderRoute: typeof AuthenticatedHubRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/github': {
-      id: '/_authenticated/github'
-      path: '/github'
-      fullPath: '/github'
-      preLoaderRoute: typeof AuthenticatedGithubRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/git-doctor': {
-      id: '/_authenticated/git-doctor'
-      path: '/git-doctor'
-      fullPath: '/git-doctor'
-      preLoaderRoute: typeof AuthenticatedGitDoctorRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/conta': {
-      id: '/_authenticated/conta'
-      path: '/conta'
-      fullPath: '/conta'
-      preLoaderRoute: typeof AuthenticatedContaRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/aprender': {
-      id: '/_authenticated/aprender'
-      path: '/aprender'
-      fullPath: '/aprender'
-      preLoaderRoute: typeof AuthenticatedAprenderRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/analisar': {
-      id: '/_authenticated/analisar'
-      path: '/analisar'
-      fullPath: '/analisar'
-      preLoaderRoute: typeof AuthenticatedAnalisarRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAnalisarRoute: typeof AuthenticatedAnalisarRoute
   AuthenticatedAprenderRoute: typeof AuthenticatedAprenderRoute
-  AuthenticatedContaRoute: typeof AuthenticatedContaRoute
   AuthenticatedGitDoctorRoute: typeof AuthenticatedGitDoctorRoute
   AuthenticatedGithubRoute: typeof AuthenticatedGithubRoute
   AuthenticatedHubRoute: typeof AuthenticatedHubRoute
@@ -476,7 +456,6 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAnalisarRoute: AuthenticatedAnalisarRoute,
   AuthenticatedAprenderRoute: AuthenticatedAprenderRoute,
-  AuthenticatedContaRoute: AuthenticatedContaRoute,
   AuthenticatedGitDoctorRoute: AuthenticatedGitDoctorRoute,
   AuthenticatedGithubRoute: AuthenticatedGithubRoute,
   AuthenticatedHubRoute: AuthenticatedHubRoute,

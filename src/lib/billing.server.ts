@@ -9,7 +9,7 @@ export class QuotaError extends Error {
   used: number | null;
   constructor(feature: Feature, plan: PlanId, limit: number | null, used: number | null) {
     super(
-      `LIMITE_ATINGIDO: você usou ${used ?? "?"} de ${limit ?? "?"} deste recurso no plano ${plan.toUpperCase()} neste mês. Faça upgrade em /planos para continuar.`,
+      `LIMITE_ATINGIDO: você usou ${used ?? "?"} de ${limit ?? "?"} deste recurso no plano ${plan.toUpperCase()} neste mês. para continuar.`,
     );
     this.name = "QuotaError";
     this.plan = plan;
@@ -19,21 +19,13 @@ export class QuotaError extends Error {
   }
 }
 
-export async function consumeQuota(userId: string, feature: Feature) {
-  const { data, error } = await supabaseAdmin.rpc("check_and_consume", {
-    _user_id: userId,
-    _feature: feature,
-  });
-  if (error) throw new Error(`Falha ao verificar seu plano: ${error.message}`);
-  const res = data as unknown as { allowed: boolean; plan: PlanId; limit: number | null; used: number | null };
-  if (!res?.allowed) throw new QuotaError(feature, res?.plan ?? "free", res?.limit ?? null, res?.used ?? null);
-  return res;
+export async function consumeQuota(_userId: string, _feature: Feature) {
+  // Uso pessoal: sem limites.
+  return { allowed: true, plan: "premium" as PlanId, limit: null, used: null };
 }
 
-export async function getPlan(userId: string): Promise<PlanId> {
-  const { data, error } = await supabaseAdmin.rpc("current_plan", { _user_id: userId });
-  if (error) return "free";
-  return ((data as unknown as string) ?? "free") as PlanId;
+export async function getPlan(_userId: string): Promise<PlanId> {
+  return "premium";
 }
 
 export async function getUsage(userId: string, feature: Feature): Promise<number> {

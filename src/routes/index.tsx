@@ -1,9 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Github, ShieldCheck, BookOpen, Search, Zap, FileCode2 } from "lucide-react";
-import { useSession } from "@/hooks/use-session";
-import { PlanComparison } from "@/components/PlanComparison";
 import { OutputShowcase } from "@/components/OutputShowcase";
-import { PLANS } from "@/lib/plans";
 
 
 
@@ -20,7 +17,6 @@ export const Route = createFileRoute("/")({
 });
 
 function Landing() {
-  const { isAuthenticated, loading } = useSession();
   return (
     <div className="min-h-screen relative overflow-hidden">
 
@@ -38,20 +34,9 @@ function Landing() {
           <Link to="/questoes" className="text-muted-foreground hover:text-foreground">Questões</Link>
 
 
-          {loading ? (
-            <span className="h-9 w-40 rounded-md bg-secondary/50 animate-pulse" aria-hidden />
-          ) : isAuthenticated ? (
-            <Link to="/hub" className="rounded-md bg-primary px-4 py-2 font-semibold text-primary-foreground hover:opacity-90">
-              Ir para o painel
-            </Link>
-          ) : (
-            <>
-              <Link to="/auth" className="rounded-md border border-border px-4 py-2 font-medium hover:bg-secondary">Entrar</Link>
-              <Link to="/auth" className="rounded-md bg-primary px-4 py-2 font-semibold text-primary-foreground hover:opacity-90">
-                Começar grátis
-              </Link>
-            </>
-          )}
+          <Link to="/hub" className="rounded-md bg-primary px-4 py-2 font-semibold text-primary-foreground hover:opacity-90">
+            Ir para o painel
+          </Link>
         </nav>
 
       </header>
@@ -69,18 +54,8 @@ function Landing() {
           Uma plataforma de aceleração e transição de carreira: o código gerado por IA vira sua principal ferramenta de estudo, com Raio-X, análise de segurança, publicação direta no GitHub, desafios práticos e um dicionário global de erros e conceitos.
         </p>
         <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-          {isAuthenticated ? (
-            <Link to="/hub" className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground hover:opacity-90">
-              Continuar de onde parei <ArrowRight className="h-4 w-4" />
-            </Link>
-          ) : (
-            <Link to="/auth" className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground hover:opacity-90">
-              Começar grátis (7 dias de Pro) <ArrowRight className="h-4 w-4" />
-            </Link>
-          )}
-
-          <Link to="/planos" className="inline-flex items-center gap-2 rounded-lg border border-border px-6 py-3 font-semibold hover:bg-secondary">
-            Ver planos
+          <Link to="/hub" className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground hover:opacity-90">
+            Abrir o painel <ArrowRight className="h-4 w-4" />
           </Link>
           <Link to="/dicionario" className="inline-flex items-center gap-2 rounded-lg border border-border px-6 py-3 font-semibold hover:bg-secondary">
             Explorar Dicionário
@@ -89,10 +64,6 @@ function Landing() {
             Ver exemplos reais
           </Link>
         </div>
-        <p className="mt-4 text-sm text-muted-foreground">
-          Free <strong className="text-foreground">R$ {PLANS.free.monthly}</strong> para sempre · Pro <strong className="text-foreground">R$ {PLANS.pro.monthly}/mês</strong> (ou R$ {PLANS.pro.yearly}/ano) · Premium <strong className="text-foreground">R$ {PLANS.premium.monthly}/mês</strong> (ou R$ {PLANS.premium.yearly}/ano)
-        </p>
-        <p className="mt-1 text-xs text-muted-foreground">Valores em BRL com impostos inclusos. Sem cartão no teste, cancelamento a qualquer momento.</p>
       </section>
 
       <section className="relative z-10 mx-auto max-w-6xl px-6 pb-24">
@@ -141,20 +112,11 @@ function Landing() {
 
 
 
-      <section className="relative z-10 mx-auto max-w-6xl px-6 pb-24">
-        <PlanComparison />
-        <div className="mt-8 flex justify-center">
-          <Link to="/planos" className="inline-flex items-center gap-2 rounded-lg border border-border px-6 py-3 font-semibold hover:bg-secondary">
-            Ver planos e assinar <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-      </section>
 
       <footer className="relative z-10 border-t border-border py-8 text-center text-xs text-muted-foreground">
         <div className="mb-3 flex justify-center gap-4">
           <Link to="/exemplos" className="hover:text-foreground">Exemplos reais</Link>
           <Link to="/dicionario" className="hover:text-foreground">Dicionário</Link>
-          <Link to="/planos" className="hover:text-foreground">Planos</Link>
 
           <Link to="/termos" className="hover:text-foreground">Termos de Uso</Link>
           <Link to="/privacidade" className="hover:text-foreground">Política de Privacidade</Link>

@@ -1,5 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Feature, PlanId } from "./plans";
 
@@ -60,20 +59,3 @@ export const getMySubscription = createServerFn({ method: "GET" })
     };
   });
 
-const CheckoutInput = z.object({
-  plan: z.enum(["pro", "premium"]),
-  cycle: z.enum(["monthly", "yearly"]),
-});
-
-export interface CheckoutResult {
-  url: string | null;
-  message?: string;
-}
-
-export const createCheckout = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) => CheckoutInput.parse(i))
-  .handler(async ({ data }): Promise<CheckoutResult> => {
-    const { createPaddleCheckout } = await import("./paddle.server");
-    return createPaddleCheckout(data.plan, data.cycle);
-  });
