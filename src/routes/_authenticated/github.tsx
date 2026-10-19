@@ -1,3 +1,4 @@
+import { MoreInfo } from "@/components/MoreInfo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -439,10 +440,12 @@ function GithubPage() {
         </div>
       )}
 
-      <CredentialSpecSheet />
-      <SecurityDisclosure />
-      <FlowDisclosure />
-      <CapabilityMatrix />
+      <MoreInfo title="Segurança do token e fluxo de publicação">
+        <CredentialSpecSheet />
+        <SecurityDisclosure />
+        <FlowDisclosure />
+        <CapabilityMatrix />
+      </MoreInfo>
 
 
       <div className="rounded-xl border border-border bg-card p-6">
