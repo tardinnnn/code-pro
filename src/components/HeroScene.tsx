@@ -120,7 +120,7 @@ function Rig() {
   const group = useRef<THREE.Group>(null);
   const { camera } = useThree();
   const mouse = useRef({ x: 0, y: 0 });
-  const smooth = useRef({ x: 0, y: 0, scroll: 0 });
+  const smooth = useRef({ x: 0, y: 0, scroll: 0, angle: 0, boost: 0, lastY: 0 });
 
   useMemo(() => {
     window.addEventListener("pointermove", (e) => {
@@ -138,8 +138,13 @@ function Rig() {
     s.x += (mouse.current.x - s.x) * k;
     s.y += (mouse.current.y - s.y) * k;
     s.scroll += (progress - s.scroll) * (1 - Math.exp(-2.5 * dt)); // inertia
+    // giro contínuo + impulso proporcional à velocidade do scroll
+    const vel = Math.abs(window.scrollY - s.lastY) / Math.max(dt, 0.001);
+    s.lastY = window.scrollY;
+    s.boost += (Math.min(vel / 400, 6) - s.boost) * (1 - Math.exp(-3 * dt));
+    s.angle += dt * (0.12 + s.boost * 0.9);
     if (group.current) {
-      group.current.rotation.y = s.scroll * Math.PI * 2 + s.x * 0.15;
+      group.current.rotation.y = s.angle + s.scroll * Math.PI * 2 + s.x * 0.15;
       group.current.rotation.x = Math.sin(s.scroll * Math.PI) * 0.35 + s.y * 0.08;
     }
     camera.position.x = s.x * 1.2;
