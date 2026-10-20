@@ -1,5 +1,5 @@
-import { createFileRoute, Link, ClientOnly } from "@tanstack/react-router";
-import { lazy, Suspense } from "react";
+import { createFileRoute, Link, ClientOnly, useRouter } from "@tanstack/react-router";
+import { lazy, Suspense, useEffect } from "react";
 import { AppTopBar } from "@/components/AppMenu";
 import { TiltCard, Floating } from "@/components/TiltCard";
 import { PhysicsTiles, type PhysicsBody } from "@/components/PhysicsTiles";
@@ -40,6 +40,11 @@ const BODIES: PhysicsBody[] = [
 ];
 
 function Landing() {
+  const router = useRouter();
+  useEffect(() => {
+    // Carrega todas as áreas assim que o sistema abre
+    TILES.forEach((t) => { router.preloadRoute({ to: t.to }).catch(() => {}); });
+  }, [router]);
   return (
     <div className="relative min-h-[260vh]">
       <div className="fixed inset-0 z-0">
