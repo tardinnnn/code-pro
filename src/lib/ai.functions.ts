@@ -26,6 +26,14 @@ export interface AnalysisResult {
   raio_x: Array<{ line?: number; snippet: string; explanation: string }>;
   errors_found: Array<{ title: string; description: string; how_to_fix: string; slug: string }>;
   new_concepts: Array<{ title: string; description: string; slug: string }>;
+  purpose?: string;
+  technologies?: Array<{ name: string; role: string }>;
+  operational_impact?: string;
+  visual_impact?: string;
+  line_by_line?: Array<{ line: number; code: string; explanation: string; implication: string }>;
+  knowledge_required?: Array<{ title: string; category: string; description: string; slug: string }>;
+  study_questions?: Array<{ question: string; options: string[]; correct_index: number; explanation: string; concept?: string; difficulty?: string }>;
+  question_set_slug?: string;
 }
 
 export const analyzeCode = createServerFn({ method: "POST" })
