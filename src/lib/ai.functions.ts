@@ -223,10 +223,19 @@ CÓDIGO:
 ${data.code.slice(0, 60_000)}
 \`\`\``;
 
-    const result = await callAIJson<AnalysisResult>([
-      { role: "system", content: system },
-      { role: "user", content: user },
+    const [result, report, commented] = await Promise.all([
+      callAIJson<AnalysisResult>([
+        { role: "system", content: system },
+        { role: "user", content: user },
+      ]),
+      buildReportFields(data.code).catch(() => null),
+      buildCommentedCode(data.code).catch(() => null),
     ]);
+    result.report = { ...(result.report ?? {}), ...(report ?? {}) };
+    if (commented) result.report.commented_code = commented;
+    if (report?.refactor_why) {
+      result.report.critique = `${result.report.critique ?? ""}\n\nPor que as modificações: ${report.refactor_why}`.trim();
+    }
 
     // Persist to history
     await context.supabase.from("analysis_history").insert({
@@ -653,3 +662,57 @@ Gere:
       },
     ]);
   });
+
+// ============= Relatório didático completo (chamadas dedicadas) =============
+type ReportFields = NonNullable<AnalysisResult["report"]> & { refactor_why?: string };
+
+async function buildReportFields(code: string): Promise<ReportFields> {
+  const { callAIJson } = await import("./ai-gateway.server");
+  return callAIJson<ReportFields>([
+    {
+      role: "system",
+      content: `Você é um professor sênior de programação. Escreva em português do Brasil, de forma completa mas direta e fácil de entender, para quem quer aprender a partir deste bloco de código. Responda SOMENTE JSON válido com TODOS os campos preenchidos (nunca vazios):
+{
+ "title":"nome curto do que o código é",
+ "module":"módulo de estudo (ex: Python & Lógica de Programação)",
+ "category":"uma das: Conceito, Erro, Tema, Linguagem, Ferramenta, Framework, Snippet, Banco de Dados, Testes, Boas Práticas, Cheat Sheet, Glossário, Caso de Estudo, Processo, Carreira",
+ "level":"Iniciante|Iniciante+|Intermediário|Avançado",
+ "problem_solved":"qual problema o código resolve e qual a função deste bloco (2-4 frases)",
+ "central_theme":"tema central e o que o código aborda/cobre (2-3 frases)",
+ "tech_table":[{"name":"linguagem, versão, biblioteca, função nativa ou recurso usado","role":"função exata no código","prior_knowledge":"conhecimento prévio necessário para escrever isso"}],
+ "backend_impact":"o que ele muda no sistema: backend e lógica de negócio (2-4 frases)",
+ "frontend_db_impact":"Front: efeito nas telas. BD: efeito no banco de dados (diga explicitamente quando não houver)",
+ "execution_requirements":"tudo que precisa estar pré-instalado: runtime e versão mínima, gerenciador de pacotes, bibliotecas com comando de instalação, variáveis de ambiente, serviços",
+ "critique":"análise da eficácia: o que funciona, problemas de clean code (acoplamento, aninhamento, nomes, valores mágicos, duplicação, erros não tratados, performance)",
+ "refactored_code":"versão COMPLETA reescrita seguindo clean code, pronta para produção (se já estiver ótimo, repita o código com pequenos ajustes)",
+ "refactor_why":"explicação, item a item, de cada modificação feita e por que ela melhora o código",
+ "study_path":[{"title":"tema de estudo","description":"o que estudar e por quê, 1-2 frases"}]
+}
+tech_table: liste TODAS as tecnologias/recursos relevantes (mínimo 4). study_path: 4-6 itens.`,
+    },
+    { role: "user", content: `CÓDIGO:\n\`\`\`\n${code.slice(0, 40_000)}\n\`\`\`` },
+  ], { maxTokens: 12000 });
+}
+
+/** Comenta TODAS as linhas, em partes paralelas para não truncar. */
+async function buildCommentedCode(code: string): Promise<string> {
+  const { callAI } = await import("./ai-gateway.server");
+  const lines = code.slice(0, 40_000).split("\n");
+  const CHUNK = 60;
+  const parts: string[][] = [];
+  for (let i = 0; i < lines.length; i += CHUNK) parts.push(lines.slice(i, i + CHUNK));
+  const out = await Promise.all(
+    parts.slice(0, 12).map(async (part, idx) => {
+      const raw = await callAI([
+        {
+          role: "system",
+          content: `Você recebe um trecho de código (parte ${idx + 1} de ${parts.length}). Devolva EXATAMENTE as mesmas linhas, na mesma ordem e com a mesma indentação, sem remover nem adicionar código. Ao final de CADA linha com código, acrescente um comentário na sintaxe de comentário da linguagem explicando em português simples o que a linha significa e o que ela desempenha no bloco. Antes de cada grupo lógico, acrescente uma linha de comentário de título numerada em MAIÚSCULAS (ex: "# 1. ENTRADA DE DADOS: ..."). Linhas vazias permanecem vazias. Responda só o código, sem cercas \`\`\` e sem texto extra.`,
+        },
+        { role: "user", content: part.join("\n") },
+      ], { maxTokens: 8000 });
+      return raw.replace(/^```[\w-]*\s*\n?/, "").replace(/\n?```\s*$/, "");
+    }),
+  );
+  const rest = parts.slice(12).flat();
+  return [...out, ...(rest.length ? [rest.join("\n")] : [])].join("\n");
+}
