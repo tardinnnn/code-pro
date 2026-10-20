@@ -5,7 +5,7 @@ export const Route = createFileRoute("/auth")({
   ssr: false,
   beforeLoad: async () => {
     await ensurePersonalSession();
-    throw redirect({ to: "/hub" });
+    throw redirect({ to: "/" });
   },
   head: () => ({ meta: [{ title: "Entrando · Arsenal Tech" }] }),
 });

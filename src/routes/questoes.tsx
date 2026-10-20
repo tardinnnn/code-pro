@@ -170,7 +170,7 @@ function QuestoesPage() {
           <p className="text-sm text-muted-foreground">
             Você pode responder tudo sem conta. Para <strong>gerar novos conjuntos</strong> com IA, entre na sua conta.
           </p>
-          <Link to="/hub" className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90">
+          <Link to="/" className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90">
             Entrar e contribuir
           </Link>
         </div>

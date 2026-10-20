@@ -141,7 +141,7 @@ function Exemplos() {
 
         <section className="text-center">
           <Link
-            to="/hub"
+            to="/"
             className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground hover:opacity-90"
           >
             Testar com o meu código <ArrowRight className="h-4 w-4" />
