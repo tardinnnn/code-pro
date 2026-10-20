@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { normalizeCategory } from "@/lib/dictionary-categories";
 
 const AnalyzeInput = z.object({
   code: z.string().min(1).max(200_000),
@@ -179,8 +180,18 @@ Analise o código abaixo com um "Raio-X" profissional. Retorne JSON com este for
   "refactor_suggestions": [{"title":"...","original":"trecho atual","improved":"trecho otimizado","explanation":"por quê"}],
   "raio_x": [{"line":10,"snippet":"useEffect(...)","explanation":"o que faz e por que foi usado aqui"}],
   "errors_found": [{"title":"...","description":"detalhado","how_to_fix":"passo a passo","slug":"kebab-case"}],
-  "new_concepts": [{"title":"...","description":"explicação simples","slug":"kebab-case"}]
+  "new_concepts": [{"title":"...","description":"explicação simples","slug":"kebab-case"}],
+  "purpose": "explicação detalhada (1-3 parágrafos) do que este bloco faz e qual problema resolve",
+  "technologies": [{"name":"React","role":"papel desta tecnologia no código"}],
+  "operational_impact": "o que este código/modificação causa operacionalmente: fluxo de dados, chamadas, estado, banco, performance",
+  "visual_impact": "o que muda visualmente para quem usa o sistema (telas, componentes, comportamento). Se não houver efeito visual, diga isso",
+  "line_by_line": [{"line":1,"code":"linha exata","explanation":"o que esta linha faz","implication":"o que ela implica no bloco como um todo"}],
+  "knowledge_required": [{"title":"Hooks do React","category":"conceito|erro|tema|linguagem|ferramenta|framework|snippet|banco-de-dados|testes|boas-praticas|cheat-sheet|glossario|caso-de-estudo|processo|carreira","description":"explicação didática em markdown (com ### subtítulos e exemplo de código) do que precisa saber","slug":"kebab-case"}],
+  "study_questions": [{"question":"Começa com maiúscula","options":["a","b","c","d"],"correct_index":0,"explanation":"por que a correta é correta","concept":"conceito testado","difficulty":"facil|media|dificil"}]
 }
+"line_by_line" deve cobrir TODAS as linhas relevantes do código (ignore só linhas vazias e chaves isoladas), até 120 itens.
+"knowledge_required": 4-8 itens com o que se estuda para escrever um código assim ou semelhante, cada um na categoria mais adequada.
+"study_questions": 5-8 questões de múltipla escolha sobre esses conhecimentos, 4 opções sem prefixo de letra.
 Inclua pelo menos 3-6 itens em "raio_x" e todos os pré-requisitos relevantes para executar este código do zero.
 Quando o mapa do projeto estiver presente, comente explicitamente as relações entre arquivos, dependências obsoletas/não usadas, configurações relevantes e, em monorepos, o acoplamento entre pacotes.
 CÓDIGO:
@@ -224,9 +235,41 @@ ${data.code.slice(0, 60_000)}
         tags: [result.detected_language].filter(Boolean),
         created_by: context.userId,
       })),
-    ];
+      ...(result.knowledge_required ?? []).map((k) => ({
+        type: normalizeCategory(k.category),
+        title: k.title,
+        slug: k.slug,
+        language: result.detected_language,
+        summary: k.description.replace(/[#*`]/g, "").slice(0, 200),
+        content: k.description,
+        tags: [result.detected_language, "estudo"].filter(Boolean),
+        created_by: context.userId,
+      })),
+    ].filter((e) => e.slug && e.title);
     if (entries.length) {
       await context.supabase.from("dictionary_entries").upsert(entries, { onConflict: "slug", ignoreDuplicates: true });
+    }
+
+    // Cria automaticamente um conjunto na Biblioteca de questões
+    const qs = (result.study_questions ?? []).filter((q) => Array.isArray(q.options) && q.options.length >= 2);
+    if (qs.length) {
+      const base = (data.filename ?? "snippet").split("/").pop()!.replace(/\.[^.]+$/, "");
+      const slug = `estudo-${base.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-${Date.now().toString(36)}`;
+      const questions = qs.map((q) => {
+        const options = q.options.map((o) => String(o).replace(/^\s*[A-Da-d][).:-]\s*/, "").trim());
+        const idx = Number.isInteger(q.correct_index) && q.correct_index >= 0 && q.correct_index < options.length ? q.correct_index : 0;
+        const t = String(q.question ?? "").trim();
+        return { kind: "multipla_escolha", question: t.charAt(0).toUpperCase() + t.slice(1), options, correct_index: idx, correct_answer: options[idx], explanation: q.explanation, concept: q.concept, difficulty: q.difficulty ?? "media" };
+      });
+      const { error } = await context.supabase.from("question_sets").insert({
+        topic: `Estudo: ${result.detected_language} — ${base}`,
+        slug,
+        language: result.detected_language,
+        subject: (result.knowledge_required ?? []).map((k) => k.title).slice(0, 3).join(", ") || null,
+        questions: questions as never,
+        created_by: context.userId,
+      });
+      if (!error) result.question_set_slug = slug;
     }
 
     return result;
