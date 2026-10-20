@@ -217,15 +217,14 @@ export async function buildAnalysisPdf(r: AnalysisResult, filename: string, code
 
   // 6
   const refactored = rep.refactored_code || (r.refactor_suggestions ?? []).map((s) => `${commentPrefix(r.detected_language || "")} ${s.title}\n${s.improved}`).join("\n\n");
-  const critique = rep.critique || (r.refactor_suggestions ?? []).map((s) => s.explanation).join(" ");
-  const issues = [...(r.bugs ?? []), ...(r.security_issues ?? [])];
+  const critique = rep.critique || [...(r.bugs ?? []), ...(r.security_issues ?? [])].slice(0, 4).map((b) => b.description).join(" ");
+  const why = (r.refactor_suggestions ?? []).map((s) => `${s.title}: ${s.explanation}`).join(" ");
+  const issues: unknown[] = [];
   if (critique || refactored || issues.length) {
     newPage();
     sectionTitle("6. Análise de eficiência & refatoração (clean code)");
     if (critique) card([["Crítica do Código Original", critique]]);
-    if (issues.length) {
-      card(issues.slice(0, 8).map((b) => [`[${b.severity.toUpperCase()}] ${clean(b.title)}${b.line ? ` (linha ${b.line})` : ""}`, b.description] as [string, string]));
-    }
+    if (why) card([["Por que as Modificações", why]]);
     if (refactored) {
       ensure(20); y += 3;
       doc.setFont("helvetica", "bold"); doc.setFontSize(10.5); color(TEXT);
