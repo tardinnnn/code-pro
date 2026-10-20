@@ -1,9 +1,10 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 
 /** Card com 3D tilt intenso + brilho que segue o ponteiro, suavizado por lerp. */
 export function TiltCard({ to, children, className = "" }: { to: string; children: React.ReactNode; className?: string }) {
   const ref = useRef<HTMLAnchorElement>(null);
+  const navigate = useNavigate();
   const glare = useRef<HTMLDivElement>(null);
   const target = useRef({ x: 0, y: 0, gx: 50, gy: 50, s: 1 });
   const cur = useRef({ x: 0, y: 0, gx: 50, gy: 50, s: 1 });
@@ -36,6 +37,7 @@ export function TiltCard({ to, children, className = "" }: { to: string; childre
         const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
         target.current = { x: (px - 0.5) * 34, y: -(py - 0.5) * 34, gx: px * 100, gy: py * 100, s: 1.06 };
       }}
+      onPointerDown={(e) => { if (e.button === 0 && !e.metaKey && !e.ctrlKey) { e.preventDefault(); navigate({ to }); } }}
       onPointerLeave={() => (target.current = { x: 0, y: 0, gx: 50, gy: 50, s: 1 })}
       style={{ transformStyle: "preserve-3d" }}
       className={`group relative block overflow-hidden rounded-2xl border-2 border-primary/60 bg-card/90 p-5 shadow-[0_0_40px_-6px_var(--color-primary)] backdrop-blur-md transition-colors will-change-transform hover:border-primary ${className}`}
