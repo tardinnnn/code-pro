@@ -1,231 +1,270 @@
 import type { AnalysisResult } from "@/lib/ai.functions";
 import { categoryLabel, normalizeCategory } from "@/lib/dictionary-categories";
-import coverUrl from "@/assets/report-cover.jpg";
 
 type RGB = [number, number, number];
-const NAVY: RGB = [12, 27, 58];
-const TEAL: RGB = [20, 184, 166];
-const CYAN: RGB = [34, 170, 230];
-const INK: RGB = [30, 35, 45];
-const MUTED: RGB = [100, 110, 125];
-const SOFT: RGB = [240, 246, 250];
-const SEV: Record<string, RGB> = { alta: [220, 60, 60], media: [230, 160, 30], baixa: [120, 130, 145] };
+// Paleta do protótipo "Guia de Estudo Aprofundado"
+const BG: RGB = [11, 18, 32];
+const CARD: RGB = [22, 32, 52];
+const CARD_BORDER: RGB = [45, 60, 90];
+const CODE_BG: RGB = [15, 23, 40];
+const ACCENT: RGB = [56, 189, 248];
+const GREEN: RGB = [74, 222, 128];
+const TEXT: RGB = [226, 232, 240];
+const MUTED: RGB = [148, 163, 184];
+const COMMENT: RGB = [100, 116, 139];
 
-/** Fontes padrão do PDF só aceitam Latin-1: troca o que não cabe. */
 function clean(s: unknown) {
   return String(s ?? "")
     .replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[–—]/g, "-").replace(/…/g, "...").replace(/→/g, "->")
-    .replace(/\*\*|__|`/g, "")
+    .replace(/\*\*|__/g, "")
     .replace(/^#+\s*/gm, "")
     // eslint-disable-next-line no-control-regex
     .replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]/g, "");
 }
 
-async function loadImage(url: string) {
-  const res = await fetch(url);
-  const blob = await res.blob();
-  return await new Promise<string>((r) => {
-    const fr = new FileReader();
-    fr.onload = () => r(fr.result as string);
-    fr.readAsDataURL(blob);
-  });
+/** Igual a clean(), mas preserva #, ** e afins (código). */
+function cleanCode(s: unknown) {
+  return String(s ?? "")
+    .replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[–—]/g, "-").replace(/…/g, "...").replace(/→/g, "->")
+    .replace(/\t/g, "  ")
+    // eslint-disable-next-line no-control-regex
+    .replace(/[^\x0A\x20-\x7E\xA0-\xFF]/g, "");
+}
+
+function commentPrefix(lang: string) {
+  const l = lang.toLowerCase();
+  if (/python|ruby|shell|bash|yaml|r\b|perl/.test(l)) return "#";
+  if (/sql|lua|haskell/.test(l)) return "--";
+  return "//";
+}
+
+/** Gera código comentado a partir da análise linha por linha (fallback). */
+function buildCommented(r: AnalysisResult, code: string) {
+  const c = commentPrefix(r.detected_language || "");
+  const notes = new Map((r.line_by_line ?? []).map((l) => [l.line, l.explanation]));
+  return code.split("\n").map((ln, i) => (notes.get(i + 1) ? `${ln}  ${c} ${notes.get(i + 1)}` : ln)).join("\n");
 }
 
 export async function buildAnalysisPdf(r: AnalysisResult, filename: string, code: string): Promise<Blob> {
   const { jsPDF } = await import("jspdf");
   const autoTable = (await import("jspdf-autotable")).default;
   const doc = new jsPDF({ unit: "mm", format: "a4" });
-  const W = 210, H = 297, M = 16, CW = W - M * 2;
+  const W = 210, H = 297, M = 14, CW = W - M * 2, BOTTOM = H - 20;
+  const rep = r.report ?? {};
   let y = M;
-  let section = 0;
 
-  const newPage = () => { doc.addPage(); y = M; };
-  const ensure = (h: number) => { if (y + h > H - 18) newPage(); };
   const color = (c: RGB) => doc.setTextColor(c[0], c[1], c[2]);
   const fill = (c: RGB) => doc.setFillColor(c[0], c[1], c[2]);
+  const stroke = (c: RGB) => doc.setDrawColor(c[0], c[1], c[2]);
+  const paintBg = () => { fill(BG); doc.rect(0, 0, W, H, "F"); };
+  const newPage = () => { doc.addPage(); paintBg(); y = M + 4; };
+  const ensure = (h: number) => { if (y + h > BOTTOM) newPage(); };
 
-  const para = (text: string, size = 10.5, c: RGB = INK, style: "normal" | "bold" | "italic" = "normal", indent = 0) => {
-    doc.setFont("helvetica", style); doc.setFontSize(size); color(c);
-    const lines = doc.splitTextToSize(clean(text), CW - indent);
-    const lh = size * 0.45;
-    for (const ln of lines) { ensure(lh); doc.text(ln, M + indent, y); y += lh; }
-    y += 2;
+  const sectionTitle = (t: string) => {
+    ensure(16);
+    y += 4;
+    doc.setFont("helvetica", "bold"); doc.setFontSize(12.5); color(ACCENT);
+    doc.text(clean(t).toUpperCase(), M, y);
+    y += 6;
   };
 
-  const heading = (title: string, subtitle?: string) => {
-    section += 1;
-    ensure(24);
-    y += 3;
-    fill(NAVY); doc.roundedRect(M, y, CW, 12, 2, 2, "F");
-    fill(TEAL); doc.circle(M + 7, y + 6, 4, "F");
-    doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.setTextColor(255, 255, 255);
-    doc.text(String(section), M + 7, y + 7.3, { align: "center" });
-    doc.setFontSize(13); doc.text(clean(title), M + 14, y + 8);
-    y += 17;
-    if (subtitle) para(subtitle, 9.5, MUTED, "italic");
-  };
-
-  const tip = (label: string, text: string) => {
+  /** Caixa com parágrafos "Rótulo: texto". */
+  const card = (items: Array<[string, string]>) => {
     doc.setFontSize(9.5);
-    const lines = doc.splitTextToSize(clean(text), CW - 12);
-    const h = lines.length * 4.3 + 10;
+    const blocks = items.filter(([, t]) => t).map(([label, t]) => doc.splitTextToSize(`${label}: ${clean(t)}`, CW - 12) as string[]);
+    if (!blocks.length) return;
+    const h = blocks.reduce((s, b) => s + b.length * 4.6 + 3, 0) + 8;
     ensure(h);
-    fill(SOFT); doc.roundedRect(M, y, CW, h, 2, 2, "F");
-    fill(TEAL); doc.rect(M, y, 1.6, h, "F");
-    doc.setFont("helvetica", "bold"); color(TEAL); doc.text(clean(label), M + 6, y + 6);
-    doc.setFont("helvetica", "normal"); color(INK); doc.text(lines, M + 6, y + 11);
+    fill(CARD); stroke(CARD_BORDER); doc.setLineWidth(0.3); doc.roundedRect(M, y, CW, h, 2, 2, "FD");
+    let yy = y + 8;
+    items.filter(([, t]) => t).forEach(([label], bi) => {
+      blocks[bi].forEach((ln, li) => {
+        if (li === 0) {
+          doc.setFont("helvetica", "bold");
+          const lw = doc.getTextWidth(`${label}: `);
+          doc.setFont("helvetica", "bold"); color(TEXT); doc.text(`${label}:`, M + 6, yy);
+          doc.setFont("helvetica", "normal"); color(TEXT); doc.text(ln.slice(label.length + 2), M + 6 + lw, yy);
+        } else { doc.setFont("helvetica", "normal"); doc.text(ln, M + 6, yy); }
+        yy += 4.6;
+      });
+      yy += 3;
+    });
     y += h + 4;
   };
 
-  // ---------- Capa ----------
-  fill(NAVY); doc.rect(0, 0, W, H, "F");
-  try { doc.addImage(await loadImage(coverUrl), "JPEG", 0, 30, W, W / 2); } catch { /* sem imagem */ }
-  doc.setFont("helvetica", "bold"); doc.setFontSize(26); doc.setTextColor(255, 255, 255);
-  doc.text("Relatório de análise de código", M, 160);
-  doc.setFont("helvetica", "normal"); doc.setFontSize(12); color(TEAL);
-  doc.text(clean(`Arquivo: ${filename || "snippet"}`), M, 172);
-  doc.setTextColor(200, 210, 225);
-  doc.text(clean(`Linguagem / tecnologia: ${r.detected_language}`), M, 180);
-  doc.text(`Gerado em ${new Date().toLocaleString("pt-BR")}`, M, 188);
-  // Resumo em números
-  const stats: Array<[string, number]> = [
-    ["Linhas explicadas", r.line_by_line?.length ?? 0],
-    ["Temas de estudo", r.knowledge_required?.length ?? 0],
-    ["Problemas", (r.bugs?.length ?? 0) + (r.security_issues?.length ?? 0)],
-    ["Melhorias", r.refactor_suggestions?.length ?? 0],
-  ];
-  const bw = (CW - 9) / 4;
-  stats.forEach(([l, n], i) => {
-    const x = M + i * (bw + 3);
-    doc.setFillColor(25, 45, 85); doc.roundedRect(x, 205, bw, 26, 2, 2, "F");
-    doc.setFont("helvetica", "bold"); doc.setFontSize(20); color(TEAL); doc.text(String(n), x + bw / 2, 219, { align: "center" });
-    doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(200, 210, 225); doc.text(l, x + bw / 2, 226, { align: "center" });
-  });
-  doc.setFontSize(9); doc.setTextColor(150, 165, 185);
-  doc.text("Como ler: siga as seções na ordem. Cada uma termina com uma dica prática.", M, 255);
-  doc.text("arsenal.tech", M, 285);
-
-  // ---------- Conteúdo ----------
-  newPage();
-  heading("O que este código faz", "Visão geral, em linguagem simples, antes de entrar nos detalhes.");
-  para(r.purpose || r.summary);
-  tip("Em uma frase", r.summary);
-
-  if (r.technologies?.length) {
-    heading("Tecnologias utilizadas", "Cada caixa é uma peça do código e o papel que ela cumpre.");
-    // Diagrama: caixas conectadas
-    const cols = 2, gap = 6, boxW = (CW - gap) / cols;
-    r.technologies.forEach((t, i) => {
-      doc.setFontSize(9);
-      const lines = doc.splitTextToSize(clean(t.role), boxW - 8).slice(0, 4);
-      const h = 12 + lines.length * 4;
-      if (i % cols === 0) ensure(h + 4);
-      const x = M + (i % cols) * (boxW + gap);
-      fill(SOFT); doc.setDrawColor(CYAN[0], CYAN[1], CYAN[2]); doc.setLineWidth(0.5);
-      doc.roundedRect(x, y, boxW, h, 2, 2, "FD");
-      doc.setFont("helvetica", "bold"); doc.setFontSize(11); color(NAVY); doc.text(clean(t.name), x + 4, y + 7);
-      doc.setFont("helvetica", "normal"); doc.setFontSize(9); color(MUTED); doc.text(lines, x + 4, y + 12);
-      if (i % cols === cols - 1 || i === r.technologies!.length - 1) y += h + 4;
-    });
-    y += 2;
-  }
-
-  heading("O que ele causa no sistema", "O efeito por trás das telas e o efeito que quem usa enxerga.");
-  tip("Operacionalmente (bastidores)", r.operational_impact || "Não informado.");
-  tip("Visualmente (na tela)", r.visual_impact || "Não informado.");
-
-  if (r.line_by_line?.length) {
-    heading("Análise linha por linha", "Leia a coluna 'O que faz' e depois 'O que implica' para entender o encaixe de cada linha.");
-    autoTable(doc, {
-      startY: y,
-      margin: { left: M, right: M },
-      head: [["Linha", "Código", "O que faz", "O que implica no bloco"]],
-      body: r.line_by_line.map((l) => [String(l.line), clean(l.code), clean(l.explanation), clean(l.implication)]),
-      styles: { fontSize: 8, cellPadding: 2, textColor: INK, valign: "top" },
-      headStyles: { fillColor: NAVY, textColor: [255, 255, 255], fontStyle: "bold" },
-      alternateRowStyles: { fillColor: SOFT },
-      columnStyles: { 0: { cellWidth: 13, halign: "center", textColor: TEAL, fontStyle: "bold" }, 1: { cellWidth: 48, font: "courier", fontSize: 7.5 } },
-    });
-    y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 6;
-  }
-
-  if (r.knowledge_required?.length) {
-    heading("O que estudar para escrever algo assim", "Roteiro de estudo: comece pelo primeiro item e avance.");
-    r.knowledge_required.forEach((k, i) => {
-      ensure(18);
-      fill(TEAL); doc.circle(M + 3.5, y - 1.2, 3.5, "F");
-      doc.setFont("helvetica", "bold"); doc.setFontSize(9); doc.setTextColor(255, 255, 255);
-      doc.text(String(i + 1), M + 3.5, y, { align: "center" });
-      doc.setFontSize(11.5); color(NAVY); doc.text(clean(k.title), M + 10, y);
-      doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); color(CYAN);
-      doc.text(clean(categoryLabel(normalizeCategory(k.category))), M + 10, y + 4.5);
-      y += 9;
-      para(k.description, 9.5, INK, "normal", 10);
-    });
-    tip("Dica", "Esses temas já estão no Dicionário Global e viraram questões na Biblioteca de questões para você praticar.");
-  }
-
-  const issues = [...(r.bugs ?? []).map((b) => ({ ...b, kind: "Bug" })), ...(r.security_issues ?? []).map((b) => ({ ...b, kind: "Segurança" }))];
-  if (issues.length) {
-    heading("Problemas encontrados", "Gráfico por gravidade e, em seguida, a lista completa.");
-    // Gráfico de barras por gravidade
-    const counts = ["alta", "media", "baixa"].map((s) => [s, issues.filter((i) => i.severity === s).length] as const);
-    const max = Math.max(1, ...counts.map((c) => c[1]));
-    ensure(34);
-    counts.forEach(([s, n], i) => {
-      const by = y + i * 10;
-      doc.setFont("helvetica", "bold"); doc.setFontSize(9); color(INK);
-      doc.text(s === "media" ? "Média" : s === "alta" ? "Alta" : "Baixa", M, by + 5);
-      fill(SOFT); doc.roundedRect(M + 18, by, CW - 30, 7, 1.5, 1.5, "F");
-      fill(SEV[s]); if (n) doc.roundedRect(M + 18, by, ((CW - 30) * n) / max, 7, 1.5, 1.5, "F");
-      doc.text(String(n), M + CW - 8, by + 5);
-    });
-    y += 36;
-    autoTable(doc, {
-      startY: y,
-      margin: { left: M, right: M },
-      head: [["Gravidade", "Tipo", "Problema", "Explicação"]],
-      body: issues.map((b) => [b.severity, b.kind, clean(b.title) + (b.line ? ` (linha ${b.line})` : ""), clean(b.description)]),
-      styles: { fontSize: 8.5, cellPadding: 2, valign: "top" },
-      headStyles: { fillColor: NAVY },
-      columnStyles: { 0: { cellWidth: 20, fontStyle: "bold" }, 1: { cellWidth: 20 }, 2: { cellWidth: 45 } },
-      didParseCell: (d) => { if (d.section === "body" && d.column.index === 0) d.cell.styles.textColor = SEV[String(d.cell.raw)] ?? INK; },
-    });
-    y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 6;
-  }
-
-  if (r.refactor_suggestions?.length) {
-    heading("Sugestões de melhoria", "Compare o antes e o depois de cada trecho.");
-    r.refactor_suggestions.forEach((s) => {
-      para(s.title, 11, NAVY, "bold");
-      para(s.explanation, 9.5, MUTED);
-      autoTable(doc, {
-        startY: y, margin: { left: M, right: M },
-        head: [["Antes", "Depois"]],
-        body: [[clean(s.original), clean(s.improved)]],
-        styles: { font: "courier", fontSize: 7.5, cellPadding: 2.5, valign: "top" },
-        headStyles: { font: "helvetica", fillColor: NAVY },
-        columnStyles: { 0: { fillColor: [253, 240, 240] }, 1: { fillColor: [235, 250, 245] } },
+  /** Bloco de código escuro, quebrando entre páginas. */
+  const codeBlock = (src: string) => {
+    doc.setFont("courier", "normal"); doc.setFontSize(7.2);
+    const c = commentPrefix(r.detected_language || "");
+    const lines: string[] = [];
+    cleanCode(src).split("\n").forEach((ln) => (doc.splitTextToSize(ln || " ", CW - 10) as string[]).forEach((w) => lines.push(w)));
+    const lh = 3.3;
+    let i = 0;
+    while (i < lines.length) {
+      ensure(14);
+      const fit = Math.max(1, Math.floor((BOTTOM - y - 8) / lh));
+      const chunk = lines.slice(i, i + fit);
+      const h = chunk.length * lh + 8;
+      fill(CODE_BG); stroke(CARD_BORDER); doc.setLineWidth(0.3); doc.roundedRect(M, y, CW, h, 2, 2, "FD");
+      let yy = y + 5.5;
+      chunk.forEach((ln) => {
+        const idx = ln.indexOf(` ${c} `);
+        const t = ln.trimStart();
+        if (t.startsWith(c)) { color(COMMENT); doc.text(ln, M + 5, yy); }
+        else if (idx > 0) {
+          color(TEXT); doc.text(ln.slice(0, idx), M + 5, yy);
+          color(COMMENT); doc.text(ln.slice(idx), M + 5 + doc.getTextWidth(ln.slice(0, idx)), yy);
+        } else { color(TEXT); doc.text(ln, M + 5, yy); }
+        yy += lh;
       });
-      y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 6;
+      y += h + 4;
+      i += chunk.length;
+      if (i < lines.length) newPage();
+    }
+  };
+
+  /** Duas caixas lado a lado com título colorido. */
+  const twoCards = (pairs: Array<[string, string]>) => {
+    const gap = 5, bw = (CW - gap) / 2;
+    doc.setFontSize(9.2);
+    const wrapped = pairs.map(([, t]) => doc.splitTextToSize(clean(t) || "-", bw - 10) as string[]);
+    const h = Math.max(...wrapped.map((w) => w.length)) * 4.4 + 16;
+    ensure(h);
+    pairs.forEach(([title], i) => {
+      const x = M + i * (bw + gap);
+      fill(CARD); stroke(CARD_BORDER); doc.setLineWidth(0.3); doc.roundedRect(x, y, bw, h, 2, 2, "FD");
+      doc.setFont("helvetica", "bold"); doc.setFontSize(9.5); color(ACCENT); doc.text(clean(title), x + 5, y + 7);
+      stroke(CARD_BORDER); doc.line(x + 5, y + 9.5, x + bw - 5, y + 9.5);
+      doc.setFont("helvetica", "normal"); doc.setFontSize(9.2); color(TEXT); doc.text(wrapped[i], x + 5, y + 15);
     });
+    y += h + 4;
+  };
+
+  // ---------- Cabeçalho ----------
+  paintBg();
+  fill(ACCENT); doc.roundedRect(M, y, 46, 5.5, 1, 1, "F");
+  doc.setFont("helvetica", "bold"); doc.setFontSize(6.8); color(BG);
+  doc.text("GUIA DE ESTUDO & GUIA TÉCNICO", M + 23, y + 3.8, { align: "center" });
+  y += 13;
+  const title = rep.title || filename || "snippet";
+  doc.setFontSize(19); color(TEXT);
+  const tl = doc.splitTextToSize(clean(`Análise de Código: ${title}`), CW) as string[];
+  doc.text(tl, M, y); y += tl.length * 7.5;
+  doc.setFont("helvetica", "normal"); doc.setFontSize(9); color(MUTED);
+  doc.text(clean(`Relatório Gerado por Arsenal.tech | Módulo: ${rep.module || r.detected_language}`), M, y);
+  y += 8;
+
+  const badges: Array<[string, string]> = [
+    [r.detected_language || "-", "Linguagem Base"],
+    [rep.category || categoryLabel(normalizeCategory(r.knowledge_required?.[0]?.category ?? "conceito")), "Categoria"],
+    [rep.level || "-", "Nível de Conhecimento"],
+  ];
+  const bw = (CW - 8) / 3;
+  badges.forEach(([v, l], i) => {
+    const x = M + i * (bw + 4);
+    fill(CARD); stroke(CARD_BORDER); doc.setLineWidth(0.3); doc.roundedRect(x, y, bw, 17, 2, 2, "FD");
+    doc.setFont("helvetica", "bold"); doc.setFontSize(12); color(GREEN);
+    doc.text(clean(v).slice(0, 26), x + bw / 2, y + 8, { align: "center" });
+    doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); color(MUTED);
+    doc.text(l, x + bw / 2, y + 13.5, { align: "center" });
+  });
+  y += 23;
+
+  // 1
+  sectionTitle("1. Visão geral & problema resolvido");
+  card([["Problema Resolvido", rep.problem_solved || r.purpose || r.summary], ["Tema Central", rep.central_theme || r.summary]]);
+
+  // 2
+  const techRows = rep.tech_table?.length
+    ? rep.tech_table.map((t) => [t.name, t.role, t.prior_knowledge])
+    : (r.technologies ?? []).map((t) => {
+        const k = r.knowledge_required?.find((x) => x.title.toLowerCase().includes(t.name.toLowerCase()));
+        return [t.name, t.role, k?.title ?? "-"];
+      });
+  if (techRows.length) {
+    sectionTitle("2. Tecnologias, ecossistema & pré-requisitos");
+    autoTable(doc, {
+      startY: y, margin: { left: M, right: M, bottom: 22 },
+      head: [["Tecnologia / Recurso", "Função no Código", "Conhecimento Prévio Necessário"]],
+      body: techRows.map((row) => row.map(clean)),
+      theme: "grid",
+      styles: { fontSize: 8.3, cellPadding: 2.4, textColor: TEXT, fillColor: CARD, lineColor: CARD_BORDER, lineWidth: 0.2, valign: "top" },
+      headStyles: { fillColor: CODE_BG, textColor: ACCENT, fontStyle: "bold" },
+      columnStyles: { 0: { fontStyle: "bold", cellWidth: 45 } },
+      willDrawPage: (d) => { if (d.pageNumber > 1) paintBg(); },
+    });
+    y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 4;
   }
 
-  heading("Código analisado", "Cópia do código original para consulta.");
-  doc.setFont("courier", "normal"); doc.setFontSize(7.5); color(INK);
-  clean(code.slice(0, 40_000)).split("\n").forEach((ln, i) => {
-    const wrapped = doc.splitTextToSize(`${String(i + 1).padStart(4, " ")}  ${ln}`, CW);
-    for (const w of wrapped) { ensure(3.6); doc.text(w, M, y); y += 3.6; }
-  });
+  // 3
+  sectionTitle("3. Impacto na arquitetura do sistema");
+  twoCards([
+    ["Backend & Lógica de Negócio", rep.backend_impact || r.operational_impact || "Não informado."],
+    ["Frontend & Banco de Dados", rep.frontend_db_impact || r.visual_impact || "Não informado."],
+  ]);
 
-  // Rodapé com numeração
+  // 4
+  const reqs = rep.execution_requirements || (r.prerequisites ?? []).map((p) => `${p.title} (${p.why})`).join("; ");
+  if (reqs) { sectionTitle("4. Pré-requisitos para execução"); card([["Ferramentas Necessárias", reqs]]); }
+
+  // 5
+  newPage();
+  sectionTitle("5. Análise linha por linha (código comentado)");
+  doc.setFont("helvetica", "normal"); doc.setFontSize(9); color(TEXT);
+  const intro = doc.splitTextToSize("Abaixo está o código integral contendo comentários explicativos em cada linha, detalhando a função e a intenção técnica de cada instrução:", CW) as string[];
+  doc.text(intro, M, y); y += intro.length * 4.4 + 3;
+  codeBlock(rep.commented_code || buildCommented(r, code.slice(0, 40_000)));
+
+  // 6
+  const refactored = rep.refactored_code || (r.refactor_suggestions ?? []).map((s) => `${commentPrefix(r.detected_language || "")} ${s.title}\n${s.improved}`).join("\n\n");
+  const critique = rep.critique || (r.refactor_suggestions ?? []).map((s) => s.explanation).join(" ");
+  const issues = [...(r.bugs ?? []), ...(r.security_issues ?? [])];
+  if (critique || refactored || issues.length) {
+    newPage();
+    sectionTitle("6. Análise de eficiência & refatoração (clean code)");
+    if (critique) card([["Crítica do Código Original", critique]]);
+    if (issues.length) {
+      card(issues.slice(0, 8).map((b) => [`[${b.severity.toUpperCase()}] ${clean(b.title)}${b.line ? ` (linha ${b.line})` : ""}`, b.description] as [string, string]));
+    }
+    if (refactored) {
+      ensure(20); y += 3;
+      doc.setFont("helvetica", "bold"); doc.setFontSize(10.5); color(TEXT);
+      doc.text("Versão Otimizada e Refatorada (Padrão de Produção)", M, y); y += 5;
+      codeBlock(refactored);
+    }
+  }
+
+  // 7
+  const path = rep.study_path?.length ? rep.study_path : (r.knowledge_required ?? []).map((k) => ({ title: k.title, description: k.description.split("\n").find((l) => l.trim() && !l.startsWith("#")) ?? "" }));
+  if (path.length) {
+    sectionTitle("7. Roteiro de estudos (trilha do Dicionário Global)");
+    const gap = 5, cw2 = (CW - gap) / 2;
+    for (let i = 0; i < path.length; i += 2) {
+      const pair = path.slice(i, i + 2);
+      doc.setFontSize(9);
+      const wr = pair.map((p) => doc.splitTextToSize(clean(p.description), cw2 - 10).slice(0, 6) as string[]);
+      const h = Math.max(...wr.map((w) => w.length)) * 4.3 + 17;
+      ensure(h);
+      pair.forEach((p, j) => {
+        const x = M + j * (cw2 + gap);
+        fill(CARD); stroke(CARD_BORDER); doc.setLineWidth(0.3); doc.roundedRect(x, y, cw2, h, 2, 2, "FD");
+        doc.setFont("helvetica", "bold"); doc.setFontSize(10); color(ACCENT);
+        doc.text(clean(`${i + j + 1}. ${p.title}`).slice(0, 48), x + 5, y + 7);
+        stroke(CARD_BORDER); doc.line(x + 5, y + 9.5, x + cw2 - 5, y + 9.5);
+        doc.setFont("helvetica", "normal"); doc.setFontSize(9); color(TEXT); doc.text(wr[j], x + 5, y + 15);
+      });
+      y += h + 4;
+    }
+  }
+
+  // Rodapé
   const total = doc.getNumberOfPages();
-  for (let p = 2; p <= total; p++) {
+  for (let p = 1; p <= total; p++) {
     doc.setPage(p);
-    doc.setDrawColor(220, 225, 232); doc.line(M, H - 12, W - M, H - 12);
-    doc.setFont("helvetica", "normal"); doc.setFontSize(8); color(MUTED);
-    doc.text(clean(`Relatório · ${filename || "snippet"}`), M, H - 7);
-    doc.text(`Página ${p} de ${total}`, W - M, H - 7, { align: "right" });
+    stroke(CARD_BORDER); doc.setLineWidth(0.3); doc.line(M, H - 13, W - M, H - 13);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); color(MUTED);
+    doc.text("Arsenal.tech - Guia de Estudo Aprofundado", M, H - 8);
+    doc.text(`Página ${p} de ${total}`, W - M, H - 8, { align: "right" });
   }
 
   return doc.output("blob");

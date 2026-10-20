@@ -35,6 +35,14 @@ export interface AnalysisResult {
   knowledge_required?: Array<{ title: string; category: string; description: string; slug: string }>;
   study_questions?: Array<{ question: string; options: string[]; correct_index: number; explanation: string; concept?: string; difficulty?: string }>;
   question_set_slug?: string;
+  report?: {
+    title?: string; module?: string; category?: string; level?: string;
+    problem_solved?: string; central_theme?: string;
+    tech_table?: Array<{ name: string; role: string; prior_knowledge: string }>;
+    backend_impact?: string; frontend_db_impact?: string; execution_requirements?: string;
+    commented_code?: string; critique?: string; refactored_code?: string;
+    study_path?: Array<{ title: string; description: string }>;
+  };
 }
 
 export const analyzeCode = createServerFn({ method: "POST" })
@@ -187,7 +195,23 @@ Analise o código abaixo com um "Raio-X" profissional. Retorne JSON com este for
   "visual_impact": "o que muda visualmente para quem usa o sistema (telas, componentes, comportamento). Se não houver efeito visual, diga isso",
   "line_by_line": [{"line":1,"code":"linha exata","explanation":"o que esta linha faz","implication":"o que ela implica no bloco como um todo"}],
   "knowledge_required": [{"title":"Hooks do React","category":"conceito|erro|tema|linguagem|ferramenta|framework|snippet|banco-de-dados|testes|boas-praticas|cheat-sheet|glossario|caso-de-estudo|processo|carreira","description":"explicação didática em markdown (com ### subtítulos e exemplo de código) do que precisa saber","slug":"kebab-case"}],
-  "study_questions": [{"question":"Começa com maiúscula","options":["a","b","c","d"],"correct_index":0,"explanation":"por que a correta é correta","concept":"conceito testado","difficulty":"facil|media|dificil"}]
+  "study_questions": [{"question":"Começa com maiúscula","options":["a","b","c","d"],"correct_index":0,"explanation":"por que a correta é correta","concept":"conceito testado","difficulty":"facil|media|dificil"}],
+  "report": {
+    "title": "título curto do que o código é (ex: Calculadora Financeira)",
+    "module": "módulo de estudo (ex: Python & Lógica de Programação)",
+    "category": "categoria principal (ex: Conceito, Framework, Banco de Dados)",
+    "level": "Iniciante|Iniciante+|Intermediário|Avançado",
+    "problem_solved": "problema que o código resolve, 1-3 frases",
+    "central_theme": "tema técnico central, 1-2 frases",
+    "tech_table": [{"name":"Python 3.x","role":"função no código","prior_knowledge":"conhecimento prévio necessário"}],
+    "backend_impact": "impacto em backend e lógica de negócio",
+    "frontend_db_impact": "impacto em frontend e banco de dados",
+    "execution_requirements": "ferramentas e versões necessárias para executar",
+    "commented_code": "o código INTEGRAL com um comentário explicativo (na sintaxe de comentário da linguagem) em cada linha relevante, agrupado em blocos numerados",
+    "critique": "crítica do código original do ponto de vista de clean code e produção",
+    "refactored_code": "versão completa otimizada e refatorada, padrão de produção",
+    "study_path": [{"title":"Estruturas Condicionais","description":"o que estudar, 1-2 frases"}]
+  }
 }
 "line_by_line" deve cobrir TODAS as linhas relevantes do código (ignore só linhas vazias e chaves isoladas), até 120 itens.
 "knowledge_required": 4-8 itens com o que se estuda para escrever um código assim ou semelhante, cada um na categoria mais adequada.
