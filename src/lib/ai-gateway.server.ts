@@ -12,6 +12,25 @@ export async function callAI(
   messages: AiMessage[],
   opts?: { model?: string; json?: boolean; maxTokens?: number },
 ) {
+  // Cache global: pedidos idênticos (de qualquer usuário) reaproveitam a resposta sem gastar IA.
+  const payload = JSON.stringify({ m: opts?.model ?? DEFAULT_MODEL, messages, j: !!opts?.json });
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(payload));
+  const hash = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+  let admin: typeof import("@/integrations/supabase/client.server").supabaseAdmin | null = null;
+  try {
+    admin = (await import("@/integrations/supabase/client.server")).supabaseAdmin;
+    const { data } = await admin.from("ai_cache").select("response").eq("hash", hash).maybeSingle();
+    if (data?.response) return data.response;
+  } catch { /* cache indisponível: segue */ }
+  const fresh = await callAIUncached(messages, opts);
+  if (admin && fresh) await admin.from("ai_cache").upsert({ hash, response: fresh }).then(() => {}, () => {});
+  return fresh;
+}
+
+async function callAIUncached(
+  messages: AiMessage[],
+  opts?: { model?: string; json?: boolean; maxTokens?: number },
+) {
   const key = process.env.LOVABLE_API_KEY;
   if (!key) throw new Error("LOVABLE_API_KEY não configurado");
 
