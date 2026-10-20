@@ -4,6 +4,7 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { BookMarked, Search, Zap } from "lucide-react";
 import { PublicHeader } from "@/components/PublicHeader";
+import { DICT_CATEGORIES, categoryLabel } from "@/lib/dictionary-categories";
 
 export const Route = createFileRoute("/dicionario/")({
   component: Dicionario,
@@ -17,14 +18,7 @@ export const Route = createFileRoute("/dicionario/")({
   }),
 });
 
-const TYPES = [
-  { value: "", label: "Tudo" },
-  { value: "erro", label: "🐛 Erros" },
-  { value: "conceito", label: "💡 Conceitos" },
-  { value: "tema", label: "📚 Temas" },
-  { value: "linguagem", label: "🔤 Linguagens" },
-  { value: "ferramenta", label: "🛠️ Ferramentas" },
-] as const;
+const TYPES = [{ value: "", label: "Tudo" }, ...DICT_CATEGORIES] as const;
 
 function Dicionario() {
   const [q, setQ] = useState("");
@@ -67,13 +61,13 @@ function Dicionario() {
         {list.isLoading ? (
           <div className="text-center py-16 text-muted-foreground">Carregando arsenal...</div>
         ) : list.data?.length === 0 ? (
-          <div className="text-center py-16 text-muted-foreground">Nada por aqui ainda. <Link to="/hub" className="text-primary">Entre</Link> e comece a contribuir.</div>
+          <div className="text-center py-16 text-muted-foreground">Nada nesta categoria ainda. <Link to="/analisar" className="text-primary">Analise um código</Link> para alimentar o dicionário.</div>
         ) : (
           <div className="grid gap-3 md:grid-cols-2">
             {list.data?.map((e) => (
               <Link key={e.id} to="/dicionario/$slug" params={{ slug: e.slug }} className="group rounded-xl border border-border bg-card p-4 transition hover:border-primary/50">
                 <div className="flex items-center gap-2 mb-2 text-xs">
-                  <span className="rounded-full bg-secondary px-2 py-0.5 font-mono">{TYPE_LABEL[e.type] ?? e.type}</span>
+                  <span className="rounded-full bg-secondary px-2 py-0.5 font-mono">{categoryLabel(e.type)}</span>
                   {e.language && <span className="text-muted-foreground font-mono">{e.language}</span>}
                 </div>
                 <h3 className="font-semibold group-hover:text-primary transition">{e.title}</h3>
@@ -87,4 +81,3 @@ function Dicionario() {
   );
 }
 
-const TYPE_LABEL: Record<string, string> = { erro: "🐛 Erro", conceito: "💡 Conceito", tema: "📚 Tema", linguagem: "🔤 Linguagem", ferramenta: "🛠️ Ferramenta" };

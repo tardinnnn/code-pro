@@ -1,7 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useState } from "react";
 import {
-  Menu, X, Zap, LayoutDashboard, FileCode2, GraduationCap, Library, Search,
+  Menu, X, Zap, FileCode2, GraduationCap, Library, Search,
   BookMarked, Stethoscope, Github, Layers, ShieldCheck, Sparkles, Home,
 } from "lucide-react";
 
@@ -10,7 +10,6 @@ export const MENU_GROUPS = [
     label: "Principal",
     items: [
       { to: "/", label: "Início", icon: Home },
-      { to: "/hub", label: "Painel", icon: LayoutDashboard },
       { to: "/analisar", label: "Analisar código", icon: FileCode2 },
       { to: "/github", label: "GitHub", icon: Github },
     ],

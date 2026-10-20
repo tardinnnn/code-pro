@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { PublicHeader } from "@/components/PublicHeader";
 import { markdownCodeComponents } from "@/components/CodeBlock";
 import { proseArticle } from "@/lib/prose";
+import { categoryLabel } from "@/lib/dictionary-categories";
 
 export const Route = createFileRoute("/dicionario/$slug")({
   loader: async ({ params }) => {
@@ -46,7 +47,7 @@ function Detail() {
       <main className="max-w-3xl mx-auto px-6 py-10 space-y-6">
         <div>
           <div className="flex items-center gap-2 mb-3 text-xs">
-            <span className="rounded-full bg-primary/15 text-primary px-2.5 py-0.5 font-mono">{entry.type}</span>
+            <span className="rounded-full bg-primary/15 text-primary px-2.5 py-0.5 font-mono">{categoryLabel(entry.type)}</span>
             {entry.language && <span className="rounded-full bg-secondary px-2.5 py-0.5 font-mono">{entry.language}</span>}
           </div>
           <h1 className="text-4xl font-bold">{entry.title}</h1>
