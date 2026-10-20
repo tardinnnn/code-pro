@@ -366,7 +366,72 @@ function ResultView({ r }: { r: AnalysisResult }) {
           {r.ecosystem.database && <span className="rounded-full border border-border px-3 py-1 text-xs">DB: {r.ecosystem.database}</span>}
         </div>
         <p className="mt-3 text-sm text-muted-foreground">{r.summary}</p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button
+            onClick={() => downloadText(buildAnalysisReport(r, filename, code), `relatorio-${(filename || "snippet").split("/").pop()}.md`)}
+            className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90"
+          >
+            <Download className="h-4 w-4" /> Baixar relatório completo
+          </button>
+          {r.question_set_slug && (
+            <Link to="/questoes" className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm hover:bg-secondary">
+              <BookOpen className="h-4 w-4" /> Questões criadas na biblioteca
+            </Link>
+          )}
+          {(r.knowledge_required?.length ?? 0) > 0 && (
+            <Link to="/dicionario" className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm hover:bg-secondary">
+              <BookOpen className="h-4 w-4" /> {r.knowledge_required!.length} temas enviados ao dicionário
+            </Link>
+          )}
+        </div>
       </div>
+
+      {r.purpose && (
+        <Section icon={Info} title="O que este código faz">
+          <div className={proseCompact}><ReactMarkdown components={markdownCodeComponents as never}>{r.purpose}</ReactMarkdown></div>
+          {r.technologies?.length ? (
+            <ul className="mt-3 space-y-1 text-sm">
+              {r.technologies.map((t, i) => <li key={i}><strong>{t.name}</strong> — <span className="text-muted-foreground">{t.role}</span></li>)}
+            </ul>
+          ) : null}
+        </Section>
+      )}
+
+      {(r.operational_impact || r.visual_impact) && (
+        <Section icon={ScanLine} title="O que ele causa no sistema">
+          <div className="grid gap-3 md:grid-cols-2 text-sm">
+            <div className="rounded-lg border border-border bg-input/30 p-3"><strong className="block mb-1">Operacionalmente</strong><span className="text-muted-foreground">{r.operational_impact}</span></div>
+            <div className="rounded-lg border border-border bg-input/30 p-3"><strong className="block mb-1">Visualmente</strong><span className="text-muted-foreground">{r.visual_impact}</span></div>
+          </div>
+        </Section>
+      )}
+
+      {r.knowledge_required?.length ? (
+        <Section icon={GraduationCapIcon} title="O que estudar para escrever algo assim" count={r.knowledge_required.length}>
+          <ul className="grid gap-2 md:grid-cols-2">
+            {r.knowledge_required.map((k, i) => (
+              <li key={i} className="rounded-lg border border-border bg-input/30 p-3">
+                <span className="text-[11px] font-mono text-primary">{categoryLabel(normalizeCategory(k.category))}</span>
+                <strong className="block text-sm">{k.title}</strong>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      ) : null}
+
+      {r.line_by_line?.length ? (
+        <Section icon={Code2} title="Linha por linha" count={r.line_by_line.length}>
+          <ul className="max-h-[480px] space-y-2 overflow-auto">
+            {r.line_by_line.map((l, i) => (
+              <li key={i} className="rounded-lg border border-border bg-input/30 p-3 text-sm">
+                <div className="flex gap-2"><span className="font-mono text-xs text-primary">L{l.line}</span><code className="font-mono text-xs break-all">{l.code}</code></div>
+                <p className="mt-1">{l.explanation}</p>
+                <p className="mt-1 text-xs text-muted-foreground"><strong>Implica:</strong> {l.implication}</p>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      ) : null}
 
       {r.prerequisites?.length > 0 && (
         <Section icon={PackageCheck} title="Pré-requisitos para rodar" count={r.prerequisites.length}>
