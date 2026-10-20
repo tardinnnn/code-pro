@@ -22,6 +22,15 @@ function clean(s: unknown) {
     .replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]/g, "");
 }
 
+/** Igual a clean(), mas preserva #, ** e afins (código). */
+function cleanCode(s: unknown) {
+  return String(s ?? "")
+    .replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[–—]/g, "-").replace(/…/g, "...").replace(/→/g, "->")
+    .replace(/\t/g, "  ")
+    // eslint-disable-next-line no-control-regex
+    .replace(/[^\x0A\x20-\x7E\xA0-\xFF]/g, "");
+}
+
 function commentPrefix(lang: string) {
   const l = lang.toLowerCase();
   if (/python|ruby|shell|bash|yaml|r\b|perl/.test(l)) return "#";
@@ -88,7 +97,7 @@ export async function buildAnalysisPdf(r: AnalysisResult, filename: string, code
     doc.setFont("courier", "normal"); doc.setFontSize(7.2);
     const c = commentPrefix(r.detected_language || "");
     const lines: string[] = [];
-    clean(src).split("\n").forEach((ln) => (doc.splitTextToSize(ln || " ", CW - 10) as string[]).forEach((w) => lines.push(w)));
+    cleanCode(src).split("\n").forEach((ln) => (doc.splitTextToSize(ln || " ", CW - 10) as string[]).forEach((w) => lines.push(w)));
     const lh = 3.3;
     let i = 0;
     while (i < lines.length) {
