@@ -100,7 +100,7 @@ export function PhysicsTiles({ bodies, render, className = "", itemClassName }: 
     <section className={className}>
       {bodies.map((_, i) => (
         <div key={i} ref={(el) => { slots.current[i] = el; }} className={itemClassName?.(i)}>
-          <div ref={(el) => { inner.current[i] = el; }} className="will-change-transform" style={{ transformStyle: "preserve-3d" }}>
+          <div ref={(el) => { inner.current[i] = el; }} className="select-none will-change-transform" style={{ transformStyle: "preserve-3d" }}>
             {render(i)}
           </div>
         </div>
