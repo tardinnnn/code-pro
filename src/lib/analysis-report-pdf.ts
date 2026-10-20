@@ -71,6 +71,7 @@ export async function buildAnalysisPdf(r: AnalysisResult, filename: string, code
     items.filter(([, t]) => t).forEach(([label], bi) => {
       blocks[bi].forEach((ln, li) => {
         if (li === 0) {
+          doc.setFont("helvetica", "bold");
           const lw = doc.getTextWidth(`${label}: `);
           doc.setFont("helvetica", "bold"); color(TEXT); doc.text(`${label}:`, M + 6, yy);
           doc.setFont("helvetica", "normal"); color(TEXT); doc.text(ln.slice(label.length + 2), M + 6 + lw, yy);
@@ -181,7 +182,7 @@ export async function buildAnalysisPdf(r: AnalysisResult, filename: string, code
       styles: { fontSize: 8.3, cellPadding: 2.4, textColor: TEXT, fillColor: CARD, lineColor: CARD_BORDER, lineWidth: 0.2, valign: "top" },
       headStyles: { fillColor: CODE_BG, textColor: ACCENT, fontStyle: "bold" },
       columnStyles: { 0: { fontStyle: "bold", cellWidth: 45 } },
-      willDrawPage: () => paintBg(),
+      willDrawPage: (d) => { if (d.pageNumber > 1) paintBg(); },
     });
     y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 4;
   }
@@ -217,7 +218,7 @@ export async function buildAnalysisPdf(r: AnalysisResult, filename: string, code
       card(issues.slice(0, 8).map((b) => [`[${b.severity.toUpperCase()}] ${clean(b.title)}${b.line ? ` (linha ${b.line})` : ""}`, b.description] as [string, string]));
     }
     if (refactored) {
-      ensure(20);
+      ensure(20); y += 3;
       doc.setFont("helvetica", "bold"); doc.setFontSize(10.5); color(TEXT);
       doc.text("Versão Otimizada e Refatorada (Padrão de Produção)", M, y); y += 5;
       codeBlock(refactored);
