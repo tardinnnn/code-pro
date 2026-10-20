@@ -223,10 +223,19 @@ CÓDIGO:
 ${data.code.slice(0, 60_000)}
 \`\`\``;
 
-    const result = await callAIJson<AnalysisResult>([
-      { role: "system", content: system },
-      { role: "user", content: user },
+    const [result, report, commented] = await Promise.all([
+      callAIJson<AnalysisResult>([
+        { role: "system", content: system },
+        { role: "user", content: user },
+      ]),
+      buildReportFields(data.code).catch(() => null),
+      buildCommentedCode(data.code).catch(() => null),
     ]);
+    result.report = { ...(result.report ?? {}), ...(report ?? {}) };
+    if (commented) result.report.commented_code = commented;
+    if (report?.refactor_why) {
+      result.report.critique = `${result.report.critique ?? ""}\n\nPor que as modificações: ${report.refactor_why}`.trim();
+    }
 
     // Persist to history
     await context.supabase.from("analysis_history").insert({
