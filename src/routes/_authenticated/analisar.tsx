@@ -15,6 +15,9 @@ import CodeBlock, { markdownCodeComponents } from "@/components/CodeBlock";
 import CodeWorkspace, { type WorkspaceFile } from "@/components/CodeWorkspace";
 import { useSubscription, isQuotaError } from "@/hooks/use-subscription";
 import { proseCompact } from "@/lib/prose";
+import { buildAnalysisReport, downloadText } from "@/lib/analysis-report";
+import { categoryLabel, normalizeCategory } from "@/lib/dictionary-categories";
+import { GraduationCap as GraduationCapIcon } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/analisar")({
   component: Analisar,
@@ -333,7 +336,7 @@ function Analisar() {
         />
       )}
 
-      {result && <ResultView r={result} />}
+      {result && <ResultView r={result} filename={filename} code={code} />}
     </div>
   );
 }
@@ -355,7 +358,7 @@ function sevColor(s: string) {
   return s === "alta" ? "text-destructive border-destructive/30 bg-destructive/10" : s === "media" ? "text-warning border-warning/30 bg-warning/10" : "text-muted-foreground border-border";
 }
 
-function ResultView({ r }: { r: AnalysisResult }) {
+function ResultView({ r, filename, code }: { r: AnalysisResult; filename: string; code: string }) {
   return (
     <div className="space-y-4">
       <div className="rounded-xl surface-glow border border-border p-5">
