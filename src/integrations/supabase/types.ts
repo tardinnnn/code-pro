@@ -14,6 +14,24 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_cache: {
+        Row: {
+          created_at: string
+          hash: string
+          response: string
+        }
+        Insert: {
+          created_at?: string
+          hash: string
+          response: string
+        }
+        Update: {
+          created_at?: string
+          hash?: string
+          response?: string
+        }
+        Relationships: []
+      }
       analysis_history: {
         Row: {
           created_at: string
