@@ -71,9 +71,6 @@ function Landing() {
                 Começar uma análise <ArrowRight className="h-4 w-4" />
               </Link>
             </Floating>
-            <Floating depth={10} mass={2} amp={4} speed={0.6} phase={4.4} tilt={2}>
-              <p className="mt-8 text-xs text-muted-foreground">Mexa o mouse e role a página para acelerar o giro</p>
-            </Floating>
           </section>
 
           <PhysicsTiles
