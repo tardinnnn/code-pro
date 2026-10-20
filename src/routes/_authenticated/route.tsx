@@ -3,21 +3,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { ensurePersonalSession } from "@/lib/personal-session";
 import { AppTopBar } from "@/components/AppMenu";
 
-let sessionPromise: Promise<import("@supabase/supabase-js").User | null> | null = null;
-
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
   beforeLoad: async () => {
-    // Sessão fica em memória: navegações seguintes são instantâneas.
-    if (!sessionPromise) {
-      sessionPromise = (async () => {
-        await ensurePersonalSession();
-        const { data } = await supabase.auth.getSession();
-        return data.session?.user ?? null;
-      })();
-      sessionPromise.catch(() => { sessionPromise = null; });
-    }
-    return { user: await sessionPromise };
+    await ensurePersonalSession();
+    const { data } = await supabase.auth.getSession();
+    return { user: data.session?.user ?? null };
   },
   component: AppLayout,
 });
