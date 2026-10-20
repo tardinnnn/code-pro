@@ -15,7 +15,7 @@ import CodeBlock, { markdownCodeComponents } from "@/components/CodeBlock";
 import CodeWorkspace, { type WorkspaceFile } from "@/components/CodeWorkspace";
 import { useSubscription, isQuotaError } from "@/hooks/use-subscription";
 import { proseCompact } from "@/lib/prose";
-import { buildAnalysisReport, downloadText } from "@/lib/analysis-report";
+import { buildAnalysisPdf, downloadBlob } from "@/lib/analysis-report-pdf";
 import { categoryLabel, normalizeCategory } from "@/lib/dictionary-categories";
 import { GraduationCap as GraduationCapIcon } from "lucide-react";
 
@@ -359,6 +359,7 @@ function sevColor(s: string) {
 }
 
 function ResultView({ r, filename, code }: { r: AnalysisResult; filename: string; code: string }) {
+  const [pdfBusy, setPdfBusy] = useState(false);
   return (
     <div className="space-y-4">
       <div className="rounded-xl surface-glow border border-border p-5">
@@ -371,10 +372,22 @@ function ResultView({ r, filename, code }: { r: AnalysisResult; filename: string
         <p className="mt-3 text-sm text-muted-foreground">{r.summary}</p>
         <div className="mt-4 flex flex-wrap gap-2">
           <button
-            onClick={() => downloadText(buildAnalysisReport(r, filename, code), `relatorio-${(filename || "snippet").split("/").pop()}.md`)}
-            className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90"
+            onClick={async () => {
+              setPdfBusy(true);
+              try {
+                const blob = await buildAnalysisPdf(r, filename, code);
+                downloadBlob(blob, `relatorio-${(filename || "snippet").split("/").pop()}.pdf`);
+              } catch (e) {
+                toast.error("Não foi possível gerar o PDF");
+                console.error(e);
+              } finally {
+                setPdfBusy(false);
+              }
+            }}
+            disabled={pdfBusy}
+            className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-60"
           >
-            <Download className="h-4 w-4" /> Baixar relatório completo
+            {pdfBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} Baixar relatório completo (PDF)
           </button>
           {r.question_set_slug && (
             <Link to="/questoes" className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm hover:bg-secondary">
