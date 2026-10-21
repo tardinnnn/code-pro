@@ -19,9 +19,10 @@ function Aprender() {
   const [language, setLanguage] = useState("");
   const [mode, setMode] = useState<"code" | "topic">("code");
   const [quiz, setQuiz] = useState<QuizResult | null>(null);
+  const [seed, setSeed] = useState<{ text: string; n: number }>();
 
   const gen = useMutation({
-    mutationFn: () => generateQuiz({ data: { code, language: language || undefined, mode } }),
+    mutationFn: () => { setSeed((p) => ({ text: code, n: (p?.n ?? 0) + 1 })); return generateQuiz({ data: { code, language: language || undefined, mode } }); },
     onSuccess: (r) => { setQuiz(r); toast.success("Estudo dirigido pronto!"); },
     onError: (e) => handleFeatureError(e, "Falha"),
   });
@@ -50,7 +51,7 @@ function Aprender() {
 
       {quiz && <QuizView q={quiz} />}
 
-      <StudyTools />
+      <StudyTools seed={seed} />
     </div>
   );
 }
