@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { GraduationCap, Loader2, CheckCircle2, XCircle, Play } from "lucide-react";
 import { generateQuiz, type QuizResult } from "@/lib/ai.functions";
 import { handleFeatureError } from "@/lib/upgrade-prompt";
+import { StudyTools } from "@/components/StudyTools";
 
 const CodeEditor = lazy(() => import("@/components/CodeEditor"));
 
@@ -40,6 +41,8 @@ function Aprender() {
       </div>
 
       {quiz && <QuizView q={quiz} />}
+
+      <StudyTools />
     </div>
   );
 }
