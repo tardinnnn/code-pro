@@ -17,10 +17,11 @@ export const Route = createFileRoute("/_authenticated/aprender")({
 function Aprender() {
   const [code, setCode] = useState("");
   const [language, setLanguage] = useState("");
+  const [mode, setMode] = useState<"code" | "topic">("code");
   const [quiz, setQuiz] = useState<QuizResult | null>(null);
 
   const gen = useMutation({
-    mutationFn: () => generateQuiz({ data: { code, language: language || undefined } }),
+    mutationFn: () => generateQuiz({ data: { code, language: language || undefined, mode } }),
     onSuccess: (r) => { setQuiz(r); toast.success("Estudo dirigido pronto!"); },
     onError: (e) => handleFeatureError(e, "Falha"),
   });
@@ -33,8 +34,15 @@ function Aprender() {
       </div>
 
       <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+        <div className="inline-flex rounded-lg border border-border p-1">
+          {(["code", "topic"] as const).map((m) => (
+            <button key={m} onClick={() => setMode(m)} className={`rounded-md px-4 py-1.5 text-sm font-semibold ${mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>
+              {m === "code" ? "Bloco de código" : "Tema / conceito"}
+            </button>
+          ))}
+        </div>
         <input value={language} onChange={(e) => setLanguage(e.target.value)} placeholder="Linguagem (opcional — a IA detecta)" className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm" />
-        <textarea value={code} onChange={(e) => setCode(e.target.value)} rows={10} placeholder="Cole aqui o bloco de código para estudar..." className="w-full rounded-lg border border-border bg-input px-4 py-3 font-mono text-xs" />
+        <textarea value={code} onChange={(e) => setCode(e.target.value)} rows={mode === "code" ? 10 : 3} placeholder={mode === "code" ? "Cole aqui o bloco de código para estudar..." : "Escreva o tema ou conceito (ex.: closures em JavaScript, JOIN no SQL, useEffect no React)..."} className={`w-full rounded-lg border border-border bg-input px-4 py-3 ${mode === "code" ? "font-mono text-xs" : "text-sm"}`} />
         <button onClick={() => gen.mutate()} disabled={!code || gen.isPending} className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50">
           {gen.isPending ? <><Loader2 className="h-4 w-4 animate-spin" /> Gerando estudo...</> : "Gerar estudo dirigido"}
         </button>

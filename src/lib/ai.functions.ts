@@ -308,7 +308,7 @@ ${data.code.slice(0, 60_000)}
     return result;
   });
 
-const QuizInput = z.object({ code: z.string().min(1).max(60_000), language: z.string().optional() });
+const QuizInput = z.object({ code: z.string().min(1).max(60_000), language: z.string().optional(), mode: z.enum(["code", "topic"]).optional() });
 
 export interface QuizResult {
   easy: Array<{ question: string; options: string[]; correct_index: number; explanation: string }>;
@@ -330,14 +330,14 @@ export const generateQuiz = createServerFn({ method: "POST" })
       },
       {
         role: "user",
-        content: `Gere um estudo dirigido em 3 níveis para o código abaixo (linguagem: ${data.language ?? "detecte"}).
+        content: `${data.mode === "topic" ? `Gere um estudo dirigido em 3 níveis sobre o TEMA/CONCEITO abaixo (contexto/linguagem: ${data.language ?? "geral"}). As questões devem ensinar o conceito com exemplos de código quando fizer sentido.` : `Gere um estudo dirigido em 3 níveis para o código abaixo (linguagem: ${data.language ?? "detecte"}).`}
 Formato JSON:
 {
   "easy": [3 questões de múltipla escolha (4 opções) sobre conceitos básicos, cada uma com {question, options[4], correct_index (0-3), explanation}],
   "real_world": [2 questões de cenário real do dia a dia, mesmo formato],
   "challenges": [2 desafios práticos com {title, instructions, starter_code, expected_behavior}]
 }
-CÓDIGO:
+${data.mode === "topic" ? "TEMA" : "CÓDIGO"}:
 \`\`\`
 ${data.code.slice(0, 30_000)}
 \`\`\``,
