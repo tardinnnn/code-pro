@@ -4,7 +4,7 @@ import { z } from "zod";
 export const STUDY_KINDS = ["audio", "video", "report", "quiz", "table", "slides", "mindmap", "flashcards", "infographic"] as const;
 export type StudyKind = (typeof STUDY_KINDS)[number];
 
-export type MindNode = { label: string; children?: MindNode[] };
+export type MindNode = { label: string; explain?: string; children?: MindNode[] };
 export type StudyOutput =
   | { kind: "audio"; title: string; summary: string }
   | { kind: "video"; title: string; summary: string; key_points: string[] }
@@ -14,7 +14,7 @@ export type StudyOutput =
   | { kind: "slides"; title: string; slides: { title: string; bullets: string[] }[] }
   | { kind: "mindmap"; title: string; root: MindNode }
   | { kind: "flashcards"; title: string; cards: { front: string; back: string }[] }
-  | { kind: "infographic"; title: string; highlights: string[]; metrics: { label: string; value: number }[] };
+  | { kind: "infographic"; title: string; highlights: string[]; metrics: { label: string; value: number }[]; steps?: { stat: string; label: string; text: string }[] };
 
 const SHAPES: Record<StudyKind, string> = {
   audio: '{"title":string,"summary":string (resumo falado, 150-250 palavras, frases curtas, sem markdown)}',
@@ -23,9 +23,9 @@ const SHAPES: Record<StudyKind, string> = {
   quiz: '{"title":string,"questions":[{"question":string,"options":string[4],"correct_index":0-3,"explanation":string}] (8 questões)}',
   table: '{"title":string,"columns":string[] (3-5),"rows":string[][] (6-12 linhas, cada uma com o mesmo número de colunas)}',
   slides: '{"title":string,"slides":[{"title":string,"bullets":string[] (3-5)}] (6-10 slides)}',
-  mindmap: '{"title":string,"root":{"label":string,"children":[{"label":string,"children":[{"label":string}]}]}} (4-6 ramos, 2-4 sub-itens cada)',
+  mindmap: '{"title":string,"root":{"label":string,"explain":string,"children":[{"label":string,"explain":string,"children":[{"label":string,"explain":string}]}]}} (4-6 ramos, 2-4 sub-itens cada; "explain" = explicação de fixação em 1-2 frases curtas e diretas)',
   flashcards: '{"title":string,"cards":[{"front":string (pergunta),"back":string (resposta curta)}] (10-14 cartões)}',
-  infographic: '{"title":string,"highlights":string[] (4-6 frases curtas),"metrics":[{"label":string,"value":number 0-100}] (4-6, ex.: importância, dificuldade, frequência de uso)}',
+  infographic: '{"title":string,"highlights":string[] (4-6 frases curtas),"metrics":[{"label":string,"value":number 0-100}] (4-6, ex.: importância, dificuldade, frequência de uso),"steps":[{"stat":string (número/ano/sigla curta e impactante),"label":string (título curto),"text":string (1 frase)}] (4-6 etapas em sequência, do início ao fim do fluxo)}',
 };
 
 /** Extrai legendas públicas de um vídeo do YouTube (melhor esforço, sem chave). */
