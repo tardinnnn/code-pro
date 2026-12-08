@@ -149,8 +149,8 @@ function Landing() {
           </div>
           <p className="mt-4 max-w-3xl text-sm leading-6 text-muted-foreground">
             Sem cadastro neste endereço: é uma implantação de uso pessoal. Temas pesquisados e conceitos das análises
-            alimentam o <Link to="/dicionario" className="text-primary hover:underline">dicionário público</Link> e a{" "}
-            <Link to="/questoes" className="text-primary hover:underline">biblioteca de questões</Link> — o código
+            alimentam o <Link to="/dicionario" className="text-primary underline underline-offset-2 decoration-primary/60">dicionário público</Link> e a{" "}
+            <Link to="/questoes" className="text-primary underline underline-offset-2 decoration-primary/60">biblioteca de questões</Link> — o código
             bruto enviado não é publicado.
           </p>
         </div>

@@ -85,7 +85,7 @@ function CredentialSpecSheet() {
       "Revogação",
       <>
         Dois caminhos independentes: <strong>“Desconectar e apagar token”</strong> nesta página (apaga o registro cifrado na hora) ou{" "}
-        <a className="text-primary hover:underline" href={MANAGE_URL} target="_blank" rel="noreferrer">
+        <a className="text-primary underline underline-offset-2 decoration-primary/60" href={MANAGE_URL} target="_blank" rel="noreferrer">
           revogar no próprio GitHub
         </a>
         , o que invalida o acesso mesmo que algo tenha ficado salvo.
@@ -126,7 +126,7 @@ function CredentialSpecSheet() {
           <em>repositórios específicos</em> e permissões granulares (Contents + Metadata + Pull requests), além de ter validade
           obrigatória — bem menos exposição que o escopo clássico <code className="font-mono">repo</code>, que alcança todos os seus
           repositórios.{" "}
-          <a className="text-primary hover:underline" href={FINE_GRAINED_URL} target="_blank" rel="noreferrer">
+          <a className="text-primary underline underline-offset-2 decoration-primary/60" href={FINE_GRAINED_URL} target="_blank" rel="noreferrer">
             Gerar token fine-grained <ExternalLink className="inline h-3.5 w-3.5" />
           </a>
           . Estamos avaliando um GitHub App oficial (instalação por repositório, sem token colado e com revogação pelo próprio
@@ -160,7 +160,7 @@ function SecurityDisclosure() {
       body: (
         <>
           O token fica guardado até você desconectar — ao desconectar, o registro criptografado é apagado imediatamente do banco. Você também pode revogar a qualquer momento direto no GitHub em{" "}
-          <a className="text-primary hover:underline" href={MANAGE_URL} target="_blank" rel="noreferrer">
+          <a className="text-primary underline underline-offset-2 decoration-primary/60" href={MANAGE_URL} target="_blank" rel="noreferrer">
             Settings → Developer settings → Tokens
           </a>
           , o que invalida o acesso na hora.
@@ -504,7 +504,7 @@ function GithubPage() {
                   Este token tem permissões além do necessário ({s.extra_scopes.join(", ")}). Recomendamos revogá-lo e gerar outro apenas com `repo`.
                 </p>
               )}
-              <a href={MANAGE_URL} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1 text-sm text-primary hover:underline">
+              <a href={MANAGE_URL} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1 text-sm text-primary underline underline-offset-2 decoration-primary/60">
                 Gerenciar ou revogar no GitHub <ExternalLink className="h-3.5 w-3.5" />
               </a>
             </div>
@@ -517,13 +517,13 @@ function GithubPage() {
                 <p className="font-semibold">Sem conexão</p>
                 <p className="text-sm leading-7 text-muted-foreground mt-1">
                   Recomendado:{" "}
-                  <a className="text-primary hover:underline" href={FINE_GRAINED_URL} target="_blank" rel="noreferrer">
+                  <a className="text-primary underline underline-offset-2 decoration-primary/60" href={FINE_GRAINED_URL} target="_blank" rel="noreferrer">
                     token fine-grained
                   </a>{" "}
                   com <strong>Contents: Read and write</strong> + <strong>Metadata: Read</strong> (e{" "}
                   <strong>Pull requests: Read and write</strong> se for usar PR), limitado aos repositórios que você escolher.
                   Alternativa:{" "}
-                  <a className="text-primary hover:underline" href={TOKEN_URL} target="_blank" rel="noreferrer">
+                  <a className="text-primary underline underline-offset-2 decoration-primary/60" href={TOKEN_URL} target="_blank" rel="noreferrer">
                     token clássico com o escopo mínimo <code className="font-mono">repo</code>
                   </a>
                   . Em ambos, recomendamos validade de 30 dias. Recusamos tokens sem permissão suficiente e avisamos se houver

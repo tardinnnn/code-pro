@@ -74,7 +74,7 @@ function Termos() {
           <h2 className="text-xl font-semibold text-foreground">8. Contato</h2>
           <p>
             Dúvidas sobre estes termos podem ser enviadas ao responsável pelo serviço em{" "}
-            <a href={SITE_CONTACT_MAILTO} className="text-primary hover:underline">
+            <a href={SITE_CONTACT_MAILTO} className="text-primary underline underline-offset-2 decoration-primary/60">
               {SITE_CONTACT_EMAIL}
             </a>
             .

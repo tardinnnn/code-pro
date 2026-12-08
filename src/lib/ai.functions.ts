@@ -3,19 +3,36 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { normalizeCategory } from "@/lib/dictionary-categories";
 
-/** Chave de comparação de títulos: minúsculas, sem acentos/pontuação. */
-function normalizeTitleKey(s: string) {
+/** Tokens normalizados: minúsculas, sem acentos/pontuação e com plural básico reduzido (erros→erro, hooks→hook). */
+function titleTokens(s: string): string[] {
   return s
     .toLowerCase()
     .normalize("NFD")
     .replace(/[^a-z0-9]+/g, " ")
-    .trim();
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((t) => (t.length > 3 && t.endsWith("s") && !t.endsWith("ss") ? t.slice(0, -1) : t));
+}
+
+/** Chave de comparação de títulos (forma única normalizada). */
+function normalizeTitleKey(s: string) {
+  return titleTokens(s).join(" ");
+}
+
+function tokenJaccard(a: Set<string>, b: Set<string>): number {
+  if (!a.size || !b.size) return 0;
+  let inter = 0;
+  for (const t of a) if (b.has(t)) inter++;
+  return inter / (a.size + b.size - inter);
 }
 
 /**
- * Remove verbetes cujo slug ou título normalizado já existe no dicionário.
- * Evita duplicatas do tipo "Node.js não encontrado" ×N a cada nova análise
- * sobre o mesmo erro. Falha aberta: se a leitura falhar, mantém as entradas.
+ * Remove verbetes que já existem no dicionário por slug/título exatos ou por
+ * similaridade alta de tokens (Jaccard ≥ 0.6 no título ou no slug). Evita
+ * duplicatas do tipo "ausência de tratamento de erro(s)" ou o mesmo erro do
+ * Git com título/slug reescritos a cada nova análise. Falha aberta: se a
+ * leitura falhar, mantém as entradas.
  */
 async function filterExistingDictionaryEntries<T extends { slug: string; title: string }>(
   db: { from: (table: string) => any },
@@ -24,9 +41,21 @@ async function filterExistingDictionaryEntries<T extends { slug: string; title: 
   if (!entries.length) return entries;
   try {
     const { data } = await db.from("dictionary_entries").select("slug,title").limit(5000);
-    const slugs = new Set<string>((data ?? []).map((r: { slug: string }) => r.slug));
-    const titles = new Set<string>((data ?? []).map((r: { title: string }) => normalizeTitleKey(r.title ?? "")));
-    return entries.filter((e) => !slugs.has(e.slug) && !titles.has(normalizeTitleKey(e.title)));
+    const rows: Array<{ slug: string; title: string }> = data ?? [];
+    const slugs = new Set<string>(rows.map((r) => r.slug));
+    const titles = new Set<string>(rows.map((r) => normalizeTitleKey(r.title ?? "")));
+    const existing = rows.map((r) => ({
+      titleTokens: new Set(titleTokens(r.title ?? "")),
+      slugTokens: new Set((r.slug ?? "").split("-").filter(Boolean)),
+    }));
+    return entries.filter((e) => {
+      if (slugs.has(e.slug) || titles.has(normalizeTitleKey(e.title))) return false;
+      const eTitle = new Set(titleTokens(e.title));
+      const eSlug = new Set(e.slug.split("-").filter(Boolean));
+      return !existing.some(
+        (x) => tokenJaccard(eTitle, x.titleTokens) >= 0.6 || tokenJaccard(eSlug, x.slugTokens) >= 0.6,
+      );
+    });
   } catch {
     return entries;
   }

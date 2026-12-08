@@ -50,7 +50,7 @@ export function SiteFooter() {
       <div className="mx-auto max-w-6xl px-6 py-12">
         <div className="grid gap-10 md:grid-cols-[1.4fr_repeat(4,1fr)]">
           <div className="space-y-3">
-            <Link to="/" className="flex items-center gap-2" aria-label="Arsenal Tech — início">
+            <Link to="/" className="flex items-center gap-2" aria-label="arsenal.tech — página inicial">
               <span className="grid h-9 w-9 place-items-center rounded-lg bg-primary/15 text-primary">
                 <Zap className="h-5 w-5" />
               </span>
@@ -63,7 +63,7 @@ export function SiteFooter() {
             </p>
             <a
               href={SITE_CONTACT_MAILTO}
-              className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
+              className="inline-flex items-center gap-2 text-sm text-primary underline underline-offset-2 decoration-primary/60"
             >
               <Mail className="h-4 w-4" /> {SITE_CONTACT_EMAIL}
             </a>
@@ -91,7 +91,7 @@ export function SiteFooter() {
           <p>© {year} Arsenal Tech. Uso pessoal, sem contas individuais neste endereço.</p>
           <p>
             Dúvidas sobre privacidade ou estes termos:{" "}
-            <a href={SITE_CONTACT_MAILTO} className="text-primary hover:underline">
+            <a href={SITE_CONTACT_MAILTO} className="text-primary underline underline-offset-2 decoration-primary/60">
               {SITE_CONTACT_EMAIL}
             </a>
           </p>

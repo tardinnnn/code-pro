@@ -34,7 +34,7 @@ function Compatibilidade() {
 
         <p className="text-sm text-muted-foreground">
           Detalhes sobre critérios de segurança, falsos positivos e limitações estão na{" "}
-          <Link to="/metodologia" className="text-primary hover:underline">página de metodologia</Link>.
+          <Link to="/metodologia" className="text-primary underline underline-offset-2 decoration-primary/60">página de metodologia</Link>.
         </p>
       </main>
     </div>

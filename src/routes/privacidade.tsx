@@ -55,7 +55,7 @@ function Privacidade() {
           <p>
             Como não há contas individuais neste endereço, pedidos de acesso, correção, anonimização ou exclusão de
             registros devem ser feitos ao responsável pelo serviço pelo e-mail{" "}
-            <a href={SITE_CONTACT_MAILTO} className="text-primary hover:underline">
+            <a href={SITE_CONTACT_MAILTO} className="text-primary underline underline-offset-2 decoration-primary/60">
               {SITE_CONTACT_EMAIL}
             </a>
             . Desconectar o GitHub na página de integração apaga a credencial salva imediatamente.
@@ -108,7 +108,7 @@ function Privacidade() {
           <h2 className="text-xl font-semibold text-foreground">10. Contato</h2>
           <p>
             Pedidos relacionados a dados pessoais podem ser feitos ao responsável pelo serviço em{" "}
-            <a href={SITE_CONTACT_MAILTO} className="text-primary hover:underline">
+            <a href={SITE_CONTACT_MAILTO} className="text-primary underline underline-offset-2 decoration-primary/60">
               {SITE_CONTACT_EMAIL}
             </a>
             .

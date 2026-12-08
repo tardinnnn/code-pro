@@ -70,7 +70,7 @@ export function OutputShowcase({ compact = false }: { compact?: boolean }) {
           </div>
           <Link
             to={example.route}
-            className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
+            className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-primary underline underline-offset-2 decoration-primary/60"
           >
             Abrir {example.feature.toLowerCase()} <ArrowRight className="h-4 w-4" />
           </Link>

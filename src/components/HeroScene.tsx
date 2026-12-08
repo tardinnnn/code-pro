@@ -2,6 +2,16 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 
+// O @react-three/fiber v9 ainda cria THREE.Clock internamente e o three
+// >=0.186 emite um warning de depreciação a cada Canvas montado. Filtra só
+// essa mensagem conhecida da biblioteca (outros warnings passam intactos)
+// até o fiber migrar para THREE.Timer.
+const _origWarn = console.warn;
+console.warn = (...args: unknown[]) => {
+  if (typeof args[0] === "string" && args[0].includes("THREE.Clock")) return;
+  _origWarn(...args);
+};
+
 const CYAN = "#3ee6c4";
 const VIOLET = "#8b6cff";
 

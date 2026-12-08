@@ -93,7 +93,7 @@ function Dicionario() {
                     setQ("");
                     setType("");
                   }}
-                  className="font-medium text-primary hover:underline"
+                  className="font-medium text-primary underline underline-offset-2 decoration-primary/60"
                 >
                   limpar busca e filtro
                 </button>
