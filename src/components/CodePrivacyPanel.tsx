@@ -7,7 +7,7 @@ const ROWS = [
     label: "Retenção",
     value: "Código bruto: apagado após a análise",
     detail:
-      "O conteúdo dos arquivos (.zip ou snippet) é mantido apenas em memória durante o processamento da requisição e não é gravado em banco nem em storage. Só o resultado da análise (diagnósticos, explicações e sugestões em texto) fica salvo no seu histórico pessoal, enquanto a conta existir.",
+      "O conteúdo dos arquivos (.zip ou snippet) é mantido apenas em memória durante o processamento da requisição e não é gravado em banco nem em storage. Só o resultado da análise (diagnósticos, explicações e sugestões em texto) pode ficar registrado na implantação pessoal do serviço, para gerar verbetes e questões públicos.",
   },
   {
     icon: Brain,
@@ -28,21 +28,21 @@ const ROWS = [
     label: "Região de processamento",
     value: "Infraestrutura em nuvem gerenciada, fora do Brasil",
     detail:
-      "O processamento ocorre em datacenters dos provedores acima, o que pode envolver transferência internacional de dados nos termos da LGPD. Se o seu projeto exige processamento restrito a uma região específica, não envie o código e fale com o suporte antes.",
+      "O processamento ocorre em datacenters dos provedores acima, o que pode envolver transferência internacional de dados nos termos da LGPD. Se o seu projeto exige processamento restrito a uma região específica, não envie o código neste endereço.",
   },
   {
     icon: Trash2,
     label: "Exclusão",
-    value: "A qualquer momento, por você",
+    value: "Pelo responsável do serviço",
     detail:
-      "Você pode apagar itens do histórico ou excluir a conta em Minha conta. A exclusão da conta remove o histórico de análises e as credenciais do GitHub associadas. Verbetes gerados para o dicionário global permanecem públicos, mas descrevem apenas o conceito ou erro — nunca o seu código.",
+      "Não há contas individuais nem tela de exclusão neste endereço (uso pessoal, sem login). Para remover registros, solicite ao responsável pelo serviço; a credencial do GitHub você apaga você mesmo em “Desconectar e apagar token”. Verbetes gerados para o dicionário global permanecem públicos, mas descrevem apenas o conceito ou erro — nunca o seu código.",
   },
   {
     icon: Lock,
-    label: "Isolamento entre contas",
-    value: "Regras de acesso por usuário no banco",
+    label: "Isolamento entre visitantes",
+    value: "Não há contas individuais neste endereço",
     detail:
-      "Cada registro de histórico é vinculado ao seu identificador de usuário e protegido por políticas de acesso a nível de linha. Outras contas não conseguem ler, listar ou recuperar suas análises. O tráfego é criptografado em trânsito (HTTPS).",
+      "A sessão é a do próprio serviço (implantação pessoal), sem isolamento por visitante. Por isso, não envie segredos reais nem dados de clientes. O tráfego é criptografado em trânsito (HTTPS).",
   },
 ] as const;
 

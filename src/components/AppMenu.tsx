@@ -3,6 +3,7 @@ import { useState } from "react";
 import {
   Menu, X, Zap, FileCode2, GraduationCap, Library, Search,
   BookMarked, Stethoscope, Github, Layers, ShieldCheck, Sparkles, Home,
+  Scale, FlaskConical, Shapes,
 } from "lucide-react";
 
 export const MENU_GROUPS = [
@@ -29,9 +30,22 @@ export const MENU_GROUPS = [
     items: [
       { to: "/exemplos", label: "Exemplos", icon: Sparkles },
       { to: "/exemplos-por-stack", label: "Exemplos por stack", icon: Layers },
+      { to: "/exemplo-projeto", label: "Exemplo de projeto", icon: FlaskConical },
+      { to: "/compatibilidade", label: "Compatibilidade", icon: Shapes },
       { to: "/metodologia", label: "Metodologia", icon: ShieldCheck },
+      { to: "/planos", label: "Planos e limites", icon: Scale },
     ],
   },
+] as const;
+
+/** Links primários exibidos inline no header em telas largas (o drawer continua existindo). */
+const PRIMARY_LINKS = [
+  { to: "/analisar", label: "Analisar" },
+  { to: "/aprender", label: "Aprender" },
+  { to: "/pesquisar", label: "Pesquisar" },
+  { to: "/dicionario", label: "Dicionário" },
+  { to: "/git-doctor", label: "Git Doctor" },
+  { to: "/github", label: "GitHub" },
 ] as const;
 
 /** Barra superior com menu hambúrguer lateral — padrão de navegação de todo o sistema. */
@@ -94,6 +108,20 @@ export function AppTopBar({ right }: { right?: React.ReactNode }) {
           </div>
           <span className="font-mono text-lg font-semibold">arsenal<span className="text-primary">.tech</span></span>
         </Link>
+        <nav aria-label="Navegação principal" className="ml-4 hidden items-center gap-1 lg:flex">
+          {PRIMARY_LINKS.map((l) => {
+            const active = pathname.startsWith(l.to);
+            return (
+              <Link
+                key={l.to}
+                to={l.to}
+                className={`rounded-lg px-3 py-2 text-sm font-medium transition ${active ? "bg-primary/15 text-primary" : "text-muted-foreground hover:bg-accent hover:text-foreground"}`}
+              >
+                {l.label}
+              </Link>
+            );
+          })}
+        </nav>
         {right && <div className="ml-auto flex items-center gap-3">{right}</div>}
       </header>
     </>

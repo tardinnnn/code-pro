@@ -3,7 +3,7 @@ import { lazy, Suspense } from "react";
 import { AppTopBar } from "@/components/AppMenu";
 import { TiltCard, Floating } from "@/components/TiltCard";
 import { PhysicsTiles, type PhysicsBody } from "@/components/PhysicsTiles";
-import { ArrowRight, FileCode2, GraduationCap, Search, BookMarked, Stethoscope, Github } from "lucide-react";
+import { ArrowRight, FileCode2, GraduationCap, Search, BookMarked, Stethoscope, Github, Upload, Sparkles, Scale, ShieldCheck } from "lucide-react";
 
 const HeroScene = lazy(() => import("@/components/HeroScene"));
 
@@ -13,10 +13,14 @@ export const Route = createFileRoute("/")({
     meta: [
       { title: "Arsenal Tech — Seu laboratório pessoal de código" },
       { name: "description", content: "Analise código, estude, pesquise e publique no GitHub em um só lugar." },
-      { property: "og:title", content: "Arsenal Tech" },
-      { property: "og:description", content: "Seu laboratório pessoal para dominar o código gerado por IA." },
+      { property: "og:title", content: "Arsenal Tech — Seu laboratório pessoal de código" },
+      { property: "og:description", content: "Analise código, estude, pesquise e publique no GitHub em um só lugar." },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { property: "og:image", content: "/og-image.svg" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Arsenal Tech — Seu laboratório pessoal de código" },
+      { name: "twitter:description", content: "Analise código, estude, pesquise e publique no GitHub em um só lugar." },
+      { name: "twitter:image", content: "/og-image.svg" },
     ],
   }),
 });
@@ -84,7 +88,7 @@ function Landing() {
                   <div className="grid h-11 w-11 place-items-center rounded-lg bg-primary/20 text-primary transition group-hover:bg-primary group-hover:text-primary-foreground">
                     <t.icon className="h-5 w-5" />
                   </div>
-                  <h3 className="mt-4 text-lg font-bold text-foreground">{t.title}</h3>
+                  <h2 className="mt-4 text-lg font-bold text-foreground">{t.title}</h2>
                   <p className="mt-1 text-xs text-foreground/75">{t.desc}</p>
                 </TiltCard>
               );
@@ -92,6 +96,65 @@ function Landing() {
           />
         </main>
       </div>
+
+      <section aria-labelledby="como-funciona" className="relative z-10 border-t border-border bg-background/90 backdrop-blur">
+        <div className="mx-auto max-w-6xl px-6 py-16">
+          <h2 id="como-funciona" className="text-3xl font-bold">Como funciona</h2>
+          <div className="mt-8 grid gap-4 md:grid-cols-3">
+            <div className="rounded-xl border border-border bg-card p-6">
+              <Upload className="h-6 w-6 text-primary" />
+              <h3 className="mt-3 font-semibold">1. Cole ou envie o projeto</h3>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                Um trecho de código gerado por IA ou um .zip inteiro, com monorepos e subpastas. Arquivos{" "}
+                <code>.env</code> e segredos são descartados antes de qualquer análise.
+              </p>
+            </div>
+            <div className="rounded-xl border border-border bg-card p-6">
+              <ShieldCheck className="h-6 w-6 text-primary" />
+              <h3 className="mt-3 font-semibold">2. Receba o Raio-X</h3>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                Diagnóstico em português com causa, correção e prevenção: bugs, segurança, pré-requisitos e
+                refatorações linha a linha — com critérios públicos na metodologia.
+              </p>
+            </div>
+            <div className="rounded-xl border border-border bg-card p-6">
+              <Sparkles className="h-6 w-6 text-primary" />
+              <h3 className="mt-3 font-semibold">3. Estude e publique</h3>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                Quizzes, desafios com editor, dicionário global de erros e conceitos gerados a partir das análises —
+                e publicação no GitHub com preview de diff ou Pull Request.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-10 flex flex-wrap items-center gap-3">
+            <Link
+              to="/exemplos"
+              className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
+            >
+              Ver exemplos reais de saída <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              to="/planos"
+              className="inline-flex items-center gap-2 rounded-lg border border-border px-5 py-2.5 text-sm font-semibold transition hover:border-primary/60 hover:text-primary"
+            >
+              <Scale className="h-4 w-4" /> Planos e limites
+            </Link>
+            <Link
+              to="/metodologia"
+              className="inline-flex items-center gap-2 rounded-lg border border-border px-5 py-2.5 text-sm font-semibold transition hover:border-primary/60 hover:text-primary"
+            >
+              <ShieldCheck className="h-4 w-4" /> Metodologia da análise
+            </Link>
+          </div>
+          <p className="mt-4 max-w-3xl text-sm leading-6 text-muted-foreground">
+            Sem cadastro neste endereço: é uma implantação de uso pessoal. Temas pesquisados e conceitos das análises
+            alimentam o <Link to="/dicionario" className="text-primary hover:underline">dicionário público</Link> e a{" "}
+            <Link to="/questoes" className="text-primary hover:underline">biblioteca de questões</Link> — o código
+            bruto enviado não é publicado.
+          </p>
+        </div>
+      </section>
     </div>
   );
 }

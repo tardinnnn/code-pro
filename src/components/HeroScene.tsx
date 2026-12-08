@@ -1,5 +1,5 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 
 const CYAN = "#3ee6c4";
@@ -162,8 +162,23 @@ function Rig() {
 }
 
 export default function HeroScene() {
+  // Com prefers-reduced-motion: renderiza um frame estático e para o loop
+  // (sem animação contínua de WebGL; economia de bateria/CPU no mobile).
+  const [reducedMotion, setReducedMotion] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReducedMotion(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
   return (
-    <Canvas dpr={[1, 1.75]} camera={{ position: [0, 0, 14], fov: 55 }}>
+    <Canvas
+      dpr={reducedMotion ? 1 : [1, 1.75]}
+      frameloop={reducedMotion ? "never" : "always"}
+      camera={{ position: [0, 0, 14], fov: 55 }}
+    >
       <color attach="background" args={["#0b1018"]} />
       <fog attach="fog" args={["#0b1018", 10, 30]} />
       <Rig />

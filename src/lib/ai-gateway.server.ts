@@ -27,10 +27,32 @@ export async function callAI(
   return fresh;
 }
 
+// Teto global de chamadas SEM cache por janela (proteção de custo/abuso neste
+// endereço público sem login). É por instância do servidor — em serverless
+// cada instância tem o seu contador; ainda assim corta rajadas e abuso óbvio.
+// Chamadas com hit no ai_cache nem passam por aqui (não custam IA).
+const RATE_WINDOW_MS = 60_000;
+const RATE_MAX_UNCACHED_PER_WINDOW = 30;
+const uncachedCallTimestamps: number[] = [];
+
+function enforceRateLimit() {
+  const now = Date.now();
+  while (uncachedCallTimestamps.length && now - uncachedCallTimestamps[0] > RATE_WINDOW_MS) {
+    uncachedCallTimestamps.shift();
+  }
+  if (uncachedCallTimestamps.length >= RATE_MAX_UNCACHED_PER_WINDOW) {
+    throw new Error(
+      "Muitas requisições em pouco tempo. Aguarde alguns segundos e tente novamente (respostas repetidas usam cache e não contam).",
+    );
+  }
+  uncachedCallTimestamps.push(now);
+}
+
 async function callAIUncached(
   messages: AiMessage[],
   opts?: { model?: string; json?: boolean; maxTokens?: number },
 ) {
+  enforceRateLimit();
   const key = process.env.LOVABLE_API_KEY;
   if (!key) throw new Error("LOVABLE_API_KEY não configurado");
 

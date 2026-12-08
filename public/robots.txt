@@ -1,10 +1,10 @@
 User-agent: *
 Allow: /
-Disallow: /hub
 Disallow: /analisar
 Disallow: /aprender
-Disallow: /github
 Disallow: /pesquisar
+Disallow: /github
+Disallow: /hub
 Disallow: /auth
 
-Sitemap: /sitemap.xml
+Sitemap: https://codecraft-learning-lab.lovable.app/sitemap.xml

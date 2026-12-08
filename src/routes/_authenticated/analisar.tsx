@@ -1,6 +1,5 @@
 import { MoreInfo } from "@/components/MoreInfo";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import CompatibilityMatrix from "@/components/CompatibilityMatrix";
 import CodePrivacyPanel from "@/components/CodePrivacyPanel";
 import ProjectMap from "@/components/ProjectMap";
 import { buildProjectGraph, graphDigest, type Depth, type Exclusion } from "@/lib/project-graph";
@@ -60,7 +59,9 @@ function Analisar() {
   async function onZip(file: File) {
     try {
       if (file.size > planDef.upload.maxMb * 1024 * 1024) {
-        setQuotaMsg(`Arquivos de até ${planDef.upload.maxMb} MB no plano ${planDef.name}. Faça upgrade para enviar projetos maiores.`);
+        setQuotaMsg(
+          `Arquivos de até ${planDef.upload.maxMb} MB por envio nesta implantação. Compacte só o código-fonte (sem node_modules/build) ou envie em partes menores.`,
+        );
         return;
       }
       toast.loading("Lendo arquivo...", { id: "zip" });
@@ -70,8 +71,10 @@ function Analisar() {
       const skipped: Exclusion[] = [];
       let count = 0;
       const promises: Promise<void>[] = [];
-      zip.forEach((path, entry) => {
+      zip.forEach((rawPath, entry) => {
         if (entry.dir) return;
+        // Zips do Windows podem usar "\" como separador: normaliza pra "/" em tudo.
+        const path = rawPath.replaceAll("\\", "/").replace(/^\.\//, "");
         if (path.includes("node_modules")) { skipped.push({ path, reason: "dependência instalada (node_modules)" }); return; }
         if (path.includes(".git/")) { skipped.push({ path, reason: "metadados do Git" }); return; }
         if (path.includes("/dist/") || path.includes("/build/")) { skipped.push({ path, reason: "artefato de build gerado" }); return; }
@@ -81,7 +84,7 @@ function Analisar() {
           skipped.push({ path, reason: "teste/desenvolvimento (excluído na análise superficial)" });
           return;
         }
-        if (count++ >= planDef.upload.maxFiles) { skipped.push({ path, reason: `limite de ${planDef.upload.maxFiles} arquivos do plano ${planDef.name}` }); return; }
+        if (count++ >= planDef.upload.maxFiles) { skipped.push({ path, reason: `limite de ${planDef.upload.maxFiles} arquivos por envio` }); return; }
         promises.push(entry.async("string").then((c) => {
           loaded.push({ path, content: c });
           parts.push(`\n\n===== ${path} =====\n${c.slice(0, 4000)}`);
@@ -154,8 +157,9 @@ function Analisar() {
             <div className="text-sm text-muted-foreground">
               <p className="font-medium text-foreground">Limites e estrutura de projeto</p>
               <p className="mt-1">
-                No plano <strong>{planDef.name}</strong>: até <strong>{planDef.upload.maxMb} MB</strong> por .zip,
-                <strong> {planDef.upload.maxFiles} arquivos</strong> lidos por análise e snippets de até <strong>{planDef.maxSnippetChars.toLocaleString("pt-BR")} caracteres</strong>.
+                Nesta implantação pessoal (sem login nem cobrança): até <strong>{planDef.upload.maxMb} MB</strong> por .zip,
+                <strong> {planDef.upload.maxFiles} arquivos</strong> lidos por análise e snippets de até <strong>{planDef.maxSnippetChars.toLocaleString("pt-BR")} caracteres</strong>.{" "}
+                <Link to="/planos" className="text-primary underline">Ver catálogo de planos e limites</Link>.
                 A IA ignora automaticamente <code className="text-xs bg-secondary px-1 rounded">node_modules</code>,
                 <code className="text-xs bg-secondary px-1 rounded">.git</code>,
                 <code className="text-xs bg-secondary px-1 rounded">dist</code>,
@@ -166,7 +170,14 @@ function Analisar() {
           </div>
         </div>
 
-        <CompatibilityMatrix />
+        <div className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
+          <strong className="text-foreground">Matriz de compatibilidade por stack.</strong> Versões aceitas,
+          frameworks reconhecidos, gerenciadores de pacote e o que entra (ou não) em monorepos estão na página{" "}
+          <Link to="/compatibilidade" className="text-primary underline">
+            Compatibilidade
+          </Link>
+          .
+        </div>
 
 
         <div className="rounded-xl border border-border bg-card p-5">
@@ -263,14 +274,14 @@ function Analisar() {
 
       {mode === "paste" ? (
         <div className="space-y-3">
-          <input value={filename} onChange={(e) => setFilename(e.target.value)} placeholder="nome do arquivo (opcional)" className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm" />
-          <textarea value={code} onChange={(e) => setCode(e.target.value)} rows={14} placeholder="Cole aqui o código gerado pelo Lovable, v0, Bolt, ou qualquer outro..." className="w-full rounded-lg border border-border bg-input px-4 py-3 font-mono text-xs" />
+          <input value={filename} onChange={(e) => setFilename(e.target.value)} placeholder="nome do arquivo (opcional)" aria-label="Nome do arquivo (opcional)" className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm" />
+          <textarea value={code} onChange={(e) => setCode(e.target.value)} rows={14} placeholder="Cole aqui o código gerado pelo Lovable, v0, Bolt, ou qualquer outro..." aria-label="Código para analisar" className="w-full rounded-lg border border-border bg-input px-4 py-3 font-mono text-xs" />
         </div>
       ) : (
         <label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-border bg-card p-10 text-center hover:border-primary/50">
           <Upload className="h-8 w-8 text-primary" />
           <span className="font-medium">Clique para enviar um .zip</span>
-          <span className="text-xs text-muted-foreground">{`Monorepos e subpastas são aceitos. A IA lê até ${planDef.upload.maxFiles} arquivos (limite de ${planDef.upload.maxMb} MB no plano ${planDef.name}) e ignora node_modules, .git, dist e build.`}</span>
+          <span className="text-xs text-muted-foreground">{`Monorepos e subpastas são aceitos. A IA lê até ${planDef.upload.maxFiles} arquivos (limite de ${planDef.upload.maxMb} MB por envio) e ignora node_modules, .git, dist e build.`}</span>
           <input type="file" accept=".zip" className="hidden" onChange={(e) => e.target.files?.[0] && onZip(e.target.files[0])} />
           {filename && <span className="text-xs text-primary mt-2 font-mono">{filename} carregado ({(code.length / 1024).toFixed(1)} KB)</span>}
         </label>
@@ -279,7 +290,8 @@ function Analisar() {
       <p className="rounded-lg border border-border bg-secondary/30 px-4 py-3 text-xs text-muted-foreground">
         <strong className="text-foreground">Ao enviar:</strong> o código bruto não é gravado em banco nem usado para
         treinar modelos; arquivos <span className="font-mono">.env</span> e segredos são descartados na extração; o
-        processamento passa apenas por Lovable e Google (Gemini) e você pode apagar o histórico quando quiser.{" "}
+        processamento passa apenas por Lovable e Google (Gemini). Só o resultado pode ficar registrado no servidor
+        para gerar verbetes e questões públicos — sem o código bruto.{" "}
         <Link to="/privacidade-do-codigo" className="font-medium text-primary underline">
           Ver política de uploads
         </Link>
@@ -330,10 +342,12 @@ function Analisar() {
 
 
       {result && (
-        <CodeWorkspace
-          initialFiles={files.length ? files : [{ path: filename || "snippet.txt", content: code }]}
-          suggestions={result.refactor_suggestions}
-        />
+        <div id="resultado-workspace" className="scroll-mt-24">
+          <CodeWorkspace
+            initialFiles={files.length ? files : [{ path: filename.replaceAll("\\", "/") || "snippet.txt", content: code }]}
+            suggestions={result.refactor_suggestions}
+          />
+        </div>
       )}
 
       {result && <ResultView r={result} filename={filename} code={code} />}
@@ -341,9 +355,9 @@ function Analisar() {
   );
 }
 
-function Section({ icon: Icon, title, count, children }: { icon: React.ComponentType<{ className?: string }>; title: string; count?: number; children: React.ReactNode }) {
+function Section({ icon: Icon, title, count, id, children }: { icon: React.ComponentType<{ className?: string }>; title: string; count?: number; id?: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-5">
+    <div id={id} className="scroll-mt-24 rounded-xl border border-border bg-card p-5">
       <div className="flex items-center gap-2 mb-3">
         <Icon className="h-4 w-4 text-primary" />
         <h3 className="font-semibold">{title}</h3>
@@ -360,8 +374,34 @@ function sevColor(s: string) {
 
 function ResultView({ r, filename, code }: { r: AnalysisResult; filename: string; code: string }) {
   const [pdfBusy, setPdfBusy] = useState(false);
+  const toc: Array<{ id: string; label: string }> = [
+    { id: "resultado-workspace", label: "Workspace" },
+    ...(r.purpose ? [{ id: "raio-x-o-que-faz", label: "O que faz" }] : []),
+    ...(r.operational_impact || r.visual_impact ? [{ id: "raio-x-impactos", label: "Impactos" }] : []),
+    ...(r.knowledge_required?.length ? [{ id: "raio-x-estudar", label: "O que estudar" }] : []),
+    ...(r.line_by_line?.length ? [{ id: "raio-x-linha-a-linha", label: "Linha a linha" }] : []),
+    ...(r.prerequisites?.length ? [{ id: "raio-x-pre-requisitos", label: "Pré-requisitos" }] : []),
+    { id: "raio-x-seguranca", label: "Segurança" },
+    { id: "raio-x-bugs", label: "Bugs" },
+    { id: "raio-x-linhas", label: "Raio-X por linha" },
+    { id: "raio-x-refactor", label: "Refactor" },
+  ];
   return (
     <div className="space-y-4">
+      <nav
+        aria-label="Seções do resultado"
+        className="sticky top-2 z-20 flex flex-wrap gap-1.5 rounded-xl border border-border bg-background/90 p-2 backdrop-blur"
+      >
+        {toc.map((t) => (
+          <a
+            key={t.id}
+            href={`#${t.id}`}
+            className="rounded-md px-2.5 py-1 text-xs font-medium text-muted-foreground transition hover:bg-accent hover:text-foreground"
+          >
+            {t.label}
+          </a>
+        ))}
+      </nav>
       <div className="rounded-xl surface-glow border border-border p-5">
         <div className="flex flex-wrap items-center gap-3">
           <span className="rounded-full bg-primary/15 text-primary px-3 py-1 text-xs font-mono">{r.detected_language}</span>
@@ -376,7 +416,7 @@ function ResultView({ r, filename, code }: { r: AnalysisResult; filename: string
               setPdfBusy(true);
               try {
                 const blob = await buildAnalysisPdf(r, filename, code);
-                downloadBlob(blob, `relatorio-${(filename || "snippet").split("/").pop()}.pdf`);
+                downloadBlob(blob, `relatorio-${(filename || "snippet").replaceAll("\\", "/").split("/").pop()}.pdf`);
               } catch (e) {
                 toast.error("Não foi possível gerar o PDF");
                 console.error(e);
@@ -403,7 +443,7 @@ function ResultView({ r, filename, code }: { r: AnalysisResult; filename: string
       </div>
 
       {r.purpose && (
-        <Section icon={Info} title="O que este código faz">
+        <Section icon={Info} title="O que este código faz" id="raio-x-o-que-faz">
           <div className={proseCompact}><ReactMarkdown components={markdownCodeComponents as never}>{r.purpose}</ReactMarkdown></div>
           {r.technologies?.length ? (
             <ul className="mt-3 space-y-1 text-sm">
@@ -414,7 +454,7 @@ function ResultView({ r, filename, code }: { r: AnalysisResult; filename: string
       )}
 
       {(r.operational_impact || r.visual_impact) && (
-        <Section icon={ScanLine} title="O que ele causa no sistema">
+        <Section icon={ScanLine} title="O que ele causa no sistema" id="raio-x-impactos">
           <div className="grid gap-3 md:grid-cols-2 text-sm">
             <div className="rounded-lg border border-border bg-input/30 p-3"><strong className="block mb-1">Operacionalmente</strong><span className="text-muted-foreground">{r.operational_impact}</span></div>
             <div className="rounded-lg border border-border bg-input/30 p-3"><strong className="block mb-1">Visualmente</strong><span className="text-muted-foreground">{r.visual_impact}</span></div>
@@ -423,7 +463,7 @@ function ResultView({ r, filename, code }: { r: AnalysisResult; filename: string
       )}
 
       {r.knowledge_required?.length ? (
-        <Section icon={GraduationCapIcon} title="O que estudar para escrever algo assim" count={r.knowledge_required.length}>
+        <Section icon={GraduationCapIcon} title="O que estudar para escrever algo assim" count={r.knowledge_required.length} id="raio-x-estudar">
           <ul className="grid gap-2 md:grid-cols-2">
             {r.knowledge_required.map((k, i) => (
               <li key={i} className="rounded-lg border border-border bg-input/30 p-3">
@@ -436,7 +476,7 @@ function ResultView({ r, filename, code }: { r: AnalysisResult; filename: string
       ) : null}
 
       {r.line_by_line?.length ? (
-        <Section icon={Code2} title="Linha por linha" count={r.line_by_line.length}>
+        <Section icon={Code2} title="Linha por linha" count={r.line_by_line.length} id="raio-x-linha-a-linha">
           <ul className="max-h-[480px] space-y-2 overflow-auto">
             {r.line_by_line.map((l, i) => (
               <li key={i} className="rounded-lg border border-border bg-input/30 p-3 text-sm">
@@ -450,7 +490,7 @@ function ResultView({ r, filename, code }: { r: AnalysisResult; filename: string
       ) : null}
 
       {r.prerequisites?.length > 0 && (
-        <Section icon={PackageCheck} title="Pré-requisitos para rodar" count={r.prerequisites.length}>
+        <Section icon={PackageCheck} title="Pré-requisitos para rodar" count={r.prerequisites.length} id="raio-x-pre-requisitos">
           <ul className="space-y-4">
             {r.prerequisites.map((p, i) => (
               <li key={i} className="rounded-lg border border-border bg-input/30 p-3">
@@ -485,7 +525,7 @@ function ResultView({ r, filename, code }: { r: AnalysisResult; filename: string
       )}
 
       <div className="grid gap-4 md:grid-cols-2">
-        <Section icon={ShieldAlert} title="Segurança" count={r.security_issues.length}>
+        <Section icon={ShieldAlert} title="Segurança" count={r.security_issues.length} id="raio-x-seguranca">
           <ul className="space-y-2 text-sm">
             {r.security_issues.length ? r.security_issues.map((s, i) => (
               <li key={i} className={`rounded-md border px-3 py-2 ${sevColor(s.severity)}`}>
@@ -496,7 +536,7 @@ function ResultView({ r, filename, code }: { r: AnalysisResult; filename: string
           </ul>
         </Section>
 
-        <Section icon={Bug} title="Bugs / gargalos" count={r.bugs.length}>
+        <Section icon={Bug} title="Bugs / gargalos" count={r.bugs.length} id="raio-x-bugs">
           <ul className="space-y-2 text-sm">
             {r.bugs.length ? r.bugs.map((b, i) => (
               <li key={i} className={`rounded-md border px-3 py-2 ${sevColor(b.severity)}`}>
@@ -508,7 +548,7 @@ function ResultView({ r, filename, code }: { r: AnalysisResult; filename: string
         </Section>
       </div>
 
-      <Section icon={FileCode2} title="Raio-X (linha por linha)" count={r.raio_x.length}>
+      <Section icon={FileCode2} title="Raio-X (linha por linha)" count={r.raio_x.length} id="raio-x-linhas">
         <ul className="space-y-4 text-sm">
           {r.raio_x.map((x, i) => (
             <li key={i}>
@@ -520,7 +560,7 @@ function ResultView({ r, filename, code }: { r: AnalysisResult; filename: string
         </ul>
       </Section>
 
-      <Section icon={Sparkles} title="Refactor sugerido" count={r.refactor_suggestions.length}>
+      <Section icon={Sparkles} title="Refactor sugerido" count={r.refactor_suggestions.length} id="raio-x-refactor">
         <div className="space-y-6">
           {r.refactor_suggestions.map((s, i) => (
             <div key={i}>

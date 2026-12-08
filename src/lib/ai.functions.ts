@@ -1,7 +1,36 @@
-import { createServerFn } from "@tanstack/react-start";
+﻿import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { normalizeCategory } from "@/lib/dictionary-categories";
+
+/** Chave de comparação de títulos: minúsculas, sem acentos/pontuação. */
+function normalizeTitleKey(s: string) {
+  return s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+/**
+ * Remove verbetes cujo slug ou título normalizado já existe no dicionário.
+ * Evita duplicatas do tipo "Node.js não encontrado" ×N a cada nova análise
+ * sobre o mesmo erro. Falha aberta: se a leitura falhar, mantém as entradas.
+ */
+async function filterExistingDictionaryEntries<T extends { slug: string; title: string }>(
+  db: { from: (table: string) => any },
+  entries: T[],
+): Promise<T[]> {
+  if (!entries.length) return entries;
+  try {
+    const { data } = await db.from("dictionary_entries").select("slug,title").limit(5000);
+    const slugs = new Set<string>((data ?? []).map((r: { slug: string }) => r.slug));
+    const titles = new Set<string>((data ?? []).map((r: { title: string }) => normalizeTitleKey(r.title ?? "")));
+    return entries.filter((e) => !slugs.has(e.slug) && !titles.has(normalizeTitleKey(e.title)));
+  } catch {
+    return entries;
+  }
+}
 
 const AnalyzeInput = z.object({
   code: z.string().min(1).max(200_000),
@@ -280,7 +309,10 @@ ${data.code.slice(0, 60_000)}
       })),
     ].filter((e) => e.slug && e.title);
     if (entries.length) {
-      await context.supabase.from("dictionary_entries").upsert(entries, { onConflict: "slug", ignoreDuplicates: true });
+      const freshEntries = await filterExistingDictionaryEntries(context.supabase, entries);
+      if (freshEntries.length) {
+        await context.supabase.from("dictionary_entries").upsert(freshEntries, { onConflict: "slug", ignoreDuplicates: true });
+      }
     }
 
     // Cria automaticamente um conjunto na Biblioteca de questões
@@ -294,15 +326,26 @@ ${data.code.slice(0, 60_000)}
         const t = String(q.question ?? "").trim();
         return { kind: "multipla_escolha", question: t.charAt(0).toUpperCase() + t.slice(1), options, correct_index: idx, correct_answer: options[idx], explanation: q.explanation, concept: q.concept, difficulty: q.difficulty ?? "media" };
       });
-      const { error } = await context.supabase.from("question_sets").insert({
-        topic: `Estudo: ${result.detected_language} — ${base}`,
-        slug,
-        language: result.detected_language,
-        subject: (result.knowledge_required ?? []).map((k) => k.title).slice(0, 3).join(", ") || null,
-        questions: questions as never,
-        created_by: context.userId,
-      });
-      if (!error) result.question_set_slug = slug;
+      const topic = `Estudo: ${result.detected_language} — ${base}`;
+      // Dedupe: mesmo tópico de estudo já vira conjunto existente em vez de duplicar a cada análise do mesmo arquivo.
+      const { data: existingSet } = await context.supabase
+        .from("question_sets")
+        .select("slug")
+        .eq("topic", topic)
+        .maybeSingle();
+      if (existingSet?.slug) {
+        result.question_set_slug = existingSet.slug;
+      } else {
+        const { error } = await context.supabase.from("question_sets").insert({
+          topic,
+          slug,
+          language: result.detected_language,
+          subject: (result.knowledge_required ?? []).map((k) => k.title).slice(0, 3).join(", ") || null,
+          questions: questions as never,
+          created_by: context.userId,
+        });
+        if (!error) result.question_set_slug = slug;
+      }
     }
 
     return result;
@@ -400,19 +443,20 @@ JSON:
     result.title = cap(result.title);
     result.summary = cap(result.summary);
 
-    await context.supabase.from("dictionary_entries").upsert(
-      {
-        type: "tema",
-        title: result.title,
-        slug: result.slug,
-        language: result.language ?? null,
-        summary: result.summary,
-        content: result.content,
-        tags: result.tags,
-        created_by: context.userId,
-      },
-      { onConflict: "slug" },
-    );
+    const temaEntry = {
+      type: "tema",
+      title: result.title,
+      slug: result.slug,
+      language: result.language ?? null,
+      summary: result.summary,
+      content: result.content,
+      tags: result.tags,
+      created_by: context.userId,
+    };
+    const freshTema = await filterExistingDictionaryEntries(context.supabase, [temaEntry]);
+    if (freshTema.length) {
+      await context.supabase.from("dictionary_entries").upsert(freshTema, { onConflict: "slug" });
+    }
     return result;
 
   });
@@ -451,19 +495,20 @@ JSON:
       },
     ]);
 
-    await context.supabase.from("dictionary_entries").upsert(
-      {
-        type: "erro",
-        title: result.title,
-        slug: result.slug,
-        language: "git",
-        summary: result.what_happened.slice(0, 200),
-        content: `${result.what_happened}\n\n**Passo a passo:**\n${result.step_by_step.map((s, i) => `${i + 1}. ${s.step}${s.command ? `\n\n\`\`\`bash\n${s.command}\n\`\`\`` : ""}`).join("\n\n")}`,
-        tags: ["git", "erro"],
-        created_by: context.userId,
-      },
-      { onConflict: "slug", ignoreDuplicates: true },
-    );
+    const erroEntry = {
+      type: "erro",
+      title: result.title,
+      slug: result.slug,
+      language: "git",
+      summary: result.what_happened.slice(0, 200),
+      content: `${result.what_happened}\n\n**Passo a passo:**\n${result.step_by_step.map((s, i) => `${i + 1}. ${s.step}${s.command ? `\n\n\`\`\`bash\n${s.command}\n\`\`\`` : ""}`).join("\n\n")}`,
+      tags: ["git", "erro"],
+      created_by: context.userId,
+    };
+    const freshErro = await filterExistingDictionaryEntries(context.supabase, [erroEntry]);
+    if (freshErro.length) {
+      await context.supabase.from("dictionary_entries").upsert(freshErro, { onConflict: "slug", ignoreDuplicates: true });
+    }
 
     return result;
   });

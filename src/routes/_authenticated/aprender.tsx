@@ -42,8 +42,8 @@ function Aprender() {
             </button>
           ))}
         </div>
-        <input value={language} onChange={(e) => setLanguage(e.target.value)} placeholder="Linguagem (opcional — a IA detecta)" className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm" />
-        <textarea value={code} onChange={(e) => setCode(e.target.value)} rows={mode === "code" ? 10 : 3} placeholder={mode === "code" ? "Cole aqui o bloco de código para estudar..." : "Escreva o tema ou conceito (ex.: closures em JavaScript, JOIN no SQL, useEffect no React)..."} className={`w-full rounded-lg border border-border bg-input px-4 py-3 ${mode === "code" ? "font-mono text-xs" : "text-sm"}`} />
+        <input value={language} onChange={(e) => setLanguage(e.target.value)} placeholder="Linguagem (opcional — a IA detecta)" aria-label="Linguagem (opcional)" className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm" />
+        <textarea value={code} onChange={(e) => setCode(e.target.value)} rows={mode === "code" ? 10 : 3} placeholder={mode === "code" ? "Cole aqui o bloco de código para estudar..." : "Escreva o tema ou conceito (ex.: closures em JavaScript, JOIN no SQL, useEffect no React)..."} aria-label={mode === "code" ? "Bloco de código para estudar" : "Tema ou conceito para estudar"} className={`w-full rounded-lg border border-border bg-input px-4 py-3 ${mode === "code" ? "font-mono text-xs" : "text-sm"}`} />
         <button onClick={() => gen.mutate()} disabled={!code || gen.isPending} className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50">
           {gen.isPending ? <><Loader2 className="h-4 w-4 animate-spin" /> Gerando estudo...</> : "Gerar estudo dirigido"}
         </button>

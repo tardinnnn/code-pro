@@ -39,6 +39,18 @@ function Dicionario() {
     },
   });
 
+  // Categorias sem nenhum verbete somem da lista de filtros (não prometer seção vazia).
+  const typeCounts = useQuery({
+    queryKey: ["dictionary-type-counts"],
+    queryFn: async () => {
+      const { data } = await supabase.from("dictionary_entries").select("type").limit(5000);
+      const counts = new Map<string, number>();
+      for (const row of data ?? []) counts.set(row.type, (counts.get(row.type) ?? 0) + 1);
+      return counts;
+    },
+  });
+  const visibleTypes = TYPES.filter((t) => !t.value || (typeCounts.data?.get(t.value) ?? 0) > 0);
+
   return (
     <div className="min-h-screen">
       <PublicHeader />
@@ -49,19 +61,61 @@ function Dicionario() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {TYPES.map((t) => (
+          {visibleTypes.map((t) => (
             <button key={t.value} onClick={() => setType(t.value)} className={`rounded-full px-3 py-1.5 text-xs font-medium ${type === t.value ? "bg-primary text-primary-foreground" : "border border-border hover:bg-secondary"}`}>{t.label}</button>
           ))}
           <div className="ml-auto relative">
             <Search className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar..." className="rounded-lg border border-border bg-input pl-8 pr-3 py-2 text-sm w-64" />
+            <input
+              value={q}
+              onChange={(e) => {
+                setQ(e.target.value);
+                // Buscar limpa o filtro de categoria: senão um termo fora da
+                // categoria ativa parece não existir no dicionário.
+                if (type) setType("");
+              }}
+              placeholder="Buscar..."
+              aria-label="Buscar no dicionário"
+              className="rounded-lg border border-border bg-input pl-8 pr-3 py-2 text-sm w-64"
+            />
           </div>
         </div>
+
+        {!list.isLoading && (
+          <p className="text-xs text-muted-foreground" aria-live="polite">
+            {list.data?.length ?? 0} verbete(s)
+            {(q || type) && (
+              <>
+                {" "}para o filtro atual ·{" "}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQ("");
+                    setType("");
+                  }}
+                  className="font-medium text-primary hover:underline"
+                >
+                  limpar busca e filtro
+                </button>
+              </>
+            )}
+          </p>
+        )}
 
         {list.isLoading ? (
           <div className="text-center py-16 text-muted-foreground">Carregando arsenal...</div>
         ) : list.data?.length === 0 ? (
-          <div className="text-center py-16 text-muted-foreground">Nada nesta categoria ainda. <Link to="/analisar" className="text-primary">Analise um código</Link> para alimentar o dicionário.</div>
+          <div className="text-center py-16 text-muted-foreground">
+            {q ? (
+              <>
+                Nada encontrado para “{q}”. <Link to="/pesquisar" className="text-primary">Pesquise o tema</Link> para criar o verbete.
+              </>
+            ) : (
+              <>
+                Nada nesta categoria ainda. <Link to="/analisar" className="text-primary">Analise um código</Link> para alimentar o dicionário.
+              </>
+            )}
+          </div>
         ) : (
           <div className="grid gap-3 md:grid-cols-2">
             {list.data?.map((e) => (

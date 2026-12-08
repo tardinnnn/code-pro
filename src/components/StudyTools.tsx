@@ -6,7 +6,7 @@ import { generateStudyMaterial, STUDY_KINDS, type StudyKind, type StudyOutput, t
 
 const TOOLS: { kind: StudyKind; label: string; icon: typeof Headphones }[] = [
   { kind: "audio", label: "Resumo em áudio", icon: Headphones },
-  { kind: "video", label: "Resumo em vídeo", icon: Video },
+  { kind: "video", label: "Roteiro de vídeo", icon: Video },
   { kind: "report", label: "Relatório", icon: FileText },
   { kind: "quiz", label: "Teste (Quiz)", icon: ListChecks },
   { kind: "table", label: "Tabela de dados", icon: Table2 },
@@ -18,7 +18,7 @@ const TOOLS: { kind: StudyKind; label: string; icon: typeof Headphones }[] = [
 
 type Status = "idle" | "loading" | "done" | "error";
 
-/** `seed` muda (nonce) quando a tela Aprender gera um estudo: preenche todas as áreas sozinho. */
+/** `seed` muda (nonce) quando a tela Aprender gera um estudo: preenche o texto e gera só o material da aba atual; os demais geram sob demanda ao abrir a aba. */
 export function StudyTools({ seed }: { seed?: { text: string; n: number } }) {
   const [kind, setKind] = useState<StudyKind>("mindmap");
   const [text, setText] = useState("");
@@ -42,18 +42,39 @@ export function StudyTools({ seed }: { seed?: { text: string; n: number } }) {
     });
   };
 
+  const runOne = (k: StudyKind, src: string, link?: string) => {
+    if (!src.trim() && !link?.trim()) return;
+    setStatus((p) => ({ ...p, [k]: "loading" }));
+    generateStudyMaterial({ data: { kind: k, text: src, youtubeUrl: k === "video" ? link : undefined } })
+      .then((o) => { setOuts((p) => ({ ...p, [k]: o })); setStatus((p) => ({ ...p, [k]: "done" })); })
+      .catch((e) => {
+        setStatus((p) => ({ ...p, [k]: "error" }));
+        toast.error(e instanceof Error ? e.message : "Falha ao gerar");
+      });
+  };
+
   useEffect(() => {
-    if (seed?.text.trim()) { setText(seed.text); runAll(seed.text); }
+    if (seed?.text.trim()) { setText(seed.text); runOne(kind, seed.text); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seed?.n]);
+
+  function openTool(k: StudyKind) {
+    setKind(k);
+    // Sob demanda: abrir a aba gera só aquele material (1 chamada de IA),
+    // em vez dos 9 de uma vez. "Gerar todos" continua disponível como opção explícita.
+    if (!outs[k] && status[k] !== "loading" && (text.trim() || yt.trim())) runOne(k, text, yt);
+  }
 
   const out = outs[kind];
   return (
     <div className="space-y-4 rounded-xl border border-border bg-card p-5">
       <h2 className="text-xl font-bold">Materiais de estudo</h2>
-      <p className="text-sm text-muted-foreground">Escreva um tema ou cole um código: todos os 9 materiais são gerados de uma vez.</p>
-      <input value={yt} onChange={(e) => setYt(e.target.value)} placeholder="Link do YouTube para o resumo em vídeo (opcional)" className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm" />
-      <textarea value={text} onChange={(e) => setText(e.target.value)} rows={4} placeholder="Cole um texto, código ou escreva um tema..." className="w-full rounded-lg border border-border bg-input px-4 py-3 text-sm" />
+      <p className="text-sm text-muted-foreground">
+        Escreva um tema ou cole um código: cada material é gerado ao abrir a aba (1 chamada de IA por material). O
+        botão abaixo gera os 9 de uma vez, se você quiser todos.
+      </p>
+      <input value={yt} onChange={(e) => setYt(e.target.value)} placeholder="Link do YouTube para o roteiro em vídeo (opcional)" aria-label="Link do YouTube para o roteiro em vídeo (opcional)" className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm" />
+      <textarea value={text} onChange={(e) => setText(e.target.value)} rows={4} placeholder="Cole um texto, código ou escreva um tema..." aria-label="Texto, código ou tema dos materiais" className="w-full rounded-lg border border-border bg-input px-4 py-3 text-sm" />
       <button onClick={() => runAll(text, yt)} disabled={busy || (!text.trim() && !yt.trim())}
         className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50">
         {busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Gerando tudo...</> : <><Sparkles className="h-4 w-4" /> Gerar todos os materiais</>}
@@ -63,7 +84,7 @@ export function StudyTools({ seed }: { seed?: { text: string; n: number } }) {
         {TOOLS.map((t) => {
           const st = status[t.kind];
           return (
-            <button key={t.kind} onClick={() => setKind(t.kind)}
+            <button key={t.kind} onClick={() => openTool(t.kind)}
               className={`relative flex flex-col items-center gap-1 rounded-lg border p-3 text-xs font-medium transition ${kind === t.kind ? "border-primary bg-primary/15 text-primary" : "border-border hover:border-primary/60"}`}>
               <t.icon className="h-5 w-5" />{t.label}
               {st === "loading" && <Loader2 className="absolute right-1 top-1 h-3 w-3 animate-spin text-muted-foreground" />}
@@ -74,6 +95,12 @@ export function StudyTools({ seed }: { seed?: { text: string; n: number } }) {
         })}
       </div>
 
+      {kind === "video" && !out && status[kind] !== "loading" && (
+        <p className="text-xs text-muted-foreground">O material “em vídeo” é um roteiro narrado com pontos-chave (áudio do navegador), não um arquivo de vídeo.</p>
+      )}
+      {kind === "audio" && !out && status[kind] !== "loading" && (
+        <p className="text-xs text-muted-foreground">O áudio é lido pela voz do seu navegador (sem arquivo gerado).</p>
+      )}
       {status[kind] === "loading" && <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Preparando {TOOLS.find((t) => t.kind === kind)!.label.toLowerCase()}...</p>}
       {status[kind] === "error" && <p className="text-sm text-destructive">Não foi possível gerar este material. Tente gerar novamente.</p>}
       {out && <div className="border-t border-border pt-4"><h3 className="mb-3 text-lg font-bold">{out.title}</h3><Output o={out} /></div>}

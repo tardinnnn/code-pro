@@ -15,21 +15,45 @@ import { ArrowLeft } from "lucide-react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { supabase } from "@/integrations/supabase/client";
+import { PublicHeader } from "@/components/PublicHeader";
+import { SiteFooter } from "@/components/SiteFooter";
+
+const NOT_FOUND_LINKS = [
+  { to: "/analisar", label: "Analisar código" },
+  { to: "/aprender", label: "Aprender" },
+  { to: "/dicionario", label: "Dicionário" },
+  { to: "/questoes", label: "Biblioteca de questões" },
+  { to: "/exemplos", label: "Ver exemplos" },
+] as const;
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center px-4">
-      <div className="max-w-md text-center">
-        <h1 className="font-mono text-7xl font-bold text-gradient">404</h1>
-        <h2 className="mt-4 text-xl font-semibold">Página não encontrada</h2>
-        <p className="mt-2 text-sm text-muted-foreground">Essa rota não existe no Arsenal Tech.</p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
-          >
-            Voltar ao início
-          </Link>
+    <div className="flex min-h-screen flex-col">
+      <PublicHeader />
+      <div className="flex flex-1 items-center justify-center px-4 py-16">
+        <div className="max-w-md text-center">
+          <h1 className="font-mono text-7xl font-bold text-gradient">404</h1>
+          <h2 className="mt-4 text-xl font-semibold">Página não encontrada</h2>
+          <p className="mt-2 text-sm text-muted-foreground">Essa rota não existe no Arsenal Tech.</p>
+          <nav aria-label="Links úteis" className="mt-6 flex flex-wrap justify-center gap-2">
+            {NOT_FOUND_LINKS.map((l) => (
+              <Link
+                key={l.to}
+                to={l.to}
+                className="rounded-md border border-border px-3 py-2 text-sm font-medium transition hover:border-primary/60 hover:text-primary"
+              >
+                {l.label}
+              </Link>
+            ))}
+          </nav>
+          <div className="mt-4">
+            <Link
+              to="/"
+              className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
+            >
+              Voltar ao início
+            </Link>
+          </div>
         </div>
       </div>
     </div>
@@ -67,13 +91,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Arsenal Tech — Do código gerado por IA ao GitHub que você domina" },
-      { name: "description", content: "Analise, entenda, publique e aprenda com o código que você gera em plataformas AI-first. Raio-X, dicionário global e desafios práticos em português." },
+      { title: "Arsenal Tech — Seu laboratório pessoal de código" },
+      { name: "description", content: "Analise código, estude, pesquise e publique no GitHub em um só lugar." },
       { name: "author", content: "Arsenal Tech" },
-      { property: "og:title", content: "Arsenal Tech — Do vibe coding ao domínio real" },
-      { property: "og:description", content: "Plataforma de aceleração para quem cria com IA e quer dominar o código de verdade." },
+      { property: "og:title", content: "Arsenal Tech — Seu laboratório pessoal de código" },
+      { property: "og:description", content: "Analise código, estude, pesquise e publique no GitHub em um só lugar." },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: "/og-image.svg" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Arsenal Tech — Seu laboratório pessoal de código" },
+      { name: "twitter:description", content: "Analise código, estude, pesquise e publique no GitHub em um só lugar." },
+      { name: "twitter:image", content: "/og-image.svg" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -130,6 +158,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <Outlet />
+      <SiteFooter />
       <Toaster theme="dark" position="top-right" richColors />
     </QueryClientProvider>
   );

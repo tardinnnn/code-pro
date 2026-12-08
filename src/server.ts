@@ -44,18 +44,43 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+/**
+ * Headers seguros que não quebram o app (Monaco, fontes, preview em iframe):
+ * sem CSP (a stack usa inline/workers/blobs) e sem X-Frame-Options
+ * (o preview do Lovable roda em iframe). HSTS já vem da borda/CDN.
+ */
+function withSecurityHeaders(response: Response): Response {
+  const headers = new Headers(response.headers);
+  headers.set("x-content-type-options", "nosniff");
+  headers.set("referrer-policy", "strict-origin-when-cross-origin");
+  headers.set("permissions-policy", "camera=(), microphone=(), geolocation=()");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      // /sitemap.xml é servido aqui (antes do roteador): como rota de arquivo
+      // o nome viraria /sitemap/xml. Ver src/lib/sitemap.server.ts.
+      if (new URL(request.url).pathname === "/sitemap.xml") {
+        const { buildSitemapResponse } = await import("./lib/sitemap.server");
+        return withSecurityHeaders(await buildSitemapResponse(request));
+      }
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      return withSecurityHeaders(await normalizeCatastrophicSsrResponse(response));
     } catch (error) {
       console.error(error);
-      return new Response(renderErrorPage(), {
-        status: 500,
-        headers: { "content-type": "text/html; charset=utf-8" },
-      });
+      return withSecurityHeaders(
+        new Response(renderErrorPage(), {
+          status: 500,
+          headers: { "content-type": "text/html; charset=utf-8" },
+        }),
+      );
     }
   },
 };

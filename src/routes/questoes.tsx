@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "@/hooks/use-session";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
 import {
@@ -18,6 +18,7 @@ import {
 import CodeBlock, { markdownCodeComponents } from "@/components/CodeBlock";
 import CodeEditor from "@/components/CodeEditor";
 import { handleFeatureError } from "@/lib/upgrade-prompt";
+import { ensurePersonalSession } from "@/lib/personal-session";
 import { proseCompact } from "@/lib/prose";
 import { capitalizeFirst } from "@/lib/utils";
 
@@ -108,6 +109,43 @@ function QuestoesPage() {
     },
   });
 
+  // Modo pessoal: garante a sessão do serviço para liberar a geração de
+  // conjuntos sem tela de login (a página é pública, as rotas de app são _authenticated).
+  const [sessionFailed, setSessionFailed] = useState(false);
+  useEffect(() => {
+    ensurePersonalSession().catch(() => setSessionFailed(true));
+  }, []);
+
+  function openSet(s: QuestionSetResult) {
+    setActive(s);
+    try {
+      const u = new URL(window.location.href);
+      u.searchParams.set("conjunto", s.slug);
+      window.history.replaceState(null, "", u);
+    } catch {}
+  }
+
+  function closeSet() {
+    setActive(null);
+    try {
+      const u = new URL(window.location.href);
+      u.searchParams.delete("conjunto");
+      window.history.replaceState(null, "", u);
+    } catch {}
+  }
+
+  // Link compartilhável: /questoes?conjunto=<slug> reabre o conjunto.
+  useEffect(() => {
+    if (active || !list.data) return;
+    const slug = new URLSearchParams(window.location.search).get("conjunto");
+    if (!slug) return;
+    const row = list.data.find((r) => r.slug === slug);
+    if (row) {
+      setActive({ slug: row.slug, topic: row.topic, language: row.language ?? undefined, subject: row.subject ?? undefined, mode: "mista", questions: row.questions });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [list.data]);
+
   const gen = useMutation({
     mutationFn: () => {
       if (!mode) throw new Error("Escolha o tipo de questão");
@@ -115,7 +153,7 @@ function QuestoesPage() {
     },
     onSuccess: (r) => {
       toast.success(`${r.questions.length} questões geradas`);
-      setActive(r);
+      openSet(r);
       qc.invalidateQueries({ queryKey: ["question-sets"] });
     },
     onError: (e) => handleFeatureError(e, "Falha"),
@@ -148,7 +186,7 @@ function QuestoesPage() {
   if (active) {
     return (
       <Shell isAuthenticated={isAuthenticated}>
-        <QuizRunner set={active} onExit={() => setActive(null)} />
+        <QuizRunner set={active} onExit={closeSet} />
       </Shell>
     );
   }
@@ -161,20 +199,16 @@ function QuestoesPage() {
           <Library className="h-7 w-7 text-primary" /> Biblioteca de Questões
         </h1>
         <p className="mt-2 text-muted-foreground">
-          Espaço global: todos os conjuntos criados por qualquer usuário ficam disponíveis aqui para qualquer pessoa estudar.
+          Espaço global: todos os conjuntos gerados ficam disponíveis aqui para qualquer pessoa estudar. Sem cadastro
+          neste endereço — gerar um conjunto publica ele nesta biblioteca coletiva.
         </p>
-      </div>
-
-      {!isAuthenticated && (
-        <div className="rounded-xl border border-border bg-card p-5 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-muted-foreground">
-            Você pode responder tudo sem conta. Para <strong>gerar novos conjuntos</strong> com IA, entre na sua conta.
+        {sessionFailed && !isAuthenticated && (
+          <p className="mt-2 text-sm text-warning">
+            Não foi possível iniciar a sessão pessoal do serviço agora — responder continua liberado; gerar conjuntos
+            pode falhar. Recarregue a página para tentar de novo.
           </p>
-          <Link to="/" className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90">
-            Entrar e contribuir
-          </Link>
-        </div>
-      )}
+        )}
+      </div>
 
 
       {isAuthenticated && (
@@ -183,9 +217,9 @@ function QuestoesPage() {
 
 
         <div className="grid gap-3 md:grid-cols-3">
-          <input value={topic} onChange={(e) => setTopic(capitalizeFirst(e.target.value))} placeholder="Tema (ex: useEffect, Promises)" className="rounded-lg border border-border bg-input px-3 py-2 text-sm" />
-          <input value={language} onChange={(e) => setLanguage(e.target.value)} placeholder="Linguagem (opcional)" className="rounded-lg border border-border bg-input px-3 py-2 text-sm" />
-          <input value={subject} onChange={(e) => setSubject(capitalizeFirst(e.target.value))} placeholder="Assunto (opcional)" className="rounded-lg border border-border bg-input px-3 py-2 text-sm" />
+          <input value={topic} onChange={(e) => setTopic(capitalizeFirst(e.target.value))} placeholder="Tema (ex: useEffect, Promises)" aria-label="Tema do conjunto" className="rounded-lg border border-border bg-input px-3 py-2 text-sm" />
+          <input value={language} onChange={(e) => setLanguage(e.target.value)} placeholder="Linguagem (opcional)" aria-label="Linguagem (opcional)" className="rounded-lg border border-border bg-input px-3 py-2 text-sm" />
+          <input value={subject} onChange={(e) => setSubject(capitalizeFirst(e.target.value))} placeholder="Assunto (opcional)" aria-label="Assunto (opcional)" className="rounded-lg border border-border bg-input px-3 py-2 text-sm" />
 
         </div>
 
@@ -198,6 +232,7 @@ function QuestoesPage() {
             onChange={(e) => setSourceText(e.target.value)}
             rows={8}
             placeholder="Cole aqui o texto, artigo, documentação ou código que servirá de base para as questões (sem limite de caracteres)."
+            aria-label="Texto base para gerar as questões (opcional)"
             className="w-full resize-y rounded-lg border border-border bg-input px-3 py-2 text-sm leading-relaxed"
           />
           {sourceText.trim() && (
@@ -255,7 +290,7 @@ function QuestoesPage() {
         ))}
         <div className="ml-auto relative">
           <Search className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar tema..." className="rounded-lg border border-border bg-input pl-8 pr-3 py-2 text-sm w-64" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar tema..." aria-label="Buscar conjunto por tema" className="rounded-lg border border-border bg-input pl-8 pr-3 py-2 text-sm w-64" />
         </div>
       </div>
 
@@ -272,11 +307,16 @@ function QuestoesPage() {
                 {rows.map((r) => (
                   <button
                     key={r.id}
-                    onClick={() => setActive({ slug: r.slug, topic: r.topic, language: r.language ?? undefined, subject: r.subject ?? undefined, mode: "mista", questions: r.questions })}
+                    onClick={() => openSet({ slug: r.slug, topic: r.topic, language: r.language ?? undefined, subject: r.subject ?? undefined, mode: "mista", questions: r.questions })}
                     className="text-left rounded-xl border border-border bg-card p-4 hover:border-primary/50 transition"
                   >
                     <div className="flex items-center justify-between">
-                      <h4 className="font-semibold">{capitalizeFirst(r.topic)}</h4>
+                      <h4 className="font-semibold">
+                        {capitalizeFirst(r.topic)}
+                        {r.subject && r.topic.toLowerCase().startsWith("estudo")
+                          ? ` · ${capitalizeFirst(r.subject.split(",")[0].trim())}`
+                          : ""}
+                      </h4>
                       <span className="text-xs text-muted-foreground">{r.questions.length} questões</span>
                     </div>
                     {r.subject && <p className="mt-1 text-xs text-muted-foreground">{capitalizeFirst(r.subject)}</p>}
@@ -309,11 +349,28 @@ function Shell({ isAuthenticated, children }: { isAuthenticated: boolean; childr
 type Answer = { correct?: boolean; user_answer?: string; picked_index?: number };
 
 function QuizRunner({ set, onExit }: { set: QuestionSetResult; onExit: () => void }) {
-  const [idx, setIdx] = useState(0);
-  const [answers, setAnswers] = useState<Record<number, Answer>>({});
-  const [revealed, setRevealed] = useState<Record<number, boolean>>({});
+  const storageKey = `arsenal:quiz:${set.slug}`;
+  const [saved] = useState<{ idx?: number; answers?: Record<number, Answer>; revealed?: Record<number, boolean> } | null>(() => {
+    try {
+      const raw = localStorage.getItem(storageKey);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [idx, setIdx] = useState(saved?.idx ?? 0);
+  const [answers, setAnswers] = useState<Record<number, Answer>>(saved?.answers ?? {});
+  const [revealed, setRevealed] = useState<Record<number, boolean>>(saved?.revealed ?? {});
   const [done, setDone] = useState(false);
   const [diagnosis, setDiagnosis] = useState<PerformanceDiagnosis | null>(null);
+
+  // Progresso salvo neste navegador: refresh ou voltar depois retoma daqui.
+  useEffect(() => {
+    try {
+      if (done) localStorage.removeItem(storageKey);
+      else localStorage.setItem(storageKey, JSON.stringify({ idx, answers, revealed }));
+    } catch {}
+  }, [idx, answers, revealed, done, storageKey]);
 
   const total = set.questions.length;
   const q = set.questions[idx];

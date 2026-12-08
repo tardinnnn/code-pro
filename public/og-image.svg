@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Arsenal Tech — Seu laboratório pessoal de código">
+  <rect width="1200" height="630" fill="#0b1018"/>
+  <rect x="72" y="84" width="96" height="96" rx="22" fill="#3ee6c4" fill-opacity="0.16"/>
+  <path d="M128 112 L102 140 L128 168 L118 168 L104 152 L118 136 Z M128 112 L154 140 L128 168 L138 168 L152 152 L138 136 Z" fill="#3ee6c4" transform="translate(0, -6) scale(0.85) translate(20, 14)"/>
+  <text x="196" y="150" font-family="monospace" font-size="44" font-weight="700" fill="#f4f7fb">arsenal<tspan fill="#3ee6c4">.tech</tspan></text>
+  <text x="72" y="300" font-family="sans-serif" font-size="92" font-weight="800" fill="#f4f7fb">Seu laboratório</text>
+  <text x="72" y="404" font-family="sans-serif" font-size="92" font-weight="800" fill="#8b6cff">de código.</text>
+  <text x="72" y="486" font-family="sans-serif" font-size="36" fill="#9fb3c8">Analise, estude, pesquise e publique — tudo em um só lugar.</text>
+  <g stroke="#3ee6c4" stroke-opacity="0.35" font-family="monospace" font-size="26">
+    <text x="820" y="120" fill="#3ee6c4">function analyze(src) {</text>
+    <text x="860" y="160" fill="#9fb3c8">return scan(parse(src));</text>
+    <text x="790" y="520" fill="#b79cff">const repo = await publish(files);</text>
+    <text x="880" y="560" fill="#9fb3c8">// ok</text>
+  </g>
+</svg>

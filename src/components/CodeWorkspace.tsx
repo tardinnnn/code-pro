@@ -120,8 +120,12 @@ export default function CodeWorkspace({
           <button onClick={downloadZip} className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground hover:opacity-90">
             <Download className="h-3.5 w-3.5" /> Baixar .zip corrigido
           </button>
-          <Link to="/github" className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-medium hover:bg-secondary">
-            <Github className="h-3.5 w-3.5" /> Sincronizar no GitHub
+          <Link
+            to="/github"
+            title="Abre a integração com o GitHub — conecte um token lá antes de publicar"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-medium hover:bg-secondary"
+          >
+            <Github className="h-3.5 w-3.5" /> Publicar no GitHub
           </Link>
         </div>
       </div>

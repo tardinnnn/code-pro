@@ -42,7 +42,7 @@ const SAFEGUARDS = [
     items: [
       "Rode a análise primeiro em um módulo isolado para avaliar a saída antes de enviar o projeto inteiro.",
       "Remova credenciais reais e dumps de dados de clientes do .zip — a análise não precisa deles.",
-      "Se o seu contrato exige processamento em região específica ou acordo de confidencialidade, fale com o suporte antes de qualquer upload.",
+      "Se o seu contrato exige processamento em região específica ou acordo de confidencialidade, não faça upload neste endereço.",
     ],
   },
 ] as const;

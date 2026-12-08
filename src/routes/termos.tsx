@@ -1,14 +1,15 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { PublicHeader } from "@/components/PublicHeader";
+import { SITE_CONTACT_EMAIL, SITE_CONTACT_MAILTO } from "@/lib/site-contact";
 
 export const Route = createFileRoute("/termos")({
   component: Termos,
   head: () => ({
     meta: [
       { title: "Termos de Uso · Arsenal Tech" },
-      { name: "description", content: "Termos de Uso da plataforma Arsenal Tech: assinaturas, limites de uso e responsabilidades." },
+      { name: "description", content: "Termos de Uso da plataforma Arsenal Tech: acesso, limites de uso e responsabilidades." },
       { property: "og:title", content: "Termos de Uso · Arsenal Tech" },
-      { property: "og:description", content: "Regras de uso, planos e cancelamento do Arsenal Tech." },
+      { property: "og:description", content: "Regras de uso e limites do Arsenal Tech." },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -21,7 +22,7 @@ function Termos() {
       <PublicHeader />
       <article className="mx-auto max-w-3xl space-y-6 px-6 py-14">
         <h1 className="text-3xl font-bold">Termos de Uso</h1>
-        <p className="text-sm text-muted-foreground">Última atualização: 28 de julho de 2026</p>
+        <p className="text-sm text-muted-foreground">Última atualização: 8 de dezembro de 2026</p>
 
         <section className="space-y-3 text-sm leading-relaxed text-muted-foreground">
           <h2 className="text-xl font-semibold text-foreground">1. Sobre o serviço</h2>
@@ -30,29 +31,32 @@ function Termos() {
             gerado tem finalidade educacional e pode conter imprecisões; a revisão final é sempre responsabilidade do usuário.
           </p>
 
-          <h2 className="text-xl font-semibold text-foreground">2. Conta</h2>
+          <h2 className="text-xl font-semibold text-foreground">2. Acesso e sessão pessoal</h2>
           <p>
-            Você é responsável por manter a confidencialidade das suas credenciais e por toda atividade realizada na sua conta.
-            Tokens de terceiros (como o GitHub) são armazenados exclusivamente para executar as ações que você solicita.
+            Neste endereço não há contas individuais de visitante: o serviço opera em modo pessoal, com sessão
+            automática do próprio serviço. Tokens de terceiros (como o GitHub) são armazenados cifrados no servidor
+            exclusivamente para executar as ações que você solicita, e podem ser apagados a qualquer momento em
+            “Desconectar e apagar token”.
           </p>
 
-          <h2 className="text-xl font-semibold text-foreground">3. Planos, teste gratuito e cobrança</h2>
+          <h2 className="text-xl font-semibold text-foreground">3. Planos e cobrança</h2>
           <p>
-            Novos cadastros recebem 7 dias de acesso ao plano Pro sem necessidade de cartão. Ao fim do período, a conta passa
-            automaticamente para o plano Free, com limites mensais reduzidos. Assinaturas pagas são cobradas de forma recorrente
-            (mensal ou anual) até o cancelamento.
+            O catálogo de planos (Free, Pro e Premium) está descrito em “Planos e limites” como referência dos limites
+            do produto. Nesta implantação não há checkout, assinatura, teste gratuito nem cobrança de nenhum valor.
           </p>
 
           <h2 className="text-xl font-semibold text-foreground">4. Limites de uso</h2>
           <p>
-            Cada plano possui limites mensais de análises, geração de questões e pesquisas. Ao atingir o limite, o recurso fica
-            indisponível até a renovação do período ou até a mudança de plano.
+            Nesta implantação pessoal, os limites de envio exibidos no produto são os do plano Premium. Nossos
+            provedores de IA podem recusar ou limitar requisições por capacidade; nesse caso, tente novamente em
+            instantes.
           </p>
 
-          <h2 className="text-xl font-semibold text-foreground">5. Cancelamento e reembolso</h2>
+          <h2 className="text-xl font-semibold text-foreground">5. Desconexão e remoção de registros</h2>
           <p>
-            O cancelamento pode ser feito a qualquer momento e o acesso permanece até o fim do período já pago. Solicitações de
-            reembolso seguem a legislação brasileira aplicável, incluindo o direito de arrependimento em até 7 dias da contratação.
+            Como não há assinatura, não há cancelamento nem reembolso aplicável neste endereço. Você pode desconectar
+            o GitHub a qualquer momento para apagar a credencial salva; pedidos de remoção de outros registros devem
+            ser feitos ao responsável pelo serviço pelo contato abaixo.
           </p>
 
           <h2 className="text-xl font-semibold text-foreground">6. Uso aceitável</h2>
@@ -68,7 +72,13 @@ function Termos() {
           </p>
 
           <h2 className="text-xl font-semibold text-foreground">8. Contato</h2>
-          <p>Dúvidas sobre estes termos podem ser enviadas pelo canal de suporte informado na plataforma.</p>
+          <p>
+            Dúvidas sobre estes termos podem ser enviadas ao responsável pelo serviço em{" "}
+            <a href={SITE_CONTACT_MAILTO} className="text-primary hover:underline">
+              {SITE_CONTACT_EMAIL}
+            </a>
+            .
+          </p>
         </section>
       </article>
     </div>

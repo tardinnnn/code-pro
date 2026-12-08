@@ -71,7 +71,7 @@ function CredentialSpecSheet() {
     ],
     [
       "Armazenamento",
-      "Guardado apenas no servidor, na tabela github_credentials, vinculado ao seu usuário. Nunca fica em cookie, localStorage ou em qualquer resposta enviada ao navegador — a interface só recebe os 4 últimos caracteres.",
+      "Guardado apenas no servidor, na tabela github_credentials, vinculado à sessão pessoal deste serviço. Nunca fica em cookie, localStorage ou em qualquer resposta enviada ao navegador — a interface só recebe os 4 últimos caracteres.",
     ],
     [
       "Criptografia",
@@ -79,7 +79,7 @@ function CredentialSpecSheet() {
     ],
     [
       "Quem consegue usar",
-      "Somente funções de servidor executadas na sua sessão autenticada. Não há endpoint que devolva o token, e outras contas não têm caminho de leitura para a sua credencial.",
+      "Somente funções de servidor executadas na sessão pessoal deste serviço. Não há endpoint que devolva o token. Como não há contas individuais neste endereço, quem tiver acesso a ele pode usar a conexão enquanto ela existir — desconecte ao terminar.",
     ],
     [
       "Revogação",
@@ -93,11 +93,11 @@ function CredentialSpecSheet() {
     ],
     [
       "Retenção",
-      "Enquanto a conexão existir. Ao desconectar, o registro é deletado imediatamente (não há cópia em backup lógico do app). Excluir a conta remove a credencial junto.",
+      "Enquanto a conexão existir. Ao desconectar, o registro é deletado imediatamente (não há cópia em backup lógico do app). Revogar o token no GitHub também invalida o acesso na hora.",
     ],
     [
-      "Por que continua salvo após o trial",
-      "Terminado o trial, a publicação fica bloqueada por plano, mas não apagamos sua credencial automaticamente para não obrigar você a gerar um token novo ao voltar. Se preferir não deixar nada guardado, clique em “Desconectar e apagar token” — reconectar depois leva menos de um minuto.",
+      "Compartilhamento neste endereço",
+      "Implantação pessoal sem login: a credencial fica vinculada ao serviço, não a uma conta individual sua. Não conecte um token ao usar um endereço compartilhado com outras pessoas; ao terminar, clique em “Desconectar e apagar token” — reconectar depois leva menos de um minuto.",
     ],
   ];
 
@@ -194,7 +194,7 @@ function SecurityDisclosure() {
           </li>
           <li>Ao colar aqui, validamos o token no GitHub e lemos os escopos concedidos (cabeçalho `X-OAuth-Scopes`).</li>
           <li>Se faltar o escopo obrigatório, a conexão é recusada; se houver escopos além do necessário, você é avisado.</li>
-          <li>O token é criptografado e guardado vinculado à sua conta; só funções de servidor autenticadas como você conseguem usá-lo.</li>
+          <li>O token é criptografado e guardado vinculado à sessão pessoal do serviço; só funções de servidor o utilizam, sem devolvê-lo ao navegador.</li>
           <li>Você pode ver as permissões ativas, o último uso e desconectar a qualquer momento nesta página.</li>
         </ol>
       </div>
@@ -400,15 +400,27 @@ function GithubPage() {
   }, []);
 
   const [token, setToken] = useState("");
+  const [tokenError, setTokenError] = useState<string | null>(null);
   const save = useMutation({
-    mutationFn: () => saveGithubToken({ data: { token } }),
+    mutationFn: (tok: string) => saveGithubToken({ data: { token: tok } }),
     onSuccess: (d) => {
       toast.success(`Conectado como @${d.username}`);
       setToken("");
+      setTokenError(null);
       qc.invalidateQueries({ queryKey: ["gh-status"] });
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Token inválido"),
   });
+
+  function connect() {
+    const t = token.trim();
+    if (t.length < 10) {
+      setTokenError("Cole um token do GitHub para conectar. O campo está vazio ou curto demais — gere em github.com/settings/tokens (fine-grained recomendado).");
+      return;
+    }
+    setTokenError(null);
+    save.mutate(t);
+  }
 
   const disc = useMutation({
     mutationFn: () => disconnectGithub(),
@@ -519,21 +531,33 @@ function GithubPage() {
                 </p>
               </div>
             </div>
-            <div className="flex gap-2">
-              <input
-                type="password"
-                value={token}
-                onChange={(e) => setToken(e.target.value)}
-                placeholder="ghp_..."
-                className="flex-1 rounded-lg border border-border bg-input px-3 py-2 text-sm font-mono"
-              />
-              <button
-                onClick={() => save.mutate()}
-                disabled={!token || save.isPending}
-                className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50"
-              >
-                {save.isPending ? "Validando..." : "Conectar com segurança"}
-              </button>
+            <div>
+              <div className="flex gap-2">
+                <input
+                  type="password"
+                  value={token}
+                  onChange={(e) => {
+                    setToken(e.target.value);
+                    if (tokenError) setTokenError(null);
+                  }}
+                  placeholder="ghp_... ou token fine-grained"
+                  aria-label="Token de acesso do GitHub"
+                  aria-invalid={!!tokenError}
+                  aria-describedby="gh-token-hint"
+                  autoComplete="off"
+                  className="flex-1 rounded-lg border border-border bg-input px-3 py-2 text-sm font-mono"
+                />
+                <button
+                  onClick={connect}
+                  disabled={save.isPending}
+                  className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50"
+                >
+                  {save.isPending ? "Validando..." : "Conectar com segurança"}
+                </button>
+              </div>
+              <p id="gh-token-hint" role={tokenError ? "alert" : undefined} className={`mt-2 text-xs ${tokenError ? "font-medium text-destructive" : "text-muted-foreground"}`}>
+                {tokenError ?? "Cole o token (fine-grained recomendado, ou clássico só com escopo repo). Nada é salvo se a validação no GitHub falhar."}
+              </p>
             </div>
           </div>
         )}

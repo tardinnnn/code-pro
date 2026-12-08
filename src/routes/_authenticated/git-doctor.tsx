@@ -44,6 +44,7 @@ function GitDoctorPage() {
           onChange={(e) => setMsg(e.target.value)}
           rows={8}
           placeholder="fatal: refusing to merge unrelated histories"
+          aria-label="Mensagem de erro do terminal"
           className="w-full rounded-lg border border-border bg-input px-3 py-2 font-mono text-xs"
         />
         <button

@@ -62,7 +62,7 @@ const DOCS = [
     to: "/privacidade",
     icon: FileCode2,
     title: "Privacidade do código",
-    desc: "Como o código enviado é processado, qual provedor de IA é usado, o que não é armazenado e o isolamento entre contas.",
+    desc: "Como o código enviado é processado, qual provedor de IA é usado e o que não é armazenado.",
   },
 ];
 
@@ -74,13 +74,15 @@ function Exemplos() {
       <main className="mx-auto max-w-6xl space-y-12 px-6 py-12">
         <section>
           <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card/60 px-3 py-1 text-xs text-muted-foreground">
-            <span className="h-1.5 w-1.5 rounded-full bg-primary" /> Sem conta, sem cartão
+            <span className="h-1.5 w-1.5 rounded-full bg-primary" /> Sem cadastro · veja antes de testar
           </span>
-          <h1 className="mt-4 text-4xl font-bold sm:text-5xl">Veja o resultado antes de se cadastrar</h1>
+          <h1 className="mt-4 text-4xl font-bold sm:text-5xl">Veja o resultado antes de testar</h1>
           <p className="mt-4 max-w-3xl text-muted-foreground">
             Cada aba abaixo mostra uma <strong className="text-foreground">entrada real</strong> enviada à plataforma e a{" "}
-            <strong className="text-foreground">saída completa</strong> devolvida, com a mesma tipografia e os mesmos blocos
-            de código que você vê dentro do produto. Nada foi encurtado para parecer melhor.
+            <strong className="text-foreground">saída completa</strong> devolvida em execução registrada, com a mesma
+            tipografia e os mesmos blocos de código que você vê dentro do produto. Nada foi encurtado para parecer
+            melhor — mas, como a análise é assistida por IA, rodar o mesmo código hoje pode gerar achados com
+            severidades diferentes dos registrados aqui.
           </p>
         </section>
 
@@ -117,7 +119,7 @@ function Exemplos() {
               <ul className="mt-2 space-y-2 text-sm text-muted-foreground">
                 <li>• Explicações em português, com causa, correção e prevenção.</li>
                 <li>• Blocos de código prontos para copiar, com destaque de sintaxe.</li>
-                <li>• Conteúdo salvo na sua conta e, quando público, na biblioteca coletiva.</li>
+                <li>• Resultado na tela e, quando público, verbetes e questões na biblioteca coletiva.</li>
               </ul>
             </div>
             <div>
@@ -141,12 +143,17 @@ function Exemplos() {
 
         <section className="text-center">
           <Link
-            to="/"
+            to="/analisar"
             className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground hover:opacity-90"
           >
             Testar com o meu código <ArrowRight className="h-4 w-4" />
           </Link>
-          <p className="mt-3 text-xs text-muted-foreground">Plano Free para sempre · 7 dias de Pro sem cartão</p>
+          <p className="mt-3 text-xs text-muted-foreground">
+            Sem cadastro · limites de envio em{" "}
+            <Link to="/planos" className="text-primary underline">
+              Planos e limites
+            </Link>
+          </p>
         </section>
       </main>
     </div>

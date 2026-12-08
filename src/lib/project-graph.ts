@@ -170,6 +170,10 @@ function versionWarning(name: string, version: string): string | undefined {
 }
 
 export function buildProjectGraph(files: ProjectFile[], exclusions: Exclusion[], depth: Depth): ProjectGraph {
+  // Zips do Windows podem trazer "\" como separador: normaliza pra "/" em tudo
+  // (exibição, resolução de imports e detecção de configs).
+  for (const f of files) f.path = f.path.replaceAll("\\", "/").replace(/^\.\//, "");
+  for (const e of exclusions) e.path = e.path.replaceAll("\\", "/").replace(/^\.\//, "");
   const byPath = new Map(files.map((f) => [f.path, f]));
   const edges: Array<{ from: string; to: string }> = [];
   const unresolved: Array<{ from: string; specifier: string }> = [];
