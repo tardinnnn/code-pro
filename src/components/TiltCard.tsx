@@ -37,10 +37,10 @@ export function TiltCard({ to, children, className = "" }: { to: string; childre
         const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
         target.current = { x: (px - 0.5) * 34, y: -(py - 0.5) * 34, gx: px * 100, gy: py * 100, s: 1.06 };
       }}
-      onPointerDown={(e) => { if (e.button === 0 && !e.metaKey && !e.ctrlKey) { e.preventDefault(); navigate({ to }); } }}
+      onPointerDown={(e) => { if (e.button === 0 && !e.metaKey && !e.ctrlKey) { navigate({ to }); } }}
       onPointerLeave={() => (target.current = { x: 0, y: 0, gx: 50, gy: 50, s: 1 })}
       style={{ transformStyle: "preserve-3d" }}
-      className={`group relative block cursor-pointer select-none overflow-hidden rounded-2xl border-2 border-primary/60 bg-card/90 p-5 shadow-[0_0_40px_-6px_var(--color-primary)] backdrop-blur-md transition-colors will-change-transform hover:border-primary ${className}`}
+      className={`group relative block h-full w-full cursor-pointer touch-manipulation select-none overflow-hidden rounded-2xl border-2 border-primary/60 bg-card/90 p-5 shadow-[0_0_40px_-6px_var(--color-primary)] backdrop-blur-md transition-colors will-change-transform hover:border-primary ${className}`}
     >
       <div ref={glare} className="pointer-events-none absolute inset-0" />
       <div className="pointer-events-none relative" style={{ transform: "translateZ(40px)" }}>{children}</div>

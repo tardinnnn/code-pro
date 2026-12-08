@@ -35,12 +35,12 @@ const TILES = [
 ] as const;
 
 const BODIES: PhysicsBody[] = [
-  { depth: -60, mass: 1.4, amp: 22, speed: 0.9, phase: 0, tilt: 6 },
-  { depth: 30, mass: 0.7, amp: 18, speed: 1.3, phase: 1.9, tilt: 4 },
-  { depth: -80, mass: 2.2, amp: 26, speed: 0.7, phase: 3.8, tilt: 8 },
-  { depth: 50, mass: 1, amp: 20, speed: 1.1, phase: 5.7, tilt: 5 },
-  { depth: -90, mass: 1.8, amp: 24, speed: 0.8, phase: 7.6, tilt: 7 },
-  { depth: 40, mass: 0.9, amp: 16, speed: 1.4, phase: 9.5, tilt: 3 },
+  { depth: -28, mass: 1.4, amp: 10, speed: 0.9, phase: 0, tilt: 6 },
+  { depth: 16, mass: 0.7, amp: 8, speed: 1.3, phase: 1.9, tilt: 4 },
+  { depth: -36, mass: 2.2, amp: 12, speed: 0.7, phase: 3.8, tilt: 8 },
+  { depth: 24, mass: 1, amp: 9, speed: 1.1, phase: 5.7, tilt: 5 },
+  { depth: -40, mass: 1.8, amp: 11, speed: 0.8, phase: 7.6, tilt: 7 },
+  { depth: 20, mass: 0.9, amp: 8, speed: 1.4, phase: 9.5, tilt: 3 },
 ];
 
 function Landing() {
@@ -67,19 +67,19 @@ function Landing() {
             <Floating depth={22} mass={1.1} amp={7} speed={1.1} phase={1.7} tilt={3}>
               <p className="mt-5 max-w-md text-lg text-foreground/90 drop-shadow-[0_2px_12px_var(--color-background)]">Analise, estude e publique — tudo em um só lugar.</p>
             </Floating>
-            <Floating depth={16} mass={0.8} amp={6} speed={1.3} phase={3.1} tilt={4} className="w-fit">
+            <div className="relative z-20 w-fit">
               <Link
                 to="/analisar"
                 className="mt-8 inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground shadow-[0_0_30px_-4px_var(--color-primary)] transition hover:opacity-90"
               >
                 Começar uma análise <ArrowRight className="h-4 w-4" />
               </Link>
-            </Floating>
+            </div>
           </section>
 
           <PhysicsTiles
             bodies={BODIES}
-            className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3"
+            className="relative z-10 mt-6 grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3 lg:mt-0"
             itemClassName={(i) => (i % 3 === 1 ? "sm:translate-y-10" : i % 3 === 2 ? "sm:-translate-y-6" : "")}
             render={(i) => {
               const t = TILES[i];

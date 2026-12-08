@@ -1,5 +1,9 @@
 # Code Pro
 
+**🌐 Acesse o Arsenal Tech:** https://codecraft-learning-lab.lovable.app
+
+> Seu laboratório pessoal de código: analise, estude, pesquise e publique no GitHub em um só lugar.
+
 Essa ideia resolve uma das maiores "dores silenciosas" de quem desenvolve usando plataformas AI-first (como Lovable, Base44, v0 ou Bolt): a travessia entre gerar um aplicativo rápido e dominar o código de verdade para evoluí-lo no GitHub.
 
 O que você quer construir não é só um utilitário de Git, mas uma plataforma de aceleração e transição de carreira, onde o código gerado por IA vira a sua principal ferramenta de estudo.
