@@ -20,6 +20,7 @@ export type Database = {
           hash: string
           response: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           hash: string
@@ -38,16 +39,17 @@ export type Database = {
           detected_language: string | null
           id: string
           kind: string
-          result: Json
+          result: NonNullable<Json>
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           detected_language?: string | null
           id?: string
           kind?: string
-          result: Json
+          result: NonNullable<Json>
           title: string
           user_id: string
         }
@@ -56,7 +58,7 @@ export type Database = {
           detected_language?: string | null
           id?: string
           kind?: string
-          result?: Json
+          result?: NonNullable<Json>
           title?: string
           user_id?: string
         }
@@ -76,6 +78,7 @@ export type Database = {
           type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -114,6 +117,7 @@ export type Database = {
           token_last4: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           connected_at?: string
           github_username?: string | null
@@ -142,6 +146,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string | null
@@ -164,18 +169,19 @@ export type Database = {
           created_by: string | null
           id: string
           language: string | null
-          questions: Json
+          questions: NonNullable<Json>
           slug: string
           subject: string | null
           topic: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
           id?: string
           language?: string | null
-          questions: Json
+          questions: NonNullable<Json>
           slug: string
           subject?: string | null
           topic: string
@@ -186,7 +192,7 @@ export type Database = {
           created_by?: string | null
           id?: string
           language?: string | null
-          questions?: Json
+          questions?: NonNullable<Json>
           slug?: string
           subject?: string | null
           topic?: string
@@ -210,6 +216,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           billing_cycle?: string | null
           cancel_at_period_end?: boolean
@@ -249,6 +256,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           feature: string
